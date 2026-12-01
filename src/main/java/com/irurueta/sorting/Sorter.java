@@ -32,6 +32,16 @@ public abstract class Sorter<T> {
     public static final SortingMethod DEFAULT_SORTING_METHOD = SortingMethod.SYSTEM_SORTING_METHOD;
 
     /**
+     * Constant value of one half, used to compute averages of double values.
+     */
+    private static final double HALF = 0.5;
+
+    /**
+     * Constant value of one half, used to compute averages of float values.
+     */
+    private static final float HALF_F = 0.5f;
+
+    /**
      * Sorts provided array in ascending order so that {@code
      * array[i - 1] < array[i]} for any valid i.
      * This method modifies provided array so that
@@ -49,7 +59,7 @@ public abstract class Sorter<T> {
      * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
      *                                        {@code toIndex > array.length}.
      */
-    public abstract void sort(final T[] array, final int fromIndex, final int toIndex, final Comparator<T> comparator)
+    public abstract void sort(T[] array, int fromIndex, int toIndex, Comparator<T> comparator)
             throws SortingException;
 
     /**
@@ -77,8 +87,8 @@ public abstract class Sorter<T> {
      * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
      *                                        {@code toIndex > array.length}.
      */
-    public abstract int[] sortWithIndices(final T[] array, final int fromIndex, final int toIndex,
-                                          final Comparator<T> comparator) throws SortingException;
+    public abstract int[] sortWithIndices(T[] array, int fromIndex, int toIndex,
+                                          Comparator<T> comparator) throws SortingException;
 
     /**
      * Sorts provided array in ascending order so that {@code
@@ -96,7 +106,7 @@ public abstract class Sorter<T> {
      * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
      *                                        {@code toIndex > array.length}.
      */
-    public abstract void sort(final double[] array, final int fromIndex, final int toIndex)
+    public abstract void sort(double[] array, int fromIndex, int toIndex)
             throws SortingException;
 
     /**
@@ -122,7 +132,7 @@ public abstract class Sorter<T> {
      * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
      *                                        {@code toIndex > array.length}.
      */
-    public abstract int[] sortWithIndices(final double[] array, final int fromIndex, final int toIndex)
+    public abstract int[] sortWithIndices(double[] array, int fromIndex, int toIndex)
             throws SortingException;
 
     /**
@@ -141,7 +151,7 @@ public abstract class Sorter<T> {
      * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
      *                                        {@code toIndex > array.length}.
      */
-    public abstract void sort(final float[] array, final int fromIndex, final int toIndex) throws SortingException;
+    public abstract void sort(float[] array, int fromIndex, int toIndex) throws SortingException;
 
     /**
      * Sorts provided array in ascending order so that {@code
@@ -166,7 +176,7 @@ public abstract class Sorter<T> {
      * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
      *                                        {@code toIndex > array.length}.
      */
-    public abstract int[] sortWithIndices(final float[] array, final int fromIndex, final int toIndex)
+    public abstract int[] sortWithIndices(float[] array, int fromIndex, int toIndex)
             throws SortingException;
 
     /**
@@ -185,7 +195,7 @@ public abstract class Sorter<T> {
      * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
      *                                        {@code toIndex > array.length}.
      */
-    public abstract void sort(final int[] array, final int fromIndex, final int toIndex) throws SortingException;
+    public abstract void sort(int[] array, int fromIndex, int toIndex) throws SortingException;
 
     /**
      * Sorts provided array in ascending order so that {@code
@@ -210,7 +220,7 @@ public abstract class Sorter<T> {
      * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
      *                                        {@code toIndex > array.length}.
      */
-    public abstract int[] sortWithIndices(final int[] array, final int fromIndex, final int toIndex)
+    public abstract int[] sortWithIndices(int[] array, int fromIndex, int toIndex)
             throws SortingException;
 
     /**
@@ -229,7 +239,7 @@ public abstract class Sorter<T> {
      * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
      *                                        {@code toIndex > array.length}.
      */
-    public abstract void sort(final long[] array, final int fromIndex, final int toIndex) throws SortingException;
+    public abstract void sort(long[] array, int fromIndex, int toIndex) throws SortingException;
 
     /**
      * Sorts provided array in ascending order so that {@code
@@ -254,7 +264,7 @@ public abstract class Sorter<T> {
      * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
      *                                        {@code toIndex > array.length}.
      */
-    public abstract int[] sortWithIndices(final long[] array, final int fromIndex, final int toIndex)
+    public abstract int[] sortWithIndices(long[] array, int fromIndex, int toIndex)
             throws SortingException;
 
     /**
@@ -740,6 +750,8 @@ public abstract class Sorter<T> {
         return select(k, array, 0, array.length);
     }
 
+    // CPD-OFF: per-element-type (double, float, int, long) duplication is intentional to avoid boxing
+
     /**
      * Returns the k-th sorted element in provided array of {@link Comparable}
      * starting at fromIndex and finishing at toIndex, elements outside this
@@ -776,12 +788,7 @@ public abstract class Sorter<T> {
     public T select(final int k, final T[] array, final int fromIndex, final int toIndex,
                     final Comparator<T> comparator) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
         int i;
         int ir;
@@ -877,12 +884,7 @@ public abstract class Sorter<T> {
      */
     public double select(final int k, final double[] array, final int fromIndex, final int toIndex) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
         int i;
         int ir;
@@ -978,12 +980,7 @@ public abstract class Sorter<T> {
      */
     public float select(final int k, final float[] array, final int fromIndex, final int toIndex) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
         int i;
         int ir;
@@ -1079,12 +1076,7 @@ public abstract class Sorter<T> {
      */
     public int select(final int k, final int[] array, final int fromIndex, final int toIndex) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
         int i;
         int ir;
@@ -1180,12 +1172,7 @@ public abstract class Sorter<T> {
      */
     public long select(final int k, final long[] array, final int fromIndex, final int toIndex) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
         int i;
         int ir;
@@ -1247,6 +1234,8 @@ public abstract class Sorter<T> {
             }
         }
     }
+
+    // CPD-ON
 
     /**
      * Computes median of provided array
@@ -1413,6 +1402,8 @@ public abstract class Sorter<T> {
     }
 
 
+    // CPD-OFF: per-element-type (double, float, int, long) duplication is intentional to avoid boxing
+
     /**
      * Computes median of provided array.
      * Median is computed by selecting the
@@ -1439,12 +1430,7 @@ public abstract class Sorter<T> {
     public T median(final T[] array, final int fromIndex, final int toIndex,
                     final ComparatorAndAverager<T> comparator) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
         final var length = toIndex - fromIndex;
         final var pos1 = length / 2;
@@ -1497,12 +1483,7 @@ public abstract class Sorter<T> {
      */
     public double median(final double[] array, final int fromIndex, final int toIndex) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
         final var length = toIndex - fromIndex;
         final var pos1 = length / 2;
@@ -1518,15 +1499,9 @@ public abstract class Sorter<T> {
 
             // value2 is the previously ordered element of v, which is the maximum
             // element within v(0) ... v(pos1 - 1)
-            var value2 = array[fromIndex];
-            for (int i = 1; i < pos1; i++) {
-                final var value3 = array[i + fromIndex];
-                if (value3 > value2) {
-                    value2 = value3;
-                }
-            }
+            final var value2 = maxOfLowerHalf(array, fromIndex, pos1);
 
-            return 0.5 * (value1 + value2);
+            return HALF * (value1 + value2);
         } else {
             // for odd length
             return value1;
@@ -1555,12 +1530,7 @@ public abstract class Sorter<T> {
      */
     public float median(final float[] array, final int fromIndex, final int toIndex) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
         final var length = toIndex - fromIndex;
         final var pos1 = length / 2;
@@ -1576,15 +1546,9 @@ public abstract class Sorter<T> {
 
             // value2 is the previously ordered element of v, which is the maximum
             // element within v(0) ... v(pos1 - 1)
-            var value2 = array[fromIndex];
-            for (int i = 1; i < pos1; i++) {
-                final var value3 = array[i + fromIndex];
-                if (value3 > value2) {
-                    value2 = value3;
-                }
-            }
+            final var value2 = maxOfLowerHalf(array, fromIndex, pos1);
 
-            return 0.5f * (value1 + value2);
+            return HALF_F * (value1 + value2);
         } else {
             // for odd length
             return value1;
@@ -1613,12 +1577,7 @@ public abstract class Sorter<T> {
      */
     public int median(final int[] array, final int fromIndex, final int toIndex) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
         final var length = toIndex - fromIndex;
         final var pos1 = length / 2;
@@ -1634,15 +1593,9 @@ public abstract class Sorter<T> {
 
             // value2 is the previously ordered element of v, which is the maximum
             // element within v(0) ... v(pos1 - 1)
-            var value2 = array[fromIndex];
-            for (int i = 1; i < pos1; i++) {
-                final var value3 = array[i + fromIndex];
-                if (value3 > value2) {
-                    value2 = value3;
-                }
-            }
+            final var value2 = maxOfLowerHalf(array, fromIndex, pos1);
 
-            return (int) (0.5 * ((double) value1 + (double) value2));
+            return (int) (HALF * ((double) value1 + (double) value2));
         } else {
             // for odd length
             return value1;
@@ -1671,12 +1624,7 @@ public abstract class Sorter<T> {
      */
     public long median(final long[] array, final int fromIndex, final int toIndex) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
         final int length = toIndex - fromIndex;
         final var pos1 = length / 2;
@@ -1692,20 +1640,16 @@ public abstract class Sorter<T> {
 
             // value2 is the previously ordered element of v, which is the maximum
             // element within v(0) ... v(pos1 - 1)
-            var value2 = array[fromIndex];
-            for (int i = 1; i < pos1; i++) {
-                final var value3 = array[i + fromIndex];
-                if (value3 > value2) {
-                    value2 = value3;
-                }
-            }
+            final var value2 = maxOfLowerHalf(array, fromIndex, pos1);
 
-            return (long) (0.5 * ((double) value1 + (double) value2));
+            return (long) (HALF * ((double) value1 + (double) value2));
         } else {
             // for odd length
             return value1;
         }
     }
+
+    // CPD-ON
 
     /**
      * Returns sorting method of an implementation of this class.
@@ -1717,6 +1661,7 @@ public abstract class Sorter<T> {
     /**
      * Creates a Sorter instance using DEFAULT_SORTING_METHOD.
      *
+     * @param <T> Type of elements to be sorted.
      * @return A sorter instance.
      */
     public static <T> Sorter<T> create() {
@@ -1727,6 +1672,7 @@ public abstract class Sorter<T> {
      * Creates a Sorter instance using provided sorting method.
      *
      * @param method Method to be used for sorting.
+     * @param <T> Type of elements to be sorted.
      * @return A sorter instance.
      */
     public static <T> Sorter<T> create(final SortingMethod method) {
@@ -1819,5 +1765,112 @@ public abstract class Sorter<T> {
         final var value = arr[posA];
         arr[posA] = arr[posB];
         arr[posB] = value;
+    }
+
+    /**
+     * Swaps values in array of indices at locations posA and posB.
+     *
+     * @param indices array containing indices to be swapped.
+     * @param posA    Location to be swapped.
+     * @param posB    Location to be swapped.
+     */
+    protected void swapIndices(final int[] indices, final int posA, final int posB) {
+        final var value = indices[posA];
+        indices[posA] = indices[posB];
+        indices[posB] = value;
+    }
+
+    /**
+     * Checks that provided range is valid for an array of given length.
+     *
+     * @param fromIndex index where range starts (inclusive).
+     * @param toIndex   index where range ends (exclusive).
+     * @param length    length of the array.
+     * @throws IllegalArgumentException       if {@code fromIndex > toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or {@code toIndex > length}.
+     */
+    protected static void checkRange(final int fromIndex, final int toIndex, final int length) {
+        if (fromIndex > toIndex) {
+            throw new IllegalArgumentException();
+        }
+        if (fromIndex < 0 || toIndex > length) {
+            throw new ArrayIndexOutOfBoundsException();
+        }
+    }
+
+    /**
+     * Finds the maximum value within the lower half of a partially ordered sub-array.
+     *
+     * @param array     array containing the values.
+     * @param fromIndex index where sub-array starts.
+     * @param count     number of elements in the lower half.
+     * @return maximum value within the lower half.
+     */
+    private static double maxOfLowerHalf(final double[] array, final int fromIndex, final int count) {
+        var max = array[fromIndex];
+        for (var i = 1; i < count; i++) {
+            final var value = array[i + fromIndex];
+            if (value > max) {
+                max = value;
+            }
+        }
+        return max;
+    }
+
+    /**
+     * Finds the maximum value within the lower half of a partially ordered sub-array.
+     *
+     * @param array     array containing the values.
+     * @param fromIndex index where sub-array starts.
+     * @param count     number of elements in the lower half.
+     * @return maximum value within the lower half.
+     */
+    private static float maxOfLowerHalf(final float[] array, final int fromIndex, final int count) {
+        var max = array[fromIndex];
+        for (var i = 1; i < count; i++) {
+            final var value = array[i + fromIndex];
+            if (value > max) {
+                max = value;
+            }
+        }
+        return max;
+    }
+
+    /**
+     * Finds the maximum value within the lower half of a partially ordered sub-array.
+     *
+     * @param array     array containing the values.
+     * @param fromIndex index where sub-array starts.
+     * @param count     number of elements in the lower half.
+     * @return maximum value within the lower half.
+     */
+    private static int maxOfLowerHalf(final int[] array, final int fromIndex, final int count) {
+        var max = array[fromIndex];
+        for (var i = 1; i < count; i++) {
+            final var value = array[i + fromIndex];
+            if (value > max) {
+                max = value;
+            }
+        }
+        return max;
+    }
+
+    /**
+     * Finds the maximum value within the lower half of a partially ordered sub-array.
+     *
+     * @param array     array containing the values.
+     * @param fromIndex index where sub-array starts.
+     * @param count     number of elements in the lower half.
+     * @return maximum value within the lower half.
+     */
+    private static long maxOfLowerHalf(final long[] array, final int fromIndex, final int count) {
+        var max = array[fromIndex];
+        for (var i = 1; i < count; i++) {
+            final var value = array[i + fromIndex];
+            if (value > max) {
+                max = value;
+            }
+        }
+        return max;
     }
 }

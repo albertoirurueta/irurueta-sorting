@@ -55,6 +55,14 @@
         <sonar.projectKey>albertoirurueta_irurueta-sorting</sonar.projectKey>
         <sonar.host.url>https://sonarcloud.io</sonar.host.url>
         <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
+        <!--
+        Duplicated code detection (CPD) is disabled for the algorithm implementations because they are intentionally
+        duplicated per primitive element type (double, float, int and long). Java cannot abstract over primitive
+        arrays and boxing or code generation would hurt performance and complicate the build. Sorter.java is not
+        listed on purpose: Sonar cannot exclude part of a file, so its duplication detection stays active for the
+        whole class (including the per-type select/median blocks).
+        -->
+        <sonar.cpd.exclusions>**/QuicksortSorter.java,**/HeapsortSorter.java,**/ShellSorter.java</sonar.cpd.exclusions>
     </properties>
 
     <profiles>
@@ -157,6 +165,64 @@
                 <groupId>com.github.spotbugs</groupId>
                 <artifactId>spotbugs-maven-plugin</artifactId>
                 <version>4.9.6.0</version>
+                <executions>
+                    <execution>
+                        <id>spotbugs-check</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+                <version>3.6.0</version>
+                <configuration>
+                    <configLocation>checkstyle.xml</configLocation>
+                    <violationSeverity>warning</violationSeverity>
+                    <failOnViolation>true</failOnViolation>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>checkstyle-check</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-pmd-plugin</artifactId>
+                <version>3.27.0</version>
+                <executions>
+                    <execution>
+                        <id>pmd-check</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                    <!--
+                    Per-element-type duplication (double, float, int and long) in QuicksortSorter, HeapsortSorter,
+                    ShellSorter and Sorter is intentional for performance (no boxing). Java cannot abstract over
+                    primitive arrays and a code generator would add build complexity. Common code that could be
+                    shared safely has already been moved into Sorter. Those files are excluded from CPD with a
+                    "CPD-OFF" comment (whole file in the three sorters, only the select/median blocks in Sorter), so
+                    they are still analyzed by PMD. The three sorters are also excluded from Sonar through
+                    sonar.cpd.exclusions; Sorter is not, because Sonar cannot exclude part of a file.
+                    -->
+                    <execution>
+                        <id>cpd-check</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>cpd-check</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
             <!-- SonarCloud analysis -->
             <plugin>

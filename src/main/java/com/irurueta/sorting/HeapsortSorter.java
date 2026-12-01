@@ -15,6 +15,8 @@
  */
 package com.irurueta.sorting;
 
+// CPD-OFF: per-element-type (double, float, int, long) duplication is intentional to avoid boxing
+
 import java.util.Comparator;
 
 /**
@@ -52,12 +54,7 @@ public class HeapsortSorter<T> extends Sorter<T> {
     @Override
     public void sort(final T[] array, final int fromIndex, final int toIndex, final Comparator<T> comparator) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
         if (fromIndex == toIndex) {
             return;
         }
@@ -102,12 +99,7 @@ public class HeapsortSorter<T> extends Sorter<T> {
     public int[] sortWithIndices(final T[] array, final int fromIndex, final int toIndex,
                                  final Comparator<T> comparator) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
         final var indices = getInitialIndicesVector(array.length);
         if (fromIndex == toIndex) {
@@ -157,12 +149,7 @@ public class HeapsortSorter<T> extends Sorter<T> {
     @Override
     public void sort(final double[] array, final int fromIndex, final int toIndex) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
         if (fromIndex == toIndex) {
             return;
         }
@@ -204,12 +191,7 @@ public class HeapsortSorter<T> extends Sorter<T> {
     @Override
     public int[] sortWithIndices(final double[] array, final int fromIndex, final int toIndex) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
         final int[] indices = getInitialIndicesVector(array.length);
         if (fromIndex == toIndex) {
@@ -249,12 +231,7 @@ public class HeapsortSorter<T> extends Sorter<T> {
     @Override
     public void sort(final float[] array, final int fromIndex, final int toIndex) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
         if (fromIndex == toIndex) {
             return;
         }
@@ -296,12 +273,7 @@ public class HeapsortSorter<T> extends Sorter<T> {
     @Override
     public int[] sortWithIndices(final float[] array, final int fromIndex, final int toIndex) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
         final var indices = getInitialIndicesVector(array.length);
         if (fromIndex == toIndex) {
@@ -341,12 +313,7 @@ public class HeapsortSorter<T> extends Sorter<T> {
     @Override
     public void sort(final int[] array, final int fromIndex, final int toIndex) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
         if (fromIndex == toIndex) {
             return;
         }
@@ -388,12 +355,7 @@ public class HeapsortSorter<T> extends Sorter<T> {
     @Override
     public int[] sortWithIndices(final int[] array, final int fromIndex, final int toIndex) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
         final int[] indices = getInitialIndicesVector(array.length);
         if (fromIndex == toIndex) {
@@ -433,12 +395,7 @@ public class HeapsortSorter<T> extends Sorter<T> {
     @Override
     public void sort(final long[] array, final int fromIndex, final int toIndex) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
         if (fromIndex == toIndex) {
             return;
         }
@@ -480,12 +437,7 @@ public class HeapsortSorter<T> extends Sorter<T> {
     @Override
     public int[] sortWithIndices(final long[] array, final int fromIndex, final int toIndex) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
         final var indices = getInitialIndicesVector(array.length);
         if (fromIndex == toIndex) {
@@ -571,18 +523,6 @@ public class HeapsortSorter<T> extends Sorter<T> {
         rb[jold + fromIndex] = b;
     }
 
-    /**
-     * Swaps values in array of indices at locations posA and posB.
-     *
-     * @param indices array containing indices to be swapped.
-     * @param posA    Location to be swapped.
-     * @param posB    Location to be swapped.
-     */
-    private void swapIndices(final int[] indices, final int posA, final int posB) {
-        final var value = indices[posA];
-        indices[posA] = indices[posB];
-        indices[posB] = value;
-    }
 
     /**
      * Internal method to reorder sub-array ra.
@@ -775,7 +715,7 @@ public class HeapsortSorter<T> extends Sorter<T> {
      * @param r         r value.
      * @param fromIndex initial value.
      */
-    private void siftDown(long[] ra, int l, int r, int fromIndex) {
+    private void siftDown(final long[] ra, final int l, final int r, final int fromIndex) {
         int j;
         int jold;
         final var a = ra[l + fromIndex];

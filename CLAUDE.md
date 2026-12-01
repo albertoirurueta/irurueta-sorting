@@ -24,14 +24,22 @@ mvn test -Dtest=QuicksortSorterTest
 mvn test -Dtest=QuicksortSorterTest#testSortWithComparator
 ```
 
-Static analysis plugins (Checkstyle, PMD, SpotBugs) are wired into `mvn site`/`mvn verify`, not `mvn test`; run them
-explicitly when checking style/quality:
+Static analysis (Checkstyle with the project's `checkstyle.xml`, PMD, PMD's CPD copy/paste detector and SpotBugs)
+is enforced by the `check` goals bound to the `verify` phase of `pom.xml`, so `mvn verify` fails on any finding. They
+can also be run explicitly:
 
 ```bash
 mvn checkstyle:check
 mvn pmd:check
+mvn pmd:cpd-check
 mvn spotbugs:check
 ```
+
+CPD exclusion: the per-element-type (`double`/`float`/`int`/`long`) copies of the algorithms in `QuicksortSorter`,
+`HeapsortSorter`, `ShellSorter` and `Sorter` are intentionally duplicated (no boxing, for performance). They are
+excluded from CPD by a `// CPD-OFF` comment right after the `package` statement of each of those files (PMD itself
+still analyzes them) and from Sonar through `sonar.cpd.exclusions` in `pom.xml`. Keep both in sync when adding a new
+per-type algorithm class.
 
 Antora documentation (source in `docs/modules/ROOT`) is built separately:
 

@@ -29,5 +29,5 @@ public interface ComparableAndAverageable<T> extends Comparable<T> {
      * @param other Other instance to be averaged with.
      * @return An instance representing the average of both instances.
      */
-    T averageWith(final T other);
+    T averageWith(T other);
 }

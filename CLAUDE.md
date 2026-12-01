@@ -39,7 +39,8 @@ CPD exclusion: the per-element-type (`double`/`float`/`int`/`long`) copies of th
 `HeapsortSorter`, `ShellSorter` and `Sorter` are intentionally duplicated (no boxing, for performance). They are
 excluded from CPD by `// CPD-OFF` comments (PMD itself still analyzes them): right after the `package` statement in
 the three sorter classes, and only around the range-based `select`/`median` blocks (closed with `// CPD-ON`) in
-`Sorter`. They are excluded from Sonar through `sonar.cpd.exclusions` in `pom.xml`. Keep both in sync when adding a new
+`Sorter`. The three sorter classes are also excluded from Sonar through `sonar.cpd.exclusions` in `pom.xml`; `Sorter`
+is not, because Sonar cannot exclude part of a file. Keep both in sync when adding a new
 per-type algorithm class.
 
 Antora documentation (source in `docs/modules/ROOT`) is built separately:

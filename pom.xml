@@ -58,9 +58,11 @@
         <!--
         Duplicated code detection (CPD) is disabled for the algorithm implementations because they are intentionally
         duplicated per primitive element type (double, float, int and long). Java cannot abstract over primitive
-        arrays and boxing or code generation would hurt performance and complicate the build.
+        arrays and boxing or code generation would hurt performance and complicate the build. Sorter.java is not
+        listed on purpose: Sonar cannot exclude part of a file, so its duplication detection stays active for the
+        whole class (including the per-type select/median blocks).
         -->
-        <sonar.cpd.exclusions>**/QuicksortSorter.java,**/HeapsortSorter.java,**/ShellSorter.java,**/Sorter.java</sonar.cpd.exclusions>
+        <sonar.cpd.exclusions>**/QuicksortSorter.java,**/HeapsortSorter.java,**/ShellSorter.java</sonar.cpd.exclusions>
     </properties>
 
     <profiles>
@@ -210,8 +212,8 @@
                     primitive arrays and a code generator would add build complexity. Common code that could be
                     shared safely has already been moved into Sorter. Those files are excluded from CPD with a
                     "CPD-OFF" comment (whole file in the three sorters, only the select/median blocks in Sorter), so
-                    they are still analyzed by PMD, and from Sonar
-                    through sonar.cpd.exclusions.
+                    they are still analyzed by PMD. The three sorters are also excluded from Sonar through
+                    sonar.cpd.exclusions; Sorter is not, because Sonar cannot exclude part of a file.
                     -->
                     <execution>
                         <id>cpd-check</id>

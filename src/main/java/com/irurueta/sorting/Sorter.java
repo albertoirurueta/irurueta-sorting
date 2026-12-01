@@ -15,8 +15,6 @@
  */
 package com.irurueta.sorting;
 
-// CPD-OFF: per-element-type (double, float, int, long) duplication is intentional to avoid boxing
-
 import java.util.Comparator;
 
 /**
@@ -752,6 +750,8 @@ public abstract class Sorter<T> {
         return select(k, array, 0, array.length);
     }
 
+    // CPD-OFF: per-element-type (double, float, int, long) duplication is intentional to avoid boxing
+
     /**
      * Returns the k-th sorted element in provided array of {@link Comparable}
      * starting at fromIndex and finishing at toIndex, elements outside this
@@ -1235,6 +1235,8 @@ public abstract class Sorter<T> {
         }
     }
 
+    // CPD-ON
+
     /**
      * Computes median of provided array
      * Median is computed by selecting the length / 2 element, hence
@@ -1399,6 +1401,8 @@ public abstract class Sorter<T> {
         return median(array, 0, array.length);
     }
 
+
+    // CPD-OFF: per-element-type (double, float, int, long) duplication is intentional to avoid boxing
 
     /**
      * Computes median of provided array.
@@ -1644,6 +1648,8 @@ public abstract class Sorter<T> {
             return value1;
         }
     }
+
+    // CPD-ON
 
     /**
      * Returns sorting method of an implementation of this class.

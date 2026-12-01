@@ -209,7 +209,8 @@
                     ShellSorter and Sorter is intentional for performance (no boxing). Java cannot abstract over
                     primitive arrays and a code generator would add build complexity. Common code that could be
                     shared safely has already been moved into Sorter. Those files are excluded from CPD with a
-                    "CPD-OFF" comment at the top of each file (so they are still analyzed by PMD), and from Sonar
+                    "CPD-OFF" comment (whole file in the three sorters, only the select/median blocks in Sorter), so
+                    they are still analyzed by PMD, and from Sonar
                     through sonar.cpd.exclusions.
                     -->
                     <execution>

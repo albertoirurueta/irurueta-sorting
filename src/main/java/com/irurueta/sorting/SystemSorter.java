@@ -53,7 +53,6 @@ public class SystemSorter<T> extends QuicksortSorter<T> {
      */
     @Override
     public void sort(final T[] array, final int fromIndex, final int toIndex, final Comparator<T> comparator) {
-        checkRange(fromIndex, toIndex, array.length);
         Arrays.sort(array, fromIndex, toIndex, comparator);
     }
 
@@ -74,7 +73,6 @@ public class SystemSorter<T> extends QuicksortSorter<T> {
      */
     @Override
     public void sort(final double[] array, final int fromIndex, final int toIndex) {
-        checkRange(fromIndex, toIndex, array.length);
         Arrays.sort(array, fromIndex, toIndex);
     }
 
@@ -95,7 +93,6 @@ public class SystemSorter<T> extends QuicksortSorter<T> {
      */
     @Override
     public void sort(final float[] array, final int fromIndex, final int toIndex) {
-        checkRange(fromIndex, toIndex, array.length);
         Arrays.sort(array, fromIndex, toIndex);
     }
 
@@ -116,7 +113,6 @@ public class SystemSorter<T> extends QuicksortSorter<T> {
      */
     @Override
     public void sort(final int[] array, final int fromIndex, final int toIndex) {
-        checkRange(fromIndex, toIndex, array.length);
         Arrays.sort(array, fromIndex, toIndex);
     }
 
@@ -137,7 +133,6 @@ public class SystemSorter<T> extends QuicksortSorter<T> {
      */
     @Override
     public void sort(final long[] array, final int fromIndex, final int toIndex) {
-        checkRange(fromIndex, toIndex, array.length);
         Arrays.sort(array, fromIndex, toIndex);
     }
 

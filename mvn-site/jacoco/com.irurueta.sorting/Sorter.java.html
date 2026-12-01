@@ -1,0 +1,1877 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Sorter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">com.irurueta:irurueta-sorting</a> &gt; <a href="index.source.html" class="el_package">com.irurueta.sorting</a> &gt; <span class="el_source">Sorter.java</span></div><h1>Sorter.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2012 Alberto Irurueta Carro (alberto@irurueta.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.irurueta.sorting;
+
+import java.util.Comparator;
+
+/**
+ * Sorts instances of type T in provided arrays using any of the
+ * available methods.
+ *
+ * @param &lt;T&gt; Type of instances being sorted.
+ */
+@SuppressWarnings({&quot;WeakerAccess&quot;, &quot;Duplicates&quot;})
+<span class="fc" id="L27">public abstract class Sorter&lt;T&gt; {</span>
+
+    /**
+     * Default method to be used for sorting if none is provided.
+     */
+<span class="fc" id="L32">    public static final SortingMethod DEFAULT_SORTING_METHOD = SortingMethod.SYSTEM_SORTING_METHOD;</span>
+
+    /**
+     * Constant value of one half, used to compute averages of double values.
+     */
+    private static final double HALF = 0.5;
+
+    /**
+     * Constant value of one half, used to compute averages of float values.
+     */
+    private static final float HALF_F = 0.5f;
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array      Array to be sorted. After execution of this method
+     *                   elements in array between fromIndex (inclusive) and toIndex
+     *                   (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex  Index were sorting starts (inclusive).
+     * @param toIndex    Index were sorting stops (exclusive).
+     * @param comparator Determines whether an element is greater or lower
+     *                   than another one.
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    public abstract void sort(T[] array, int fromIndex, int toIndex, Comparator&lt;T&gt; comparator)
+            throws SortingException;
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array      Array to be sorted. After execution of this method
+     *                   elements in array between fromIndex (inclusive) and toIndex
+     *                   (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex  Index were sorting starts (inclusive).
+     * @param toIndex    Index were sorting stops (exclusive).
+     * @param comparator Determines whether an element is greater or lower
+     *                   than another one.
+     * @return Array containing original location of elements that have been
+     * sorted. Only elements between fromIndex (inclusive) and toIndex
+     * (exclusive) are modified, the remaining ones are kept in natural
+     * order.
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    public abstract int[] sortWithIndices(T[] array, int fromIndex, int toIndex,
+                                          Comparator&lt;T&gt; comparator) throws SortingException;
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    public abstract void sort(double[] array, int fromIndex, int toIndex)
+            throws SortingException;
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return Array containing original location of elements that have been
+     * sorted. Only elements between fromIndex (inclusive) and toIndex
+     * (exclusive) are modified, the remaining ones are kept in natural
+     * order.
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    public abstract int[] sortWithIndices(double[] array, int fromIndex, int toIndex)
+            throws SortingException;
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    public abstract void sort(float[] array, int fromIndex, int toIndex) throws SortingException;
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return Array containing original location of elements that have been
+     * sorted. Only elements between fromIndex (inclusive) and toIndex
+     * (exclusive) are modified, the remaining ones are kept in natural
+     * order.
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    public abstract int[] sortWithIndices(float[] array, int fromIndex, int toIndex)
+            throws SortingException;
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    public abstract void sort(int[] array, int fromIndex, int toIndex) throws SortingException;
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return Array containing original location of elements that have been
+     * sorted. Only elements between fromIndex (inclusive) and toIndex
+     * (exclusive) are modified, the remaining ones are kept in natural
+     * order.
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    public abstract int[] sortWithIndices(int[] array, int fromIndex, int toIndex)
+            throws SortingException;
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    public abstract void sort(long[] array, int fromIndex, int toIndex) throws SortingException;
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return Array containing original location of elements that have been
+     * sorted. Only elements between fromIndex (inclusive) and toIndex
+     * (exclusive) are modified, the remaining ones are kept in natural
+     * order.
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    public abstract int[] sortWithIndices(long[] array, int fromIndex, int toIndex)
+            throws SortingException;
+
+    /**
+     * Sorts provided array of {@link Comparable} in ascending order so that
+     * {@code array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @SuppressWarnings(&quot;unchecked&quot;)
+    public void sort(final Comparable&lt;T&gt;[] array, final int fromIndex, final int toIndex) throws SortingException {
+<span class="fc" id="L288">        sort((T[]) array, fromIndex, toIndex, (t1, t2) -&gt; {</span>
+<span class="fc" id="L289">            final var t1b = (Comparable&lt;T&gt;) t1;</span>
+<span class="fc" id="L290">            return t1b.compareTo(t2);</span>
+        });
+<span class="fc" id="L292">    }</span>
+
+    /**
+     * Sorts provided array of {@link Comparable} in ascending order so that
+     * {@code array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array Array to be sorted. After execution of this method
+     *              all elements in array are modified so that they are on ascending
+     *              order.
+     * @throws SortingException If for some reason sorting fails.
+     */
+    public void sort(final Comparable&lt;T&gt;[] array) throws SortingException {
+<span class="fc" id="L306">        sort(array, 0, array.length);</span>
+<span class="fc" id="L307">    }</span>
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array      Array to be sorted. After execution of this method
+     *                   all elements in array are modified so that they are on ascending
+     *                   order.
+     * @param comparator Determines whether an element is greater or lower
+     *                   than another one.
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    public void sort(final T[] array, final Comparator&lt;T&gt; comparator) throws SortingException {
+<span class="fc" id="L326">        sort(array, 0, array.length, comparator);</span>
+<span class="fc" id="L327">    }</span>
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array Array to be sorted. After execution of this method
+     *              all elements in array are modified so that they are on ascending
+     *              order.
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    public void sort(final double[] array) throws SortingException {
+<span class="fc" id="L344">        sort(array, 0, array.length);</span>
+<span class="fc" id="L345">    }</span>
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array Array to be sorted. After execution of this method
+     *              all elements in array are modified so that they are on ascending
+     *              order.
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    public void sort(final float[] array) throws SortingException {
+<span class="fc" id="L362">        sort(array, 0, array.length);</span>
+<span class="fc" id="L363">    }</span>
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array Array to be sorted. After execution of this method
+     *              all elements in array are modified so that they are on ascending
+     *              order.
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    public void sort(final int[] array) throws SortingException {
+<span class="fc" id="L380">        sort(array, 0, array.length);</span>
+<span class="fc" id="L381">    }</span>
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array Array to be sorted. After execution of this method
+     *              all elements in array are modified so that they are on ascending
+     *              order.
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    public void sort(final long[] array) throws SortingException {
+<span class="fc" id="L398">        sort(array, 0, array.length);</span>
+<span class="fc" id="L399">    }</span>
+
+
+    /**
+     * Sorts provided array of {@link Comparable} in ascending order so that
+     * {@code array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return Array containing original location of elements that have been
+     * sorted. Only elements between fromIndex (inclusive) and toIndex
+     * (exclusive) are modified, the remaining ones are kept in natural
+     * order.
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @SuppressWarnings(&quot;unchecked&quot;)
+    public int[] sortWithIndices(final Comparable&lt;T&gt;[] array, final int fromIndex, final int toIndex)
+            throws SortingException {
+<span class="fc" id="L428">        return sortWithIndices((T[]) array, fromIndex, toIndex, (t1, t2) -&gt; {</span>
+<span class="fc" id="L429">            final var t1b = (Comparable&lt;T&gt;) t1;</span>
+<span class="fc" id="L430">            return t1b.compareTo(t2);</span>
+        });
+    }
+
+    /**
+     * Sorts provided array of {@link Comparable} in ascending order so that
+     * {@code array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array Array to be sorted. After execution of this method
+     *              all elements in array are modified so that they are on ascending
+     *              order.
+     * @return Array containing original location of elements that have been
+     * sorted.
+     * @throws SortingException If for some reason sorting fails.
+     */
+    public int[] sortWithIndices(final Comparable&lt;T&gt;[] array) throws SortingException {
+<span class="fc" id="L451">        return sortWithIndices(array, 0, array.length);</span>
+    }
+
+    /**
+     * Sorts provided array of {@link Comparable} in ascending order so that
+     * {@code array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array      Array to be sorted. After execution of this method
+     *                   all elements in array are modified so that they are on ascending
+     *                   order.
+     * @param comparator Determines whether an element is greater or lower
+     *                   than another one.
+     * @return Array containing original location of elements that have been
+     * sorted.
+     * @throws SortingException If for some reason sorting fails.
+     */
+    public int[] sortWithIndices(final T[] array, final Comparator&lt;T&gt; comparator) throws SortingException {
+<span class="fc" id="L473">        return sortWithIndices(array, 0, array.length, comparator);</span>
+    }
+
+    /**
+     * Sorts provided array of {@link Comparable} in ascending order so that
+     * {@code array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array Array to be sorted. After execution of this method
+     *              all elements in array are modified so that they are on ascending
+     *              order.
+     * @return Array containing original location of elements that have been
+     * sorted.
+     * @throws SortingException If for some reason sorting fails.
+     */
+    public int[] sortWithIndices(final double[] array) throws SortingException {
+<span class="fc" id="L493">        return sortWithIndices(array, 0, array.length);</span>
+    }
+
+    /**
+     * Sorts provided array of {@link Comparable} in ascending order so that
+     * {@code array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array Array to be sorted. After execution of this method
+     *              all elements in array are modified so that they are on ascending
+     *              order.
+     * @return Array containing original location of elements that have been
+     * sorted.
+     * @throws SortingException If for some reason sorting fails.
+     */
+    public int[] sortWithIndices(final float[] array) throws SortingException {
+<span class="fc" id="L513">        return sortWithIndices(array, 0, array.length);</span>
+    }
+
+    /**
+     * Sorts provided array of {@link Comparable} in ascending order so that
+     * {@code array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array Array to be sorted. After execution of this method
+     *              all elements in array are modified so that they are on ascending
+     *              order.
+     * @return Array containing original location of elements that have been
+     * sorted.
+     * @throws SortingException If for some reason sorting fails.
+     */
+    public int[] sortWithIndices(final int[] array) throws SortingException {
+<span class="fc" id="L533">        return sortWithIndices(array, 0, array.length);</span>
+    }
+
+    /**
+     * Sorts provided array of {@link Comparable} in ascending order so that
+     * {@code array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array Array to be sorted. After execution of this method
+     *              all elements in array are modified so that they are on ascending
+     *              order.
+     * @return Array containing original location of elements that have been
+     * sorted.
+     * @throws SortingException If for some reason sorting fails.
+     */
+    public int[] sortWithIndices(final long[] array) throws SortingException {
+<span class="fc" id="L553">        return sortWithIndices(array, 0, array.length);</span>
+    }
+
+    /**
+     * Returns the k-th sorted element in provided array of {@link Comparable}.
+     * Selecting an element is usually faster than sorting the whole
+     * array, and for that reason, when only a few sorted elements are
+     * required, this method should be used instead of sort.
+     * Because array is passed by reference, after executing this method
+     * array is modified so that in k location it contains the k-th sorted
+     * elements and on locations array[0] ... array[k-1] contains unsorted
+     * elements smaller than sorted element array[k],  and on locations
+     * array[k+1] ... array[length-1] contains unsorted elements greater
+     * than sorted element array[k].
+     *
+     * @param k     Position of sorted element to be retrieved.
+     * @param array Array to be used for retrieving k-th sorted element.
+     *              Provided array is passed by reference and modified upon execution of
+     *              this method so that k-th location contains k-th sorted element, and
+     *              array[0] ... array[k-1] contains unsorted elements smaller than
+     *              sorted element array[k] and array[k+1] ... array[length-1] contains
+     *              elements greater than sorted element array[k]
+     * @return The k-th sorted element in provided array
+     * @throws IllegalArgumentException if k &amp;lt; array.length
+     */
+    public T select(final int k, final Comparable&lt;T&gt;[] array) {
+<span class="fc" id="L579">        return select(k, array, 0, array.length);</span>
+    }
+
+    /**
+     * Returns the k-th sorted element in provided array of {@link Comparable}
+     * starting at fromIndex and finishing at toIndex, elements outside this
+     * range are ignored.
+     * Selecting an element is usually faster than sorting the whole
+     * array, and for that reason, when only a few sorted elements are
+     * required, this method should be used instead of sort.
+     * Because array is passed by reference, after executing this method
+     * array is modified so that in k location it contains the k-th sorted
+     * elements and on locations array[fromIndex] ... array[k-1 + fromIndex]
+     * contains unsorted elements smaller than sorted element
+     * array[k + fromIndex],  and on locations
+     * array[k+1 + fromIndex] ... array[toIndex-1] contains unsorted
+     * elements greater than sorted element array[k + fromIndex].
+     *
+     * @param k         Position of sorted element to be retrieved.
+     * @param array     Array to be used for retrieving k-th sorted element.
+     *                  Provided array is passed by reference and modified upon execution of
+     *                  this method so that k-th location contains k-th sorted element, and
+     *                  array[fromIndex] ... array[k-1 + fromIndex] contains unsorted
+     *                  elements smaller than sorted element array[k + fromIndex] and
+     *                  array[k+1 + fromIndex] ... array[toIndex-1] contains elements
+     *                  greater than sorted element array[k].
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return The k-th sorted element in provided array.
+     * @throws IllegalArgumentException       if k &amp;lt; (toIndex - fromIndex) or
+     *                                        fromIndex &amp;lt; toIndex.
+     * @throws ArrayIndexOutOfBoundsException if fromIndex or toIndex are
+     *                                        outside array boundaries.
+     */
+    @SuppressWarnings(&quot;unchecked&quot;)
+    public T select(final int k, final Comparable&lt;T&gt;[] array, final int fromIndex, final int toIndex) {
+<span class="fc" id="L615">        return select(k, (T[]) array, fromIndex, toIndex, (t1, t2) -&gt; {</span>
+<span class="fc" id="L616">            final var t1b = (Comparable&lt;T&gt;) t1;</span>
+<span class="fc" id="L617">            return t1b.compareTo(t2);</span>
+        });
+    }
+
+    /**
+     * Returns the k-th sorted element in provided array.
+     * Selecting an element is usually faster than sorting the whole
+     * array, and for that reason, when only a few sorted elements are
+     * required, this method should be used instead of sort.
+     * Because array is passed by reference, after executing this method
+     * array is modified so that in k location it contains the k-th sorted
+     * elements and on locations array[0] ... array[k-1] contains unsorted
+     * elements smaller than sorted element array[k],  and on locations
+     * array[k+1] ... array[length-1] contains unsorted elements greater
+     * than sorted element array[k].
+     *
+     * @param k          Position of sorted element to be retrieved.
+     * @param array      Array to be used for retrieving k-th sorted element.
+     *                   Provided array is passed by reference and modified upon execution of
+     *                   this method so that k-th location contains k-th sorted element, and
+     *                   array[0] ... array[k-1] contains unsorted elements smaller than
+     *                   sorted element array[k] and array[k+1] ... array[length-1] contains
+     *                   elements greater than sorted element array[k].
+     * @param comparator Determines whether an element is greater or lower
+     *                   than another one.
+     * @return The k-th sorted element in provided array.
+     * @throws IllegalArgumentException k &amp;lt; array.length.
+     */
+    public T select(final int k, final T[] array, final Comparator&lt;T&gt; comparator) {
+<span class="fc" id="L646">        return select(k, array, 0, array.length, comparator);</span>
+    }
+
+    /**
+     * Returns the k-th sorted element in provided array.
+     * Selecting an element is usually faster than sorting the whole
+     * array, and for that reason, when only a few sorted elements are
+     * required, this method should be used instead of sort.
+     * Because array is passed by reference, after executing this method
+     * array is modified so that in k location it contains the k-th sorted
+     * elements and on locations array[0] ... array[k-1] contains unsorted
+     * elements smaller than sorted element array[k],  and on locations
+     * array[k+1] ... array[length-1] contains unsorted elements greater
+     * than sorted element array[k].
+     *
+     * @param k     Position of sorted element to be retrieved.
+     * @param array Array to be used for retrieving k-th sorted element.
+     *              Provided array is passed by reference and modified upon execution of
+     *              this method so that k-th location contains k-th sorted element, and
+     *              array[0] ... array[k-1] contains unsorted elements smaller than
+     *              sorted element array[k] and array[k+1] ... array[length-1] contains
+     *              elements greater than sorted element array[k].
+     * @return The k-th sorted element in provided array.
+     * @throws IllegalArgumentException k &amp;lt; array.length.
+     */
+    public double select(final int k, final double[] array) {
+<span class="fc" id="L672">        return select(k, array, 0, array.length);</span>
+    }
+
+    /**
+     * Returns the k-th sorted element in provided array.
+     * Selecting an element is usually faster than sorting the whole
+     * array, and for that reason, when only a few sorted elements are
+     * required, this method should be used instead of sort.
+     * Because array is passed by reference, after executing this method
+     * array is modified so that in k location it contains the k-th sorted
+     * elements and on locations array[0] ... array[k-1] contains unsorted
+     * elements smaller than sorted element array[k],  and on locations
+     * array[k+1] ... array[length-1] contains unsorted elements greater
+     * than sorted element array[k].
+     *
+     * @param k     Position of sorted element to be retrieved.
+     * @param array Array to be used for retrieving k-th sorted element.
+     *              Provided array is passed by reference and modified upon execution of
+     *              this method so that k-th location contains k-th sorted element, and
+     *              array[0] ... array[k-1] contains unsorted elements smaller than
+     *              sorted element array[k] and array[k+1] ... array[length-1] contains
+     *              elements greater than sorted element array[k].
+     * @return The k-th sorted element in provided array.
+     * @throws IllegalArgumentException k &amp;lt; array.length.
+     */
+    public float select(final int k, final float[] array) {
+<span class="fc" id="L698">        return select(k, array, 0, array.length);</span>
+    }
+
+    /**
+     * Returns the k-th sorted element in provided array.
+     * Selecting an element is usually faster than sorting the whole
+     * array, and for that reason, when only a few sorted elements are
+     * required, this method should be used instead of sort.
+     * Because array is passed by reference, after executing this method
+     * array is modified so that in k location it contains the k-th sorted
+     * elements and on locations array[0] ... array[k-1] contains unsorted
+     * elements smaller than sorted element array[k],  and on locations
+     * array[k+1] ... array[length-1] contains unsorted elements greater
+     * than sorted element array[k].
+     *
+     * @param k     Position of sorted element to be retrieved.
+     * @param array Array to be used for retrieving k-th sorted element.
+     *              Provided array is passed by reference and modified upon execution of
+     *              this method so that k-th location contains k-th sorted element, and
+     *              array[0] ... array[k-1] contains unsorted elements smaller than
+     *              sorted element array[k] and array[k+1] ... array[length-1] contains
+     *              elements greater than sorted element array[k].
+     * @return The k-th sorted element in provided array.
+     * @throws IllegalArgumentException k &amp;lt; array.length.
+     */
+    public int select(final int k, final int[] array) {
+<span class="fc" id="L724">        return select(k, array, 0, array.length);</span>
+    }
+
+    /**
+     * Returns the k-th sorted element in provided array.
+     * Selecting an element is usually faster than sorting the whole
+     * array, and for that reason, when only a few sorted elements are
+     * required, this method should be used instead of sort.
+     * Because array is passed by reference, after executing this method
+     * array is modified so that in k location it contains the k-th sorted
+     * elements and on locations array[0] ... array[k-1] contains unsorted
+     * elements smaller than sorted element array[k],  and on locations
+     * array[k+1] ... array[length-1] contains unsorted elements greater
+     * than sorted element array[k].
+     *
+     * @param k     Position of sorted element to be retrieved.
+     * @param array Array to be used for retrieving k-th sorted element.
+     *              Provided array is passed by reference and modified upon execution of
+     *              this method so that k-th location contains k-th sorted element, and
+     *              array[0] ... array[k-1] contains unsorted elements smaller than
+     *              sorted element array[k] and array[k+1] ... array[length-1] contains
+     *              elements greater than sorted element array[k].
+     * @return The k-th sorted element in provided array.
+     * @throws IllegalArgumentException k &amp;lt; array.length.
+     */
+    public long select(final int k, final long[] array) {
+<span class="fc" id="L750">        return select(k, array, 0, array.length);</span>
+    }
+
+    // CPD-OFF: per-element-type (double, float, int, long) duplication is intentional to avoid boxing
+
+    /**
+     * Returns the k-th sorted element in provided array of {@link Comparable}
+     * starting at fromIndex and finishing at toIndex, elements outside this
+     * range are ignored.
+     * Selecting an element is usually faster than sorting the whole
+     * array, and for that reason, when only a few sorted elements are
+     * required, this method should be used instead of sort.
+     * Because array is passed by reference, after executing this method
+     * array is modified so that in k location it contains the k-th sorted
+     * elements and on locations array[fromIndex] ... array[k-1 + fromIndex]
+     * contains unsorted elements smaller than sorted element
+     * array[k + fromIndex],  and on locations
+     * array[k+1 + fromIndex] ... array[toIndex-1] contains unsorted
+     * elements greater than sorted element array[k + fromIndex]
+     *
+     * @param k          Position of sorted element to be retrieved.
+     * @param array      Array to be used for retrieving k-th sorted element.
+     *                   Provided array is passed by reference and modified upon execution of
+     *                   this method so that k-th location contains k-th sorted element, and
+     *                   array[fromIndex] ... array[k-1 + fromIndex] contains unsorted
+     *                   elements smaller than sorted element array[k + fromIndex] and
+     *                   array[k+1 + fromIndex] ... array[toIndex-1] contains elements
+     *                   greater than sorted element array[k].
+     * @param comparator Determines whether an element is greater or lower
+     *                   than another one.
+     * @param fromIndex  Index were sorting starts (inclusive).
+     * @param toIndex    Index were sorting stops (exclusive).
+     * @return The k-th sorted element in provided array.
+     * @throws IllegalArgumentException       if k &amp;lt; (toIndex - fromIndex) or
+     *                                        fromIndex &amp;lt; toIndex.
+     * @throws ArrayIndexOutOfBoundsException if fromIndex or toIndex are
+     *                                        outside array boundaries.
+     */
+    public T select(final int k, final T[] array, final int fromIndex, final int toIndex,
+                    final Comparator&lt;T&gt; comparator) {
+
+<span class="fc" id="L791">        checkRange(fromIndex, toIndex, array.length);</span>
+
+        int i;
+        int ir;
+        int j;
+        int l;
+        int mid;
+<span class="fc" id="L798">        final var n = toIndex - fromIndex;</span>
+<span class="fc bfc" id="L799" title="All 2 branches covered.">        if (k &gt;= n) {</span>
+<span class="fc" id="L800">            throw new IllegalArgumentException();</span>
+        }
+
+        T a;
+<span class="fc" id="L804">        l = 0;</span>
+<span class="fc" id="L805">        ir = n - 1;</span>
+        for (; ; ) {
+<span class="fc bfc" id="L807" title="All 2 branches covered.">            if (ir &lt;= l + 1) {</span>
+<span class="fc bfc" id="L808" title="All 4 branches covered.">                if (ir == l + 1 &amp;&amp; comparator.compare(array[ir + fromIndex], array[l + fromIndex]) &lt; 0) {</span>
+<span class="fc" id="L809">                    swap(array, l + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc" id="L811">                return array[k + fromIndex];</span>
+            } else {
+<span class="fc" id="L813">                mid = (l + ir) &gt;&gt; 1;</span>
+<span class="fc" id="L814">                swap(array, mid + fromIndex, l + 1 + fromIndex);</span>
+<span class="fc bfc" id="L815" title="All 2 branches covered.">                if (comparator.compare(array[l + fromIndex], array[ir + fromIndex]) &gt; 0) {</span>
+<span class="fc" id="L816">                    swap(array, l + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L818" title="All 2 branches covered.">                if (comparator.compare(array[l + 1 + fromIndex], array[ir + fromIndex]) &gt; 0) {</span>
+<span class="fc" id="L819">                    swap(array, l + 1 + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L821" title="All 2 branches covered.">                if (comparator.compare(array[l + fromIndex], array[l + 1 + fromIndex]) &gt; 0) {</span>
+<span class="fc" id="L822">                    swap(array, l + fromIndex, l + 1 + fromIndex);</span>
+                }
+<span class="fc" id="L824">                i = l + 1;</span>
+<span class="fc" id="L825">                j = ir;</span>
+<span class="fc" id="L826">                a = array[l + 1 + fromIndex];</span>
+                for (; ; ) {
+                    do {
+<span class="fc" id="L829">                        i++;</span>
+<span class="fc bfc" id="L830" title="All 2 branches covered.">                    } while (comparator.compare(array[i + fromIndex], a) &lt; 0);</span>
+
+                    do {
+<span class="fc" id="L833">                        j--;</span>
+<span class="fc bfc" id="L834" title="All 2 branches covered.">                    } while (comparator.compare(array[j + fromIndex], a) &gt; 0);</span>
+
+<span class="fc bfc" id="L836" title="All 2 branches covered.">                    if (j &lt; i) {</span>
+<span class="fc" id="L837">                        break;</span>
+                    }
+
+<span class="fc" id="L840">                    swap(array, i + fromIndex, j + fromIndex);</span>
+                }
+<span class="fc" id="L842">                array[l + 1 + fromIndex] = array[j + fromIndex];</span>
+<span class="fc" id="L843">                array[j + fromIndex] = a;</span>
+<span class="fc bfc" id="L844" title="All 2 branches covered.">                if (j &gt;= k) {</span>
+<span class="fc" id="L845">                    ir = j - 1;</span>
+                }
+<span class="fc bfc" id="L847" title="All 2 branches covered.">                if (j &lt;= k) {</span>
+<span class="fc" id="L848">                    l = i;</span>
+                }
+            }
+        }
+    }
+
+    /**
+     * Returns the k-th sorted element in provided array of {@link Comparable}
+     * starting at fromIndex and finishing at toIndex, elements outside this
+     * range are ignored.
+     * Selecting an element is usually faster than sorting the whole
+     * array, and for that reason, when only a few sorted elements are
+     * required, this method should be used instead of sort.
+     * Because array is passed by reference, after executing this method
+     * array is modified so that in k location it contains the k-th sorted
+     * elements and on locations array[fromIndex] ... array[k-1 + fromIndex]
+     * contains unsorted elements smaller than sorted element
+     * array[k + fromIndex],  and on locations
+     * array[k+1 + fromIndex] ... array[toIndex-1] contains unsorted
+     * elements greater than sorted element array[k + fromIndex].
+     *
+     * @param k         Position of sorted element to be retrieved.
+     * @param array     Array to be used for retrieving k-th sorted element.
+     *                  Provided array is passed by reference and modified upon execution of
+     *                  this method so that k-th location contains k-th sorted element, and
+     *                  array[fromIndex] ... array[k-1 + fromIndex] contains unsorted
+     *                  elements smaller than sorted element array[k + fromIndex] and
+     *                  array[k+1 + fromIndex] ... array[toIndex-1] contains elements
+     *                  greater than sorted element array[k].
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return The k-th sorted element in provided array.
+     * @throws IllegalArgumentException       if k &amp;lt; (toIndex - fromIndex) or
+     *                                        fromIndex &amp;lt; toIndex.
+     * @throws ArrayIndexOutOfBoundsException if fromIndex or toIndex are
+     *                                        outside array boundaries.
+     */
+    public double select(final int k, final double[] array, final int fromIndex, final int toIndex) {
+
+<span class="fc" id="L887">        checkRange(fromIndex, toIndex, array.length);</span>
+
+        int i;
+        int ir;
+        int j;
+        int l;
+        int mid;
+<span class="fc" id="L894">        final var n = toIndex - fromIndex;</span>
+<span class="fc bfc" id="L895" title="All 2 branches covered.">        if (k &gt;= n) {</span>
+<span class="fc" id="L896">            throw new IllegalArgumentException();</span>
+        }
+
+        double a;
+<span class="fc" id="L900">        l = 0;</span>
+<span class="fc" id="L901">        ir = n - 1;</span>
+        for (; ; ) {
+<span class="fc bfc" id="L903" title="All 2 branches covered.">            if (ir &lt;= l + 1) {</span>
+<span class="fc bfc" id="L904" title="All 4 branches covered.">                if (ir == l + 1 &amp;&amp; array[ir + fromIndex] &lt; array[l + fromIndex]) {</span>
+<span class="fc" id="L905">                    swap(array, l + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc" id="L907">                return array[k + fromIndex];</span>
+            } else {
+<span class="fc" id="L909">                mid = (l + ir) &gt;&gt; 1;</span>
+<span class="fc" id="L910">                swap(array, mid + fromIndex, l + 1 + fromIndex);</span>
+<span class="fc bfc" id="L911" title="All 2 branches covered.">                if (array[l + fromIndex] &gt; array[ir + fromIndex]) {</span>
+<span class="fc" id="L912">                    swap(array, l + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L914" title="All 2 branches covered.">                if (array[l + 1 + fromIndex] &gt; array[ir + fromIndex]) {</span>
+<span class="fc" id="L915">                    swap(array, l + 1 + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L917" title="All 2 branches covered.">                if (array[l + fromIndex] &gt; array[l + 1 + fromIndex]) {</span>
+<span class="fc" id="L918">                    swap(array, l + fromIndex, l + 1 + fromIndex);</span>
+                }
+<span class="fc" id="L920">                i = l + 1;</span>
+<span class="fc" id="L921">                j = ir;</span>
+<span class="fc" id="L922">                a = array[l + 1 + fromIndex];</span>
+                for (; ; ) {
+                    do {
+<span class="fc" id="L925">                        i++;</span>
+<span class="fc bfc" id="L926" title="All 2 branches covered.">                    } while (array[i + fromIndex] &lt; a);</span>
+
+                    do {
+<span class="fc" id="L929">                        j--;</span>
+<span class="fc bfc" id="L930" title="All 2 branches covered.">                    } while (array[j + fromIndex] &gt; a);</span>
+
+<span class="fc bfc" id="L932" title="All 2 branches covered.">                    if (j &lt; i) {</span>
+<span class="fc" id="L933">                        break;</span>
+                    }
+
+<span class="fc" id="L936">                    swap(array, i + fromIndex, j + fromIndex);</span>
+                }
+<span class="fc" id="L938">                array[l + 1 + fromIndex] = array[j + fromIndex];</span>
+<span class="fc" id="L939">                array[j + fromIndex] = a;</span>
+<span class="fc bfc" id="L940" title="All 2 branches covered.">                if (j &gt;= k) {</span>
+<span class="fc" id="L941">                    ir = j - 1;</span>
+                }
+<span class="fc bfc" id="L943" title="All 2 branches covered.">                if (j &lt;= k) {</span>
+<span class="fc" id="L944">                    l = i;</span>
+                }
+            }
+        }
+    }
+
+    /**
+     * Returns the k-th sorted element in provided array of {@link Comparable}
+     * starting at fromIndex and finishing at toIndex, elements outside this
+     * range are ignored.
+     * Selecting an element is usually faster than sorting the whole
+     * array, and for that reason, when only a few sorted elements are
+     * required, this method should be used instead of sort.
+     * Because array is passed by reference, after executing this method
+     * array is modified so that in k location it contains the k-th sorted
+     * elements and on locations array[fromIndex] ... array[k-1 + fromIndex]
+     * contains unsorted elements smaller than sorted element
+     * array[k + fromIndex],  and on locations
+     * array[k+1 + fromIndex] ... array[toIndex-1] contains unsorted
+     * elements greater than sorted element array[k + fromIndex].
+     *
+     * @param k         Position of sorted element to be retrieved.
+     * @param array     Array to be used for retrieving k-th sorted element.
+     *                  Provided array is passed by reference and modified upon execution of
+     *                  this method so that k-th location contains k-th sorted element, and
+     *                  array[fromIndex] ... array[k-1 + fromIndex] contains unsorted
+     *                  elements smaller than sorted element array[k + fromIndex] and
+     *                  array[k+1 + fromIndex] ... array[toIndex-1] contains elements
+     *                  greater than sorted element array[k].
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return The k-th sorted element in provided array.
+     * @throws IllegalArgumentException       if k &amp;lt; (toIndex - fromIndex) or
+     *                                        fromIndex &amp;lt; toIndex.
+     * @throws ArrayIndexOutOfBoundsException if fromIndex or toIndex are
+     *                                        outside array boundaries.
+     */
+    public float select(final int k, final float[] array, final int fromIndex, final int toIndex) {
+
+<span class="fc" id="L983">        checkRange(fromIndex, toIndex, array.length);</span>
+
+        int i;
+        int ir;
+        int j;
+        int l;
+        int mid;
+<span class="fc" id="L990">        final var n = toIndex - fromIndex;</span>
+<span class="fc bfc" id="L991" title="All 2 branches covered.">        if (k &gt;= n) {</span>
+<span class="fc" id="L992">            throw new IllegalArgumentException();</span>
+        }
+
+        float a;
+<span class="fc" id="L996">        l = 0;</span>
+<span class="fc" id="L997">        ir = n - 1;</span>
+        for (; ; ) {
+<span class="fc bfc" id="L999" title="All 2 branches covered.">            if (ir &lt;= l + 1) {</span>
+<span class="fc bfc" id="L1000" title="All 4 branches covered.">                if (ir == l + 1 &amp;&amp; array[ir + fromIndex] &lt; array[l + fromIndex]) {</span>
+<span class="fc" id="L1001">                    swap(array, l + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc" id="L1003">                return array[k + fromIndex];</span>
+            } else {
+<span class="fc" id="L1005">                mid = (l + ir) &gt;&gt; 1;</span>
+<span class="fc" id="L1006">                swap(array, mid + fromIndex, l + 1 + fromIndex);</span>
+<span class="fc bfc" id="L1007" title="All 2 branches covered.">                if (array[l + fromIndex] &gt; array[ir + fromIndex]) {</span>
+<span class="fc" id="L1008">                    swap(array, l + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L1010" title="All 2 branches covered.">                if (array[l + 1 + fromIndex] &gt; array[ir + fromIndex]) {</span>
+<span class="fc" id="L1011">                    swap(array, l + 1 + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L1013" title="All 2 branches covered.">                if (array[l + fromIndex] &gt; array[l + 1 + fromIndex]) {</span>
+<span class="fc" id="L1014">                    swap(array, l + fromIndex, l + 1 + fromIndex);</span>
+                }
+<span class="fc" id="L1016">                i = l + 1;</span>
+<span class="fc" id="L1017">                j = ir;</span>
+<span class="fc" id="L1018">                a = array[l + 1 + fromIndex];</span>
+                for (; ; ) {
+                    do {
+<span class="fc" id="L1021">                        i++;</span>
+<span class="fc bfc" id="L1022" title="All 2 branches covered.">                    } while (array[i + fromIndex] &lt; a);</span>
+
+                    do {
+<span class="fc" id="L1025">                        j--;</span>
+<span class="fc bfc" id="L1026" title="All 2 branches covered.">                    } while (array[j + fromIndex] &gt; a);</span>
+
+<span class="fc bfc" id="L1028" title="All 2 branches covered.">                    if (j &lt; i) {</span>
+<span class="fc" id="L1029">                        break;</span>
+                    }
+
+<span class="fc" id="L1032">                    swap(array, i + fromIndex, j + fromIndex);</span>
+                }
+<span class="fc" id="L1034">                array[l + 1 + fromIndex] = array[j + fromIndex];</span>
+<span class="fc" id="L1035">                array[j + fromIndex] = a;</span>
+<span class="fc bfc" id="L1036" title="All 2 branches covered.">                if (j &gt;= k) {</span>
+<span class="fc" id="L1037">                    ir = j - 1;</span>
+                }
+<span class="fc bfc" id="L1039" title="All 2 branches covered.">                if (j &lt;= k) {</span>
+<span class="fc" id="L1040">                    l = i;</span>
+                }
+            }
+        }
+    }
+
+    /**
+     * Returns the k-th sorted element in provided array of {@link Comparable}
+     * starting at fromIndex and finishing at toIndex, elements outside this
+     * range are ignored.
+     * Selecting an element is usually faster than sorting the whole
+     * array, and for that reason, when only a few sorted elements are
+     * required, this method should be used instead of sort.
+     * Because array is passed by reference, after executing this method
+     * array is modified so that in k location it contains the k-th sorted
+     * elements and on locations array[fromIndex] ... array[k-1 + fromIndex]
+     * contains unsorted elements smaller than sorted element
+     * array[k + fromIndex],  and on locations
+     * array[k+1 + fromIndex] ... array[toIndex-1] contains unsorted
+     * elements greater than sorted element array[k + fromIndex].
+     *
+     * @param k         Position of sorted element to be retrieved.
+     * @param array     Array to be used for retrieving k-th sorted element.
+     *                  Provided array is passed by reference and modified upon execution of
+     *                  this method so that k-th location contains k-th sorted element, and
+     *                  array[fromIndex] ... array[k-1 + fromIndex] contains unsorted
+     *                  elements smaller than sorted element array[k + fromIndex] and
+     *                  array[k+1 + fromIndex] ... array[toIndex-1] contains elements
+     *                  greater than sorted element array[k].
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return The k-th sorted element in provided array.
+     * @throws IllegalArgumentException       if k &amp;lt; (toIndex - fromIndex) or
+     *                                        fromIndex &amp;lt; toIndex.
+     * @throws ArrayIndexOutOfBoundsException if fromIndex or toIndex are
+     *                                        outside array boundaries.
+     */
+    public int select(final int k, final int[] array, final int fromIndex, final int toIndex) {
+
+<span class="fc" id="L1079">        checkRange(fromIndex, toIndex, array.length);</span>
+
+        int i;
+        int ir;
+        int j;
+        int l;
+        int mid;
+<span class="fc" id="L1086">        final var n = toIndex - fromIndex;</span>
+<span class="fc bfc" id="L1087" title="All 2 branches covered.">        if (k &gt;= n) {</span>
+<span class="fc" id="L1088">            throw new IllegalArgumentException();</span>
+        }
+
+        int a;
+<span class="fc" id="L1092">        l = 0;</span>
+<span class="fc" id="L1093">        ir = n - 1;</span>
+        for (; ; ) {
+<span class="fc bfc" id="L1095" title="All 2 branches covered.">            if (ir &lt;= l + 1) {</span>
+<span class="fc bfc" id="L1096" title="All 4 branches covered.">                if (ir == l + 1 &amp;&amp; array[ir + fromIndex] &lt; array[l + fromIndex]) {</span>
+<span class="fc" id="L1097">                    swap(array, l + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc" id="L1099">                return array[k + fromIndex];</span>
+            } else {
+<span class="fc" id="L1101">                mid = (l + ir) &gt;&gt; 1;</span>
+<span class="fc" id="L1102">                swap(array, mid + fromIndex, l + 1 + fromIndex);</span>
+<span class="fc bfc" id="L1103" title="All 2 branches covered.">                if (array[l + fromIndex] &gt; array[ir + fromIndex]) {</span>
+<span class="fc" id="L1104">                    swap(array, l + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L1106" title="All 2 branches covered.">                if (array[l + 1 + fromIndex] &gt; array[ir + fromIndex]) {</span>
+<span class="fc" id="L1107">                    swap(array, l + 1 + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L1109" title="All 2 branches covered.">                if (array[l + fromIndex] &gt; array[l + 1 + fromIndex]) {</span>
+<span class="fc" id="L1110">                    swap(array, l + fromIndex, l + 1 + fromIndex);</span>
+                }
+<span class="fc" id="L1112">                i = l + 1;</span>
+<span class="fc" id="L1113">                j = ir;</span>
+<span class="fc" id="L1114">                a = array[l + 1 + fromIndex];</span>
+                for (; ; ) {
+                    do {
+<span class="fc" id="L1117">                        i++;</span>
+<span class="fc bfc" id="L1118" title="All 2 branches covered.">                    } while (array[i + fromIndex] &lt; a);</span>
+
+                    do {
+<span class="fc" id="L1121">                        j--;</span>
+<span class="fc bfc" id="L1122" title="All 2 branches covered.">                    } while (array[j + fromIndex] &gt; a);</span>
+
+<span class="fc bfc" id="L1124" title="All 2 branches covered.">                    if (j &lt; i) {</span>
+<span class="fc" id="L1125">                        break;</span>
+                    }
+
+<span class="fc" id="L1128">                    swap(array, i + fromIndex, j + fromIndex);</span>
+                }
+<span class="fc" id="L1130">                array[l + 1 + fromIndex] = array[j + fromIndex];</span>
+<span class="fc" id="L1131">                array[j + fromIndex] = a;</span>
+<span class="fc bfc" id="L1132" title="All 2 branches covered.">                if (j &gt;= k) {</span>
+<span class="fc" id="L1133">                    ir = j - 1;</span>
+                }
+<span class="fc bfc" id="L1135" title="All 2 branches covered.">                if (j &lt;= k) {</span>
+<span class="fc" id="L1136">                    l = i;</span>
+                }
+            }
+        }
+    }
+
+    /**
+     * Returns the k-th sorted element in provided array of {@link Comparable}
+     * starting at fromIndex and finishing at toIndex, elements outside this
+     * range are ignored.
+     * Selecting an element is usually faster than sorting the whole
+     * array, and for that reason, when only a few sorted elements are
+     * required, this method should be used instead of sort.
+     * Because array is passed by reference, after executing this method
+     * array is modified so that in k location it contains the k-th sorted
+     * elements and on locations array[fromIndex] ... array[k-1 + fromIndex]
+     * contains unsorted elements smaller than sorted element
+     * array[k + fromIndex],  and on locations
+     * array[k+1 + fromIndex] ... array[toIndex-1] contains unsorted
+     * elements greater than sorted element array[k + fromIndex].
+     *
+     * @param k         Position of sorted element to be retrieved.
+     * @param array     Array to be used for retrieving k-th sorted element.
+     *                  Provided array is passed by reference and modified upon execution of
+     *                  this method so that k-th location contains k-th sorted element, and
+     *                  array[fromIndex] ... array[k-1 + fromIndex] contains unsorted
+     *                  elements smaller than sorted element array[k + fromIndex] and
+     *                  array[k+1 + fromIndex] ... array[toIndex-1] contains elements
+     *                  greater than sorted element array[k].
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return The k-th sorted element in provided array.
+     * @throws IllegalArgumentException       if k &amp;lt; (toIndex - fromIndex) or
+     *                                        fromIndex &amp;lt; toIndex.
+     * @throws ArrayIndexOutOfBoundsException if fromIndex or toIndex are
+     *                                        outside array boundaries.
+     */
+    public long select(final int k, final long[] array, final int fromIndex, final int toIndex) {
+
+<span class="fc" id="L1175">        checkRange(fromIndex, toIndex, array.length);</span>
+
+        int i;
+        int ir;
+        int j;
+        int l;
+        int mid;
+<span class="fc" id="L1182">        final var n = toIndex - fromIndex;</span>
+<span class="fc bfc" id="L1183" title="All 2 branches covered.">        if (k &gt;= n) {</span>
+<span class="fc" id="L1184">            throw new IllegalArgumentException();</span>
+        }
+
+        long a;
+<span class="fc" id="L1188">        l = 0;</span>
+<span class="fc" id="L1189">        ir = n - 1;</span>
+        for (; ; ) {
+<span class="fc bfc" id="L1191" title="All 2 branches covered.">            if (ir &lt;= l + 1) {</span>
+<span class="fc bfc" id="L1192" title="All 4 branches covered.">                if (ir == l + 1 &amp;&amp; array[ir + fromIndex] &lt; array[l + fromIndex]) {</span>
+<span class="fc" id="L1193">                    swap(array, l + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc" id="L1195">                return array[k + fromIndex];</span>
+            } else {
+<span class="fc" id="L1197">                mid = (l + ir) &gt;&gt; 1;</span>
+<span class="fc" id="L1198">                swap(array, mid + fromIndex, l + 1 + fromIndex);</span>
+<span class="fc bfc" id="L1199" title="All 2 branches covered.">                if (array[l + fromIndex] &gt; array[ir + fromIndex]) {</span>
+<span class="fc" id="L1200">                    swap(array, l + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L1202" title="All 2 branches covered.">                if (array[l + 1 + fromIndex] &gt; array[ir + fromIndex]) {</span>
+<span class="fc" id="L1203">                    swap(array, l + 1 + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L1205" title="All 2 branches covered.">                if (array[l + fromIndex] &gt; array[l + 1 + fromIndex]) {</span>
+<span class="fc" id="L1206">                    swap(array, l + fromIndex, l + 1 + fromIndex);</span>
+                }
+<span class="fc" id="L1208">                i = l + 1;</span>
+<span class="fc" id="L1209">                j = ir;</span>
+<span class="fc" id="L1210">                a = array[l + 1 + fromIndex];</span>
+                for (; ; ) {
+                    do {
+<span class="fc" id="L1213">                        i++;</span>
+<span class="fc bfc" id="L1214" title="All 2 branches covered.">                    } while (array[i + fromIndex] &lt; a);</span>
+
+                    do {
+<span class="fc" id="L1217">                        j--;</span>
+<span class="fc bfc" id="L1218" title="All 2 branches covered.">                    } while (array[j + fromIndex] &gt; a);</span>
+
+<span class="fc bfc" id="L1220" title="All 2 branches covered.">                    if (j &lt; i) {</span>
+<span class="fc" id="L1221">                        break;</span>
+                    }
+
+<span class="fc" id="L1224">                    swap(array, i + fromIndex, j + fromIndex);</span>
+                }
+<span class="fc" id="L1226">                array[l + 1 + fromIndex] = array[j + fromIndex];</span>
+<span class="fc" id="L1227">                array[j + fromIndex] = a;</span>
+<span class="fc bfc" id="L1228" title="All 2 branches covered.">                if (j &gt;= k) {</span>
+<span class="fc" id="L1229">                    ir = j - 1;</span>
+                }
+<span class="fc bfc" id="L1231" title="All 2 branches covered.">                if (j &lt;= k) {</span>
+<span class="fc" id="L1232">                    l = i;</span>
+                }
+            }
+        }
+    }
+
+    // CPD-ON
+
+    /**
+     * Computes median of provided array
+     * Median is computed by selecting the length / 2 element, hence
+     * provided array is modified upon execution of this method containing
+     * sorted element at location length / 2, smaller unsorted elements at
+     * array[0] ... array[length / 2 - 1], and greater unsorted elements at
+     * array[length / 2 + 1] ... array[length - 1].
+     *
+     * @param array Array to be used for computation of median. This array
+     *              is modified after execution of this method.
+     * @return Median of provided array.
+     */
+    public T median(final Comparable&lt;T&gt;[] array) {
+<span class="fc" id="L1253">        return median(array, 0, array.length);</span>
+    }
+
+    /**
+     * Computes median of provided array of {@link Comparable}
+     * Median is computed by selecting the
+     * ((toIndex - fromIndex) + fromIndex) / 2 element, hence
+     * provided array is modified upon execution of this method containing
+     * sorted element at location ((toIndex - fromIndex) + fromIndex)  / 2,
+     * smaller unsorted elements at array[fromIndex] ...
+     * array[((toIndex - fromIndex) + fromIndex) / 2 - 1], and greater
+     * unsorted elements at
+     * array[((toIndex - fromIndex) + fromIndex) / 2 + 1] ...
+     * array[toIndex - 1].
+     *
+     * @param array     Array to be used for computation of median. This array
+     *                  is modified after execution of this method.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return Median of provided array.
+     * @throws IllegalArgumentException       if k &amp;lt; (toIndex - fromIndex) or
+     *                                        fromIndex &amp;lt; toIndex.
+     * @throws ArrayIndexOutOfBoundsException if fromIndex or toIndex are
+     *                                        outside array boundaries.
+     */
+    @SuppressWarnings(&quot;unchecked&quot;)
+    public T median(final Comparable&lt;T&gt;[] array, final int fromIndex, final int toIndex) {
+
+<span class="fc" id="L1281">        return median((T[]) array, fromIndex, toIndex, new ComparatorAndAverager&lt;&gt;() {</span>
+            @Override
+            public int compare(final T t1, final T t2) {
+<span class="fc" id="L1284">                final var t1b = (Comparable&lt;T&gt;) t1;</span>
+<span class="fc" id="L1285">                return t1b.compareTo(t2);</span>
+            }
+
+            @Override
+            public T average(final T t1, final T t2) {
+<span class="pc bpc" id="L1290" title="1 of 4 branches missed.">                if (t1 instanceof ComparableAndAverageable &amp;&amp; t2 instanceof ComparableAndAverageable) {</span>
+<span class="fc" id="L1291">                    return ((ComparableAndAverageable&lt;T&gt;) t1).averageWith(t2);</span>
+                }
+<span class="pc bpc" id="L1293" title="1 of 4 branches missed.">                if (t1 instanceof Byte b1 &amp;&amp; t2 instanceof Byte b2) {</span>
+<span class="fc" id="L1294">                    return (T) Byte.valueOf((byte) ((b1 + b2) / 2));</span>
+                }
+<span class="pc bpc" id="L1296" title="1 of 4 branches missed.">                if (t1 instanceof Character c1 &amp;&amp; t2 instanceof Character c2) {</span>
+<span class="fc" id="L1297">                    return (T) Character.valueOf((char) ((c1 + c2) / 2));</span>
+                }
+<span class="pc bpc" id="L1299" title="1 of 4 branches missed.">                if (t1 instanceof Short c1 &amp;&amp; t2 instanceof Short c2) {</span>
+<span class="fc" id="L1300">                    return (T) Short.valueOf((short) ((c1 + c2) / 2));</span>
+                }
+<span class="pc bpc" id="L1302" title="1 of 4 branches missed.">                if (t1 instanceof Integer i1 &amp;&amp; t2 instanceof Integer i2) {</span>
+<span class="fc" id="L1303">                    return (T) Integer.valueOf((i1 + i2) / 2);</span>
+                }
+<span class="pc bpc" id="L1305" title="1 of 4 branches missed.">                if (t1 instanceof Long l1 &amp;&amp; t2 instanceof Long l2) {</span>
+<span class="fc" id="L1306">                    return (T) Long.valueOf((l1 + l2) / 2);</span>
+                }
+<span class="pc bpc" id="L1308" title="1 of 4 branches missed.">                if (t1 instanceof Float f1 &amp;&amp; t2 instanceof Float f2) {</span>
+<span class="fc" id="L1309">                    return (T) Float.valueOf((f1 + f2) / 2.0f);</span>
+                }
+<span class="pc bpc" id="L1311" title="1 of 4 branches missed.">                if (t1 instanceof Double d1 &amp;&amp; t2 instanceof Double d2) {</span>
+<span class="fc" id="L1312">                    return (T) Double.valueOf((d1 + d2) / 2.0);</span>
+                }
+
+                // for other case, average returns 1st parameter
+<span class="fc" id="L1316">                return t1;</span>
+            }
+        });
+    }
+
+    /**
+     * Computes median of provided array
+     * Median is computed by selecting the length / 2 element, hence
+     * provided array is modified upon execution of this method containing
+     * sorted element at location length / 2, smaller unsorted elements at
+     * array[0] ... array[length / 2 - 1], and greater unsorted elements at
+     * array[length / 2 + 1] ... array[length - 1].
+     *
+     * @param array      Array to be used for computation of median. This array
+     *                   is modified after execution of this method.
+     * @param comparator Determines whether an element is greater or lower
+     *                   than another one and also is capable of computing the average
+     *                   between two T instances.
+     * @return Median of provided array.
+     */
+    public T median(final T[] array, final ComparatorAndAverager&lt;T&gt; comparator) {
+<span class="fc" id="L1337">        return median(array, 0, array.length, comparator);</span>
+    }
+
+    /**
+     * Computes median of provided array
+     * Median is computed by selecting the length / 2 element, hence
+     * provided array is modified upon execution of this method containing
+     * sorted element at location length / 2, smaller unsorted elements at
+     * array[0] ... array[length / 2 - 1], and greater unsorted elements at
+     * array[length / 2 + 1] ... array[length - 1].
+     *
+     * @param array Array to be used for computation of median. This array
+     *              is modified after execution of this method.
+     * @return Median of provided array.
+     */
+    public double median(final double[] array) {
+<span class="fc" id="L1353">        return median(array, 0, array.length);</span>
+    }
+
+    /**
+     * Computes median of provided array.
+     * Median is computed by selecting the length / 2 element, hence
+     * provided array is modified upon execution of this method containing
+     * sorted element at location length / 2, smaller unsorted elements at
+     * array[0] ... array[length / 2 - 1], and greater unsorted elements at
+     * array[length / 2 + 1] ... array[length - 1].
+     *
+     * @param array Array to be used for computation of median. This array
+     *              is modified after execution of this method.
+     * @return Median of provided array.
+     */
+    public float median(final float[] array) {
+<span class="fc" id="L1369">        return median(array, 0, array.length);</span>
+    }
+
+    /**
+     * Computes median of provided array.
+     * Median is computed by selecting the length / 2 element, hence
+     * provided array is modified upon execution of this method containing
+     * sorted element at location length / 2, smaller unsorted elements at
+     * array[0] ... array[length / 2 - 1], and greater unsorted elements at
+     * array[length / 2 + 1] ... array[length - 1].
+     *
+     * @param array Array to be used for computation of median. This array
+     *              is modified after execution of this method.
+     * @return Median of provided array.
+     */
+    public int median(final int[] array) {
+<span class="fc" id="L1385">        return median(array, 0, array.length);</span>
+    }
+
+    /**
+     * Computes median of provided array.
+     * Median is computed by selecting the length / 2 element, hence
+     * provided array is modified upon execution of this method containing
+     * sorted element at location length / 2, smaller unsorted elements at
+     * array[0] ... array[length / 2 - 1], and greater unsorted elements at
+     * array[length / 2 + 1] ... array[length - 1].
+     *
+     * @param array Array to be used for computation of median. This array
+     *              is modified after execution of this method.
+     * @return Median of provided array.
+     */
+    public long median(final long[] array) {
+<span class="fc" id="L1401">        return median(array, 0, array.length);</span>
+    }
+
+
+    // CPD-OFF: per-element-type (double, float, int, long) duplication is intentional to avoid boxing
+
+    /**
+     * Computes median of provided array.
+     * Median is computed by selecting the
+     * ((toIndex - fromIndex) + fromIndex) / 2 element, hence
+     * provided array is modified upon execution of this method containing
+     * sorted element at location ((toIndex - fromIndex) + fromIndex)  / 2,
+     * smaller unsorted elements at array[fromIndex] ...
+     * array[((toIndex - fromIndex) + fromIndex) / 2 - 1], and greater
+     * unsorted elements at
+     * array[((toIndex - fromIndex) + fromIndex) / 2 + 1] ...
+     * array[toIndex - 1].
+     *
+     * @param array      Array to be used for computation of median. This array
+     *                   is modified after execution of this method.
+     * @param fromIndex  Index were sorting starts (inclusive).
+     * @param toIndex    Index were sorting stops (exclusive).
+     * @param comparator Determines whether an element is greater or lower
+     *                   than another one and also is capable of computing the average
+     *                   between two T instances.
+     * @return Median of provided array.
+     * @throws IllegalArgumentException       if fromIndex is greater than toIndex.
+     * @throws ArrayIndexOutOfBoundsException if either fromIndex or toIndex are out of bounds.
+     */
+    public T median(final T[] array, final int fromIndex, final int toIndex,
+                    final ComparatorAndAverager&lt;T&gt; comparator) {
+
+<span class="fc" id="L1433">        checkRange(fromIndex, toIndex, array.length);</span>
+
+<span class="fc" id="L1435">        final var length = toIndex - fromIndex;</span>
+<span class="fc" id="L1436">        final var pos1 = length / 2;</span>
+
+        // select pos1 ordered element of v and modifies v so that
+        // v(0) ... v(pos1 - 1) &lt; value1 &lt; v(pos1 + 1) ... v(length - 1)
+        // where v(0) ... v(pos1 - 1) are unordered elements lower than value1
+        // and v(pos1) ... v(length - 1) are unordered elements greater than
+        // value1
+<span class="fc" id="L1443">        final var value1 = select(pos1, array, fromIndex, toIndex, comparator);</span>
+<span class="fc bfc" id="L1444" title="All 2 branches covered.">        if ((length % 2) == 0) {</span>
+            // for even length
+
+            // value2 is the previously ordered element of v, which is the maximum
+            // element within v(0) ... v(pos1 - 1)
+<span class="fc" id="L1449">            var value2 = array[fromIndex];</span>
+<span class="fc bfc" id="L1450" title="All 2 branches covered.">            for (int i = 1; i &lt; pos1; i++) {</span>
+<span class="fc" id="L1451">                final var value3 = array[i + fromIndex];</span>
+<span class="fc bfc" id="L1452" title="All 2 branches covered.">                if (comparator.compare(value3, value2) &gt; 0) {</span>
+<span class="fc" id="L1453">                    value2 = value3;</span>
+                }
+            }
+
+<span class="fc" id="L1457">            return comparator.average(value1, value2);</span>
+        } else {
+            // for odd length
+<span class="fc" id="L1460">            return value1;</span>
+        }
+    }
+
+    /**
+     * Computes median of provided array.
+     * Median is computed by selecting the
+     * ((toIndex - fromIndex) + fromIndex) / 2 element, hence
+     * provided array is modified upon execution of this method containing
+     * sorted element at location ((toIndex - fromIndex) + fromIndex)  / 2,
+     * smaller unsorted elements at array[fromIndex] ...
+     * array[((toIndex - fromIndex) + fromIndex) / 2 - 1], and greater
+     * unsorted elements at
+     * array[((toIndex - fromIndex) + fromIndex) / 2 + 1] ...
+     * array[toIndex - 1].
+     *
+     * @param array     Array to be used for computation of median. This array
+     *                  is modified after execution of this method.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return Median of provided array.
+     * @throws IllegalArgumentException       if fromIndex is greater than toIndex.
+     * @throws ArrayIndexOutOfBoundsException if either fromIndex or toIndex are out of bounds.
+     */
+    public double median(final double[] array, final int fromIndex, final int toIndex) {
+
+<span class="fc" id="L1486">        checkRange(fromIndex, toIndex, array.length);</span>
+
+<span class="fc" id="L1488">        final var length = toIndex - fromIndex;</span>
+<span class="fc" id="L1489">        final var pos1 = length / 2;</span>
+
+        // select pos1 ordered element of v and modifies v so that
+        // v(0) ... v(pos1 - 1) &lt; value1 &lt; v(pos1 + 1) ... v(length - 1)
+        // where v(0) ... v(pos1 - 1) are unordered elements lower than value1
+        // and v(pos1) ... v(length - 1) are unordered elements greater than
+        // value1
+<span class="fc" id="L1496">        final var value1 = select(pos1, array, fromIndex, toIndex);</span>
+<span class="fc bfc" id="L1497" title="All 2 branches covered.">        if ((length % 2) == 0) {</span>
+            // for even length
+
+            // value2 is the previously ordered element of v, which is the maximum
+            // element within v(0) ... v(pos1 - 1)
+<span class="fc" id="L1502">            final var value2 = maxOfLowerHalf(array, fromIndex, pos1);</span>
+
+<span class="fc" id="L1504">            return HALF * (value1 + value2);</span>
+        } else {
+            // for odd length
+<span class="fc" id="L1507">            return value1;</span>
+        }
+    }
+
+    /**
+     * Computes median of provided array.
+     * Median is computed by selecting the
+     * ((toIndex - fromIndex) + fromIndex) / 2 element, hence
+     * provided array is modified upon execution of this method containing
+     * sorted element at location ((toIndex - fromIndex) + fromIndex)  / 2,
+     * smaller unsorted elements at array[fromIndex] ...
+     * array[((toIndex - fromIndex) + fromIndex) / 2 - 1], and greater
+     * unsorted elements at
+     * array[((toIndex - fromIndex) + fromIndex) / 2 + 1] ...
+     * array[toIndex - 1].
+     *
+     * @param array     Array to be used for computation of median. This array
+     *                  is modified after execution of this method.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return Median of provided array.
+     * @throws IllegalArgumentException       if fromIndex is greater than toIndex.
+     * @throws ArrayIndexOutOfBoundsException if either fromIndex or toIndex are out of bounds.
+     */
+    public float median(final float[] array, final int fromIndex, final int toIndex) {
+
+<span class="fc" id="L1533">        checkRange(fromIndex, toIndex, array.length);</span>
+
+<span class="fc" id="L1535">        final var length = toIndex - fromIndex;</span>
+<span class="fc" id="L1536">        final var pos1 = length / 2;</span>
+
+        // select pos1 ordered element of v and modifies v so that
+        // v(0) ... v(pos1 - 1) &lt; value1 &lt; v(pos1 + 1) ... v(length - 1)
+        // where v(0) ... v(pos1 - 1) are unordered elements lower than value1
+        // and v(pos1) ... v(length - 1) are unordered elements greater than
+        // value1
+<span class="fc" id="L1543">        final var value1 = select(pos1, array, fromIndex, toIndex);</span>
+<span class="fc bfc" id="L1544" title="All 2 branches covered.">        if ((length % 2) == 0) {</span>
+            // for even length
+
+            // value2 is the previously ordered element of v, which is the maximum
+            // element within v(0) ... v(pos1 - 1)
+<span class="fc" id="L1549">            final var value2 = maxOfLowerHalf(array, fromIndex, pos1);</span>
+
+<span class="fc" id="L1551">            return HALF_F * (value1 + value2);</span>
+        } else {
+            // for odd length
+<span class="fc" id="L1554">            return value1;</span>
+        }
+    }
+
+    /**
+     * Computes median of provided array.
+     * Median is computed by selecting the
+     * ((toIndex - fromIndex) + fromIndex) / 2 element, hence
+     * provided array is modified upon execution of this method containing
+     * sorted element at location ((toIndex - fromIndex) + fromIndex)  / 2,
+     * smaller unsorted elements at array[fromIndex] ...
+     * array[((toIndex - fromIndex) + fromIndex) / 2 - 1], and greater
+     * unsorted elements at
+     * array[((toIndex - fromIndex) + fromIndex) / 2 + 1] ...
+     * array[toIndex - 1].
+     *
+     * @param array     Array to be used for computation of median. This array
+     *                  is modified after execution of this method.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return Median of provided array.
+     * @throws IllegalArgumentException       if fromIndex is greater than toIndex.
+     * @throws ArrayIndexOutOfBoundsException if either fromIndex or toIndex are out of bounds.
+     */
+    public int median(final int[] array, final int fromIndex, final int toIndex) {
+
+<span class="fc" id="L1580">        checkRange(fromIndex, toIndex, array.length);</span>
+
+<span class="fc" id="L1582">        final var length = toIndex - fromIndex;</span>
+<span class="fc" id="L1583">        final var pos1 = length / 2;</span>
+
+        // select pos1 ordered element of v and modifies v so that
+        // v(0) ... v(pos1 - 1) &lt; value1 &lt; v(pos1 + 1) ... v(length - 1)
+        // where v(0) ... v(pos1 - 1) are unordered elements lower than value1
+        // and v(pos1) ... v(length - 1) are unordered elements greater than
+        // value1
+<span class="fc" id="L1590">        final var value1 = select(pos1, array, fromIndex, toIndex);</span>
+<span class="fc bfc" id="L1591" title="All 2 branches covered.">        if ((length % 2) == 0) {</span>
+            // for even length
+
+            // value2 is the previously ordered element of v, which is the maximum
+            // element within v(0) ... v(pos1 - 1)
+<span class="fc" id="L1596">            final var value2 = maxOfLowerHalf(array, fromIndex, pos1);</span>
+
+<span class="fc" id="L1598">            return (int) (HALF * ((double) value1 + (double) value2));</span>
+        } else {
+            // for odd length
+<span class="fc" id="L1601">            return value1;</span>
+        }
+    }
+
+    /**
+     * Computes median of provided array.
+     * Median is computed by selecting the
+     * ((toIndex - fromIndex) + fromIndex) / 2 element, hence
+     * provided array is modified upon execution of this method containing
+     * sorted element at location ((toIndex - fromIndex) + fromIndex)  / 2,
+     * smaller unsorted elements at array[fromIndex] ...
+     * array[((toIndex - fromIndex) + fromIndex) / 2 - 1], and greater
+     * unsorted elements at
+     * array[((toIndex - fromIndex) + fromIndex) / 2 + 1] ...
+     * array[toIndex - 1].
+     *
+     * @param array     Array to be used for computation of median. This array
+     *                  is modified after execution of this method.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return Median of provided array.
+     * @throws IllegalArgumentException       if fromIndex is greater than toIndex.
+     * @throws ArrayIndexOutOfBoundsException if either fromIndex or toIndex are out of bounds.
+     */
+    public long median(final long[] array, final int fromIndex, final int toIndex) {
+
+<span class="fc" id="L1627">        checkRange(fromIndex, toIndex, array.length);</span>
+
+<span class="fc" id="L1629">        final int length = toIndex - fromIndex;</span>
+<span class="fc" id="L1630">        final var pos1 = length / 2;</span>
+
+        // select pos1 ordered element of v and modifies v so that
+        // v(0) ... v(pos1 - 1) &lt; value1 &lt; v(pos1 + 1) ... v(length - 1)
+        // where v(0) ... v(pos1 - 1) are unordered elements lower than value1
+        // and v(pos1) ... v(length - 1) are unordered elements greater than
+        // value1
+<span class="fc" id="L1637">        final var value1 = select(pos1, array, fromIndex, toIndex);</span>
+<span class="fc bfc" id="L1638" title="All 2 branches covered.">        if ((length % 2) == 0) {</span>
+            // for even length
+
+            // value2 is the previously ordered element of v, which is the maximum
+            // element within v(0) ... v(pos1 - 1)
+<span class="fc" id="L1643">            final var value2 = maxOfLowerHalf(array, fromIndex, pos1);</span>
+
+<span class="fc" id="L1645">            return (long) (HALF * ((double) value1 + (double) value2));</span>
+        } else {
+            // for odd length
+<span class="fc" id="L1648">            return value1;</span>
+        }
+    }
+
+    // CPD-ON
+
+    /**
+     * Returns sorting method of an implementation of this class.
+     *
+     * @return Sorting method.
+     */
+    public abstract SortingMethod getMethod();
+
+    /**
+     * Creates a Sorter instance using DEFAULT_SORTING_METHOD.
+     *
+     * @param &lt;T&gt; Type of elements to be sorted.
+     * @return A sorter instance.
+     */
+    public static &lt;T&gt; Sorter&lt;T&gt; create() {
+<span class="fc" id="L1668">        return create(DEFAULT_SORTING_METHOD);</span>
+    }
+
+    /**
+     * Creates a Sorter instance using provided sorting method.
+     *
+     * @param method Method to be used for sorting.
+     * @param &lt;T&gt; Type of elements to be sorted.
+     * @return A sorter instance.
+     */
+    public static &lt;T&gt; Sorter&lt;T&gt; create(final SortingMethod method) {
+<span class="fc bfc" id="L1679" title="All 5 branches covered.">        return switch (method) {</span>
+<span class="fc" id="L1680">            case STRAIGHT_INSERTION_SORTING_METHOD -&gt; new StraightInsertionSorter&lt;&gt;();</span>
+<span class="fc" id="L1681">            case SHELL_SORTING_METHOD -&gt; new ShellSorter&lt;&gt;();</span>
+<span class="fc" id="L1682">            case HEAPSORT_SORTING_METHOD -&gt; new HeapsortSorter&lt;&gt;();</span>
+<span class="fc" id="L1683">            case QUICKSORT_SORTING_METHOD -&gt; new QuicksortSorter&lt;&gt;();</span>
+<span class="fc" id="L1684">            default -&gt; new SystemSorter&lt;&gt;();</span>
+        };
+    }
+
+    /**
+     * Returns a new array containing original indices ordered from 0
+     * to length-1.
+     *
+     * @param length length of returned array.
+     * @return Array with indices in natural order.
+     */
+    protected int[] getInitialIndicesVector(final int length) {
+<span class="fc" id="L1696">        final var out = new int[length];</span>
+
+<span class="fc bfc" id="L1698" title="All 2 branches covered.">        for (int i = 0; i &lt; length; i++) {</span>
+<span class="fc" id="L1699">            out[i] = i;</span>
+        }
+
+<span class="fc" id="L1702">        return out;</span>
+    }
+
+    /**
+     * Swaps values in array at locations posA and posB.
+     *
+     * @param arr  array where values are swapped.
+     * @param posA Location to be swapped.
+     * @param posB Location to be swapped.
+     */
+    protected void swap(final T[] arr, final int posA, final int posB) {
+<span class="fc" id="L1713">        final var value = arr[posA];</span>
+<span class="fc" id="L1714">        arr[posA] = arr[posB];</span>
+<span class="fc" id="L1715">        arr[posB] = value;</span>
+<span class="fc" id="L1716">    }</span>
+
+    /**
+     * Swaps values in array at locations posA and posB.
+     *
+     * @param arr  array where values are swapped.
+     * @param posA Location to be swapped.
+     * @param posB Location to be swapped.
+     */
+    protected void swap(final double[] arr, final int posA, final int posB) {
+<span class="fc" id="L1726">        final var value = arr[posA];</span>
+<span class="fc" id="L1727">        arr[posA] = arr[posB];</span>
+<span class="fc" id="L1728">        arr[posB] = value;</span>
+<span class="fc" id="L1729">    }</span>
+
+    /**
+     * Swaps values in array at locations posA and posB.
+     *
+     * @param arr  array where values are swapped.
+     * @param posA Location to be swapped.
+     * @param posB Location to be swapped.
+     */
+    protected void swap(final float[] arr, final int posA, final int posB) {
+<span class="fc" id="L1739">        final var value = arr[posA];</span>
+<span class="fc" id="L1740">        arr[posA] = arr[posB];</span>
+<span class="fc" id="L1741">        arr[posB] = value;</span>
+<span class="fc" id="L1742">    }</span>
+
+    /**
+     * Swaps values in array at locations posA and posB.
+     *
+     * @param arr  array where values are swapped.
+     * @param posA Location to be swapped.
+     * @param posB Location to be swapped.
+     */
+    protected void swap(final int[] arr, final int posA, final int posB) {
+<span class="fc" id="L1752">        final var value = arr[posA];</span>
+<span class="fc" id="L1753">        arr[posA] = arr[posB];</span>
+<span class="fc" id="L1754">        arr[posB] = value;</span>
+<span class="fc" id="L1755">    }</span>
+
+    /**
+     * Swaps values in array at locations posA and posB.
+     *
+     * @param arr  array where values are swapped.
+     * @param posA Location to be swapped.
+     * @param posB Location to be swapped.
+     */
+    protected void swap(final long[] arr, final int posA, final int posB) {
+<span class="fc" id="L1765">        final var value = arr[posA];</span>
+<span class="fc" id="L1766">        arr[posA] = arr[posB];</span>
+<span class="fc" id="L1767">        arr[posB] = value;</span>
+<span class="fc" id="L1768">    }</span>
+
+    /**
+     * Swaps values in array of indices at locations posA and posB.
+     *
+     * @param indices array containing indices to be swapped.
+     * @param posA    Location to be swapped.
+     * @param posB    Location to be swapped.
+     */
+    protected void swapIndices(final int[] indices, final int posA, final int posB) {
+<span class="fc" id="L1778">        final var value = indices[posA];</span>
+<span class="fc" id="L1779">        indices[posA] = indices[posB];</span>
+<span class="fc" id="L1780">        indices[posB] = value;</span>
+<span class="fc" id="L1781">    }</span>
+
+    /**
+     * Checks that provided range is valid for an array of given length.
+     *
+     * @param fromIndex index where range starts (inclusive).
+     * @param toIndex   index where range ends (exclusive).
+     * @param length    length of the array.
+     * @throws IllegalArgumentException       if {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or {@code toIndex &gt; length}.
+     */
+    protected static void checkRange(final int fromIndex, final int toIndex, final int length) {
+<span class="fc bfc" id="L1793" title="All 2 branches covered.">        if (fromIndex &gt; toIndex) {</span>
+<span class="fc" id="L1794">            throw new IllegalArgumentException();</span>
+        }
+<span class="fc bfc" id="L1796" title="All 4 branches covered.">        if (fromIndex &lt; 0 || toIndex &gt; length) {</span>
+<span class="fc" id="L1797">            throw new ArrayIndexOutOfBoundsException();</span>
+        }
+<span class="fc" id="L1799">    }</span>
+
+    /**
+     * Finds the maximum value within the lower half of a partially ordered sub-array.
+     *
+     * @param array     array containing the values.
+     * @param fromIndex index where sub-array starts.
+     * @param count     number of elements in the lower half.
+     * @return maximum value within the lower half.
+     */
+    private static double maxOfLowerHalf(final double[] array, final int fromIndex, final int count) {
+<span class="fc" id="L1810">        var max = array[fromIndex];</span>
+<span class="fc bfc" id="L1811" title="All 2 branches covered.">        for (var i = 1; i &lt; count; i++) {</span>
+<span class="fc" id="L1812">            final var value = array[i + fromIndex];</span>
+<span class="fc bfc" id="L1813" title="All 2 branches covered.">            if (value &gt; max) {</span>
+<span class="fc" id="L1814">                max = value;</span>
+            }
+        }
+<span class="fc" id="L1817">        return max;</span>
+    }
+
+    /**
+     * Finds the maximum value within the lower half of a partially ordered sub-array.
+     *
+     * @param array     array containing the values.
+     * @param fromIndex index where sub-array starts.
+     * @param count     number of elements in the lower half.
+     * @return maximum value within the lower half.
+     */
+    private static float maxOfLowerHalf(final float[] array, final int fromIndex, final int count) {
+<span class="fc" id="L1829">        var max = array[fromIndex];</span>
+<span class="fc bfc" id="L1830" title="All 2 branches covered.">        for (var i = 1; i &lt; count; i++) {</span>
+<span class="fc" id="L1831">            final var value = array[i + fromIndex];</span>
+<span class="fc bfc" id="L1832" title="All 2 branches covered.">            if (value &gt; max) {</span>
+<span class="fc" id="L1833">                max = value;</span>
+            }
+        }
+<span class="fc" id="L1836">        return max;</span>
+    }
+
+    /**
+     * Finds the maximum value within the lower half of a partially ordered sub-array.
+     *
+     * @param array     array containing the values.
+     * @param fromIndex index where sub-array starts.
+     * @param count     number of elements in the lower half.
+     * @return maximum value within the lower half.
+     */
+    private static int maxOfLowerHalf(final int[] array, final int fromIndex, final int count) {
+<span class="fc" id="L1848">        var max = array[fromIndex];</span>
+<span class="fc bfc" id="L1849" title="All 2 branches covered.">        for (var i = 1; i &lt; count; i++) {</span>
+<span class="fc" id="L1850">            final var value = array[i + fromIndex];</span>
+<span class="fc bfc" id="L1851" title="All 2 branches covered.">            if (value &gt; max) {</span>
+<span class="fc" id="L1852">                max = value;</span>
+            }
+        }
+<span class="fc" id="L1855">        return max;</span>
+    }
+
+    /**
+     * Finds the maximum value within the lower half of a partially ordered sub-array.
+     *
+     * @param array     array containing the values.
+     * @param fromIndex index where sub-array starts.
+     * @param count     number of elements in the lower half.
+     * @return maximum value within the lower half.
+     */
+    private static long maxOfLowerHalf(final long[] array, final int fromIndex, final int count) {
+<span class="fc" id="L1867">        var max = array[fromIndex];</span>
+<span class="fc bfc" id="L1868" title="All 2 branches covered.">        for (var i = 1; i &lt; count; i++) {</span>
+<span class="fc" id="L1869">            final var value = array[i + fromIndex];</span>
+<span class="fc bfc" id="L1870" title="All 2 branches covered.">            if (value &gt; max) {</span>
+<span class="fc" id="L1871">                max = value;</span>
+            }
+        }
+<span class="fc" id="L1874">        return max;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

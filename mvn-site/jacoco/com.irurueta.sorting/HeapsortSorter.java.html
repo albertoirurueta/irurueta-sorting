@@ -1,0 +1,771 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HeapsortSorter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">com.irurueta:irurueta-sorting</a> &gt; <a href="index.source.html" class="el_package">com.irurueta.sorting</a> &gt; <span class="el_source">HeapsortSorter.java</span></div><h1>HeapsortSorter.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2012 Alberto Irurueta Carro (alberto@irurueta.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.irurueta.sorting;
+
+// CPD-OFF: per-element-type (double, float, int, long) duplication is intentional to avoid boxing
+
+import java.util.Comparator;
+
+/**
+ * Sorts instances of type T in provided arrays using Heapsort method.
+ *
+ * @param &lt;T&gt; Type of instances being sorted.
+ *            &lt;p&gt;
+ *            This class is based on algorithm found at
+ *            Numerical Recipes. 3rd Edition. Cambridge Press. Chapter 8. p. 428
+ *            Knuth. D.E. 1997, Sorting and Searching, 3rd ed., vol. 3 of The Art of
+ *            Computer Programming (Reading, MA: Addison-Wesley)
+ *            Sedgewick, R. 1998. Algorithms in C, 3rd ed. (Reading, MA: Addison-
+ *            Wesley), Chapter 11.
+ */
+@SuppressWarnings(&quot;Duplicates&quot;)
+<span class="fc" id="L35">public class HeapsortSorter&lt;T&gt; extends Sorter&lt;T&gt; {</span>
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array      Array to be sorted. After execution of this method
+     *                   elements in array between fromIndex (inclusive) and toIndex
+     *                   (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex  Index were sorting starts (inclusive).
+     * @param toIndex    Index were sorting stops (exclusive).
+     * @param comparator Determines whether an element is greater or lower
+     *                   than another one.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public void sort(final T[] array, final int fromIndex, final int toIndex, final Comparator&lt;T&gt; comparator) {
+
+<span class="fc" id="L57">        checkRange(fromIndex, toIndex, array.length);</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L59">            return;</span>
+        }
+
+        int i;
+<span class="fc" id="L63">        final var n = toIndex - fromIndex;</span>
+
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        for (i = n / 2 - 1; i &gt;= 0; i--) {</span>
+<span class="fc" id="L66">            siftDown(array, i, n - 1, comparator, fromIndex);</span>
+        }
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        for (i = n - 1; i &gt; 0; i--) {</span>
+<span class="fc" id="L69">            swap(array, fromIndex, i + fromIndex);</span>
+<span class="fc" id="L70">            siftDown(array, 0, i - 1, comparator, fromIndex);</span>
+        }
+<span class="fc" id="L72">    }</span>
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array      Array to be sorted. After execution of this method
+     *                   elements in array between fromIndex (inclusive) and toIndex
+     *                   (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex  Index were sorting starts (inclusive).
+     * @param toIndex    Index were sorting stops (exclusive).
+     * @param comparator Determines whether an element is greater or lower
+     *                   than another one.
+     * @return Array containing original location of elements that have been
+     * sorted. Only elements between fromIndex (inclusive) and toIndex
+     * (exclusive) are modified, the remaining ones are kept in natural
+     * order.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public int[] sortWithIndices(final T[] array, final int fromIndex, final int toIndex,
+                                 final Comparator&lt;T&gt; comparator) {
+
+<span class="fc" id="L102">        checkRange(fromIndex, toIndex, array.length);</span>
+
+<span class="fc" id="L104">        final var indices = getInitialIndicesVector(array.length);</span>
+<span class="pc bpc" id="L105" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L106">            return indices;</span>
+        }
+
+        int i;
+<span class="fc" id="L110">        final var n = toIndex - fromIndex;</span>
+
+<span class="fc bfc" id="L112" title="All 2 branches covered.">        for (i = n / 2 - 1; i &gt;= 0; i--) {</span>
+<span class="fc" id="L113">            siftDownWithIndices(array, indices, i, n - 1, comparator, fromIndex);</span>
+        }
+<span class="fc bfc" id="L115" title="All 2 branches covered.">        for (i = n - 1; i &gt; 0; i--) {</span>
+<span class="fc" id="L116">            swap(array, fromIndex, i + fromIndex);</span>
+<span class="fc" id="L117">            swapIndices(indices, fromIndex, i + fromIndex);</span>
+<span class="fc" id="L118">            siftDownWithIndices(array, indices, 0, i - 1, comparator, fromIndex);</span>
+        }
+
+<span class="fc" id="L121">        return indices;</span>
+    }
+
+    /**
+     * Returns sorting method of this class.
+     *
+     * @return Sorting method.
+     */
+    @Override
+    public SortingMethod getMethod() {
+<span class="fc" id="L131">        return SortingMethod.HEAPSORT_SORTING_METHOD;</span>
+    }
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public void sort(final double[] array, final int fromIndex, final int toIndex) {
+
+<span class="fc" id="L152">        checkRange(fromIndex, toIndex, array.length);</span>
+<span class="pc bpc" id="L153" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L154">            return;</span>
+        }
+
+        int i;
+<span class="fc" id="L158">        final var n = toIndex - fromIndex;</span>
+
+<span class="fc bfc" id="L160" title="All 2 branches covered.">        for (i = n / 2 - 1; i &gt;= 0; i--) {</span>
+<span class="fc" id="L161">            siftDown(array, i, n - 1, fromIndex);</span>
+        }
+<span class="fc bfc" id="L163" title="All 2 branches covered.">        for (i = n - 1; i &gt; 0; i--) {</span>
+<span class="fc" id="L164">            swap(array, fromIndex, i + fromIndex);</span>
+<span class="fc" id="L165">            siftDown(array, 0, i - 1, fromIndex);</span>
+        }
+<span class="fc" id="L167">    }</span>
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return Array containing original location of elements that have been
+     * sorted. Only elements between fromIndex (inclusive) and toIndex
+     * (exclusive) are modified, the remaining ones are kept in natural
+     * order.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public int[] sortWithIndices(final double[] array, final int fromIndex, final int toIndex) {
+
+<span class="fc" id="L194">        checkRange(fromIndex, toIndex, array.length);</span>
+
+<span class="fc" id="L196">        final int[] indices = getInitialIndicesVector(array.length);</span>
+<span class="pc bpc" id="L197" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L198">            return indices;</span>
+        }
+
+        int i;
+<span class="fc" id="L202">        final var n = toIndex - fromIndex;</span>
+
+<span class="fc bfc" id="L204" title="All 2 branches covered.">        for (i = n / 2 - 1; i &gt;= 0; i--) {</span>
+<span class="fc" id="L205">            siftDownWithIndices(array, indices, i, n - 1, fromIndex);</span>
+        }
+<span class="fc bfc" id="L207" title="All 2 branches covered.">        for (i = n - 1; i &gt; 0; i--) {</span>
+<span class="fc" id="L208">            swap(array, fromIndex, i + fromIndex);</span>
+<span class="fc" id="L209">            swapIndices(indices, fromIndex, i + fromIndex);</span>
+<span class="fc" id="L210">            siftDownWithIndices(array, indices, 0, i - 1, fromIndex);</span>
+        }
+
+<span class="fc" id="L213">        return indices;</span>
+    }
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public void sort(final float[] array, final int fromIndex, final int toIndex) {
+
+<span class="fc" id="L234">        checkRange(fromIndex, toIndex, array.length);</span>
+<span class="pc bpc" id="L235" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L236">            return;</span>
+        }
+
+        int i;
+<span class="fc" id="L240">        final var n = toIndex - fromIndex;</span>
+
+<span class="fc bfc" id="L242" title="All 2 branches covered.">        for (i = n / 2 - 1; i &gt;= 0; i--) {</span>
+<span class="fc" id="L243">            siftDown(array, i, n - 1, fromIndex);</span>
+        }
+<span class="fc bfc" id="L245" title="All 2 branches covered.">        for (i = n - 1; i &gt; 0; i--) {</span>
+<span class="fc" id="L246">            swap(array, fromIndex, i + fromIndex);</span>
+<span class="fc" id="L247">            siftDown(array, 0, i - 1, fromIndex);</span>
+        }
+<span class="fc" id="L249">    }</span>
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return Array containing original location of elements that have been
+     * sorted. Only elements between fromIndex (inclusive) and toIndex
+     * (exclusive) are modified, the remaining ones are kept in natural
+     * order.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public int[] sortWithIndices(final float[] array, final int fromIndex, final int toIndex) {
+
+<span class="fc" id="L276">        checkRange(fromIndex, toIndex, array.length);</span>
+
+<span class="fc" id="L278">        final var indices = getInitialIndicesVector(array.length);</span>
+<span class="pc bpc" id="L279" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L280">            return indices;</span>
+        }
+
+        int i;
+<span class="fc" id="L284">        final var n = toIndex - fromIndex;</span>
+
+<span class="fc bfc" id="L286" title="All 2 branches covered.">        for (i = n / 2 - 1; i &gt;= 0; i--) {</span>
+<span class="fc" id="L287">            siftDownWithIndices(array, indices, i, n - 1, fromIndex);</span>
+        }
+<span class="fc bfc" id="L289" title="All 2 branches covered.">        for (i = n - 1; i &gt; 0; i--) {</span>
+<span class="fc" id="L290">            swap(array, fromIndex, i + fromIndex);</span>
+<span class="fc" id="L291">            swapIndices(indices, fromIndex, i + fromIndex);</span>
+<span class="fc" id="L292">            siftDownWithIndices(array, indices, 0, i - 1, fromIndex);</span>
+        }
+
+<span class="fc" id="L295">        return indices;</span>
+    }
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public void sort(final int[] array, final int fromIndex, final int toIndex) {
+
+<span class="fc" id="L316">        checkRange(fromIndex, toIndex, array.length);</span>
+<span class="pc bpc" id="L317" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L318">            return;</span>
+        }
+
+        int i;
+<span class="fc" id="L322">        final var n = toIndex - fromIndex;</span>
+
+<span class="fc bfc" id="L324" title="All 2 branches covered.">        for (i = n / 2 - 1; i &gt;= 0; i--) {</span>
+<span class="fc" id="L325">            siftDown(array, i, n - 1, fromIndex);</span>
+        }
+<span class="fc bfc" id="L327" title="All 2 branches covered.">        for (i = n - 1; i &gt; 0; i--) {</span>
+<span class="fc" id="L328">            swap(array, fromIndex, i + fromIndex);</span>
+<span class="fc" id="L329">            siftDown(array, 0, i - 1, fromIndex);</span>
+        }
+<span class="fc" id="L331">    }</span>
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return Array containing original location of elements that have been
+     * sorted. Only elements between fromIndex (inclusive) and toIndex
+     * (exclusive) are modified, the remaining ones are kept in natural
+     * order.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public int[] sortWithIndices(final int[] array, final int fromIndex, final int toIndex) {
+
+<span class="fc" id="L358">        checkRange(fromIndex, toIndex, array.length);</span>
+
+<span class="fc" id="L360">        final int[] indices = getInitialIndicesVector(array.length);</span>
+<span class="pc bpc" id="L361" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L362">            return indices;</span>
+        }
+
+        int i;
+<span class="fc" id="L366">        final var n = toIndex - fromIndex;</span>
+
+<span class="fc bfc" id="L368" title="All 2 branches covered.">        for (i = n / 2 - 1; i &gt;= 0; i--) {</span>
+<span class="fc" id="L369">            siftDownWithIndices(array, indices, i, n - 1, fromIndex);</span>
+        }
+<span class="fc bfc" id="L371" title="All 2 branches covered.">        for (i = n - 1; i &gt; 0; i--) {</span>
+<span class="fc" id="L372">            swap(array, fromIndex, i + fromIndex);</span>
+<span class="fc" id="L373">            swapIndices(indices, fromIndex, i + fromIndex);</span>
+<span class="fc" id="L374">            siftDownWithIndices(array, indices, 0, i - 1, fromIndex);</span>
+        }
+
+<span class="fc" id="L377">        return indices;</span>
+    }
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public void sort(final long[] array, final int fromIndex, final int toIndex) {
+
+<span class="fc" id="L398">        checkRange(fromIndex, toIndex, array.length);</span>
+<span class="pc bpc" id="L399" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L400">            return;</span>
+        }
+
+        int i;
+<span class="fc" id="L404">        final var n = toIndex - fromIndex;</span>
+
+<span class="fc bfc" id="L406" title="All 2 branches covered.">        for (i = n / 2 - 1; i &gt;= 0; i--) {</span>
+<span class="fc" id="L407">            siftDown(array, i, n - 1, fromIndex);</span>
+        }
+<span class="fc bfc" id="L409" title="All 2 branches covered.">        for (i = n - 1; i &gt; 0; i--) {</span>
+<span class="fc" id="L410">            swap(array, fromIndex, i + fromIndex);</span>
+<span class="fc" id="L411">            siftDown(array, 0, i - 1, fromIndex);</span>
+        }
+<span class="fc" id="L413">    }</span>
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return Array containing original location of elements that have been
+     * sorted. Only elements between fromIndex (inclusive) and toIndex
+     * (exclusive) are modified, the remaining ones are kept in natural
+     * order.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public int[] sortWithIndices(final long[] array, final int fromIndex, final int toIndex) {
+
+<span class="fc" id="L440">        checkRange(fromIndex, toIndex, array.length);</span>
+
+<span class="fc" id="L442">        final var indices = getInitialIndicesVector(array.length);</span>
+<span class="pc bpc" id="L443" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L444">            return indices;</span>
+        }
+
+        int i;
+<span class="fc" id="L448">        final var n = toIndex - fromIndex;</span>
+
+<span class="fc bfc" id="L450" title="All 2 branches covered.">        for (i = n / 2 - 1; i &gt;= 0; i--) {</span>
+<span class="fc" id="L451">            siftDownWithIndices(array, indices, i, n - 1, fromIndex);</span>
+        }
+<span class="fc bfc" id="L453" title="All 2 branches covered.">        for (i = n - 1; i &gt; 0; i--) {</span>
+<span class="fc" id="L454">            swap(array, fromIndex, i + fromIndex);</span>
+<span class="fc" id="L455">            swapIndices(indices, fromIndex, i + fromIndex);</span>
+<span class="fc" id="L456">            siftDownWithIndices(array, indices, 0, i - 1, fromIndex);</span>
+        }
+
+<span class="fc" id="L459">        return indices;</span>
+    }
+
+    /**
+     * Internal method to reorder sub-array ra.
+     *
+     * @param ra         sub-array ra.
+     * @param l          l value.
+     * @param r          r value.
+     * @param comparator a comparator.
+     * @param fromIndex  initial position.
+     */
+    private void siftDown(final T[] ra, final int l, final int r, final Comparator&lt;T&gt; comparator, final int fromIndex) {
+        int j;
+        int jold;
+<span class="fc" id="L474">        final var a = ra[l + fromIndex];</span>
+<span class="fc" id="L475">        jold = l;</span>
+<span class="fc" id="L476">        j = 2 * l + 1;</span>
+<span class="fc bfc" id="L477" title="All 2 branches covered.">        while (j &lt;= r) {</span>
+<span class="fc bfc" id="L478" title="All 4 branches covered.">            if (j &lt; r &amp;&amp; comparator.compare(ra[j + fromIndex], ra[j + 1 + fromIndex]) &lt; 0) {</span>
+<span class="fc" id="L479">                j++;</span>
+            }
+<span class="fc bfc" id="L481" title="All 2 branches covered.">            if (comparator.compare(a, ra[j + fromIndex]) &gt;= 0) {</span>
+<span class="fc" id="L482">                break;</span>
+            }
+<span class="fc" id="L484">            ra[jold + fromIndex] = ra[j + fromIndex];</span>
+<span class="fc" id="L485">            jold = j;</span>
+<span class="fc" id="L486">            j = 2 * j + 1;</span>
+        }
+<span class="fc" id="L488">        ra[jold + fromIndex] = a;</span>
+<span class="fc" id="L489">    }</span>
+
+    /**
+     * Internal method to reorder sub-array ra along with its corresponding
+     * indices.
+     *
+     * @param ra         sub-array ra.
+     * @param rb         sub-array rb.
+     * @param l          l value.
+     * @param r          r value.
+     * @param comparator a comparator.
+     * @param fromIndex  initial position.
+     */
+    private void siftDownWithIndices(final T[] ra, final int[] rb, final int l, final int r,
+                                     final Comparator&lt;T&gt; comparator, final int fromIndex) {
+        int j;
+        int jold;
+<span class="fc" id="L506">        final var a = ra[l + fromIndex];</span>
+<span class="fc" id="L507">        final var b = rb[l + fromIndex];</span>
+<span class="fc" id="L508">        jold = l;</span>
+<span class="fc" id="L509">        j = 2 * l + 1;</span>
+<span class="fc bfc" id="L510" title="All 2 branches covered.">        while (j &lt;= r) {</span>
+<span class="fc bfc" id="L511" title="All 4 branches covered.">            if (j &lt; r &amp;&amp; comparator.compare(ra[j + fromIndex], ra[j + 1 + fromIndex]) &lt; 0) {</span>
+<span class="fc" id="L512">                j++;</span>
+            }
+<span class="fc bfc" id="L514" title="All 2 branches covered.">            if (comparator.compare(a, ra[j + fromIndex]) &gt;= 0) {</span>
+<span class="fc" id="L515">                break;</span>
+            }
+<span class="fc" id="L517">            ra[jold + fromIndex] = ra[j + fromIndex];</span>
+<span class="fc" id="L518">            rb[jold + fromIndex] = rb[j + fromIndex];</span>
+<span class="fc" id="L519">            jold = j;</span>
+<span class="fc" id="L520">            j = 2 * j + 1;</span>
+        }
+<span class="fc" id="L522">        ra[jold + fromIndex] = a;</span>
+<span class="fc" id="L523">        rb[jold + fromIndex] = b;</span>
+<span class="fc" id="L524">    }</span>
+
+
+    /**
+     * Internal method to reorder sub-array ra.
+     *
+     * @param ra        sub-array ra.
+     * @param l         l value.
+     * @param r         r value.
+     * @param fromIndex initial position.
+     */
+    private void siftDown(final double[] ra, final int l, final int r, final int fromIndex) {
+        int j;
+        int jold;
+<span class="fc" id="L538">        final var a = ra[l + fromIndex];</span>
+<span class="fc" id="L539">        jold = l;</span>
+<span class="fc" id="L540">        j = 2 * l + 1;</span>
+<span class="fc bfc" id="L541" title="All 2 branches covered.">        while (j &lt;= r) {</span>
+<span class="fc bfc" id="L542" title="All 4 branches covered.">            if (j &lt; r &amp;&amp; ra[j + fromIndex] &lt; ra[j + 1 + fromIndex]) {</span>
+<span class="fc" id="L543">                j++;</span>
+            }
+<span class="fc bfc" id="L545" title="All 2 branches covered.">            if (a &gt;= ra[j + fromIndex]) {</span>
+<span class="fc" id="L546">                break;</span>
+            }
+<span class="fc" id="L548">            ra[jold + fromIndex] = ra[j + fromIndex];</span>
+<span class="fc" id="L549">            jold = j;</span>
+<span class="fc" id="L550">            j = 2 * j + 1;</span>
+        }
+<span class="fc" id="L552">        ra[jold + fromIndex] = a;</span>
+<span class="fc" id="L553">    }</span>
+
+    /**
+     * Internal method to reorder sub-array ra along with its corresponding
+     * indices.
+     *
+     * @param ra        sub-array ra.
+     * @param rb        sub-array rb.
+     * @param l         l value.
+     * @param r         r value.
+     * @param fromIndex initial position.
+     */
+    private void siftDownWithIndices(final double[] ra, final int[] rb, final int l, final int r, final int fromIndex) {
+        int j;
+        int jold;
+<span class="fc" id="L568">        final var a = ra[l + fromIndex];</span>
+<span class="fc" id="L569">        final var b = rb[l + fromIndex];</span>
+<span class="fc" id="L570">        jold = l;</span>
+<span class="fc" id="L571">        j = 2 * l + 1;</span>
+<span class="fc bfc" id="L572" title="All 2 branches covered.">        while (j &lt;= r) {</span>
+<span class="fc bfc" id="L573" title="All 4 branches covered.">            if (j &lt; r &amp;&amp; ra[j + fromIndex] &lt; ra[j + 1 + fromIndex]) {</span>
+<span class="fc" id="L574">                j++;</span>
+            }
+<span class="fc bfc" id="L576" title="All 2 branches covered.">            if (a &gt;= ra[j + fromIndex]) {</span>
+<span class="fc" id="L577">                break;</span>
+            }
+<span class="fc" id="L579">            ra[jold + fromIndex] = ra[j + fromIndex];</span>
+<span class="fc" id="L580">            rb[jold + fromIndex] = rb[j + fromIndex];</span>
+<span class="fc" id="L581">            jold = j;</span>
+<span class="fc" id="L582">            j = 2 * j + 1;</span>
+        }
+<span class="fc" id="L584">        ra[jold + fromIndex] = a;</span>
+<span class="fc" id="L585">        rb[jold + fromIndex] = b;</span>
+<span class="fc" id="L586">    }</span>
+
+    /**
+     * Internal method to reorder sub-array ra.
+     *
+     * @param ra        sub-array ra.
+     * @param l         l value.
+     * @param r         r value.
+     * @param fromIndex initial position.
+     */
+    private void siftDown(final float[] ra, final int l, final int r, final int fromIndex) {
+        int j;
+        int jold;
+<span class="fc" id="L599">        final var a = ra[l + fromIndex];</span>
+<span class="fc" id="L600">        jold = l;</span>
+<span class="fc" id="L601">        j = 2 * l + 1;</span>
+<span class="fc bfc" id="L602" title="All 2 branches covered.">        while (j &lt;= r) {</span>
+<span class="fc bfc" id="L603" title="All 4 branches covered.">            if (j &lt; r &amp;&amp; ra[j + fromIndex] &lt; ra[j + 1 + fromIndex]) {</span>
+<span class="fc" id="L604">                j++;</span>
+            }
+<span class="fc bfc" id="L606" title="All 2 branches covered.">            if (a &gt;= ra[j + fromIndex]) {</span>
+<span class="fc" id="L607">                break;</span>
+            }
+<span class="fc" id="L609">            ra[jold + fromIndex] = ra[j + fromIndex];</span>
+<span class="fc" id="L610">            jold = j;</span>
+<span class="fc" id="L611">            j = 2 * j + 1;</span>
+        }
+<span class="fc" id="L613">        ra[jold + fromIndex] = a;</span>
+<span class="fc" id="L614">    }</span>
+
+    /**
+     * Internal method to reorder sub-array ra along with its corresponding
+     * indices.
+     *
+     * @param ra        sub-array ra.
+     * @param rb        sub-array rb.
+     * @param l         l value.
+     * @param r         r value.
+     * @param fromIndex initial position.
+     */
+    private void siftDownWithIndices(final float[] ra, final int[] rb, final int l, final int r, final int fromIndex) {
+        int j;
+        int jold;
+<span class="fc" id="L629">        final var a = ra[l + fromIndex];</span>
+<span class="fc" id="L630">        final var b = rb[l + fromIndex];</span>
+<span class="fc" id="L631">        jold = l;</span>
+<span class="fc" id="L632">        j = 2 * l + 1;</span>
+<span class="fc bfc" id="L633" title="All 2 branches covered.">        while (j &lt;= r) {</span>
+<span class="fc bfc" id="L634" title="All 4 branches covered.">            if (j &lt; r &amp;&amp; ra[j + fromIndex] &lt; ra[j + 1 + fromIndex]) {</span>
+<span class="fc" id="L635">                j++;</span>
+            }
+<span class="fc bfc" id="L637" title="All 2 branches covered.">            if (a &gt;= ra[j + fromIndex]) {</span>
+<span class="fc" id="L638">                break;</span>
+            }
+<span class="fc" id="L640">            ra[jold + fromIndex] = ra[j + fromIndex];</span>
+<span class="fc" id="L641">            rb[jold + fromIndex] = rb[j + fromIndex];</span>
+<span class="fc" id="L642">            jold = j;</span>
+<span class="fc" id="L643">            j = 2 * j + 1;</span>
+        }
+<span class="fc" id="L645">        ra[jold + fromIndex] = a;</span>
+<span class="fc" id="L646">        rb[jold + fromIndex] = b;</span>
+<span class="fc" id="L647">    }</span>
+
+    /**
+     * Internal method to reorder sub-array ra.
+     *
+     * @param ra        sub-array ra.
+     * @param l         l value.
+     * @param r         r value.
+     * @param fromIndex initial position.
+     */
+    private void siftDown(final int[] ra, final int l, final int r, final int fromIndex) {
+        int j;
+        int jold;
+<span class="fc" id="L660">        final var a = ra[l + fromIndex];</span>
+<span class="fc" id="L661">        jold = l;</span>
+<span class="fc" id="L662">        j = 2 * l + 1;</span>
+<span class="fc bfc" id="L663" title="All 2 branches covered.">        while (j &lt;= r) {</span>
+<span class="fc bfc" id="L664" title="All 4 branches covered.">            if (j &lt; r &amp;&amp; ra[j + fromIndex] &lt; ra[j + 1 + fromIndex]) {</span>
+<span class="fc" id="L665">                j++;</span>
+            }
+<span class="fc bfc" id="L667" title="All 2 branches covered.">            if (a &gt;= ra[j + fromIndex]) {</span>
+<span class="fc" id="L668">                break;</span>
+            }
+<span class="fc" id="L670">            ra[jold + fromIndex] = ra[j + fromIndex];</span>
+<span class="fc" id="L671">            jold = j;</span>
+<span class="fc" id="L672">            j = 2 * j + 1;</span>
+        }
+<span class="fc" id="L674">        ra[jold + fromIndex] = a;</span>
+<span class="fc" id="L675">    }</span>
+
+    /**
+     * Internal method to reorder sub-array ra along with its corresponding
+     * indices.
+     *
+     * @param ra        sub-array ra.
+     * @param rb        sub-array rb.
+     * @param l         l value.
+     * @param r         r value.
+     * @param fromIndex initial position.
+     */
+    private void siftDownWithIndices(final int[] ra, final int[] rb, final int l, final int r, final int fromIndex) {
+        int j;
+        int jold;
+<span class="fc" id="L690">        final var a = ra[l + fromIndex];</span>
+<span class="fc" id="L691">        final var b = rb[l + fromIndex];</span>
+<span class="fc" id="L692">        jold = l;</span>
+<span class="fc" id="L693">        j = 2 * l + 1;</span>
+<span class="fc bfc" id="L694" title="All 2 branches covered.">        while (j &lt;= r) {</span>
+<span class="fc bfc" id="L695" title="All 4 branches covered.">            if (j &lt; r &amp;&amp; ra[j + fromIndex] &lt; ra[j + 1 + fromIndex]) {</span>
+<span class="fc" id="L696">                j++;</span>
+            }
+<span class="fc bfc" id="L698" title="All 2 branches covered.">            if (a &gt;= ra[j + fromIndex]) {</span>
+<span class="fc" id="L699">                break;</span>
+            }
+<span class="fc" id="L701">            ra[jold + fromIndex] = ra[j + fromIndex];</span>
+<span class="fc" id="L702">            rb[jold + fromIndex] = rb[j + fromIndex];</span>
+<span class="fc" id="L703">            jold = j;</span>
+<span class="fc" id="L704">            j = 2 * j + 1;</span>
+        }
+<span class="fc" id="L706">        ra[jold + fromIndex] = a;</span>
+<span class="fc" id="L707">        rb[jold + fromIndex] = b;</span>
+<span class="fc" id="L708">    }</span>
+
+    /**
+     * Internal method to reorder sub-array ra.
+     *
+     * @param ra        sub-array ra.
+     * @param l         l value.
+     * @param r         r value.
+     * @param fromIndex initial value.
+     */
+    private void siftDown(final long[] ra, final int l, final int r, final int fromIndex) {
+        int j;
+        int jold;
+<span class="fc" id="L721">        final var a = ra[l + fromIndex];</span>
+<span class="fc" id="L722">        jold = l;</span>
+<span class="fc" id="L723">        j = 2 * l + 1;</span>
+<span class="fc bfc" id="L724" title="All 2 branches covered.">        while (j &lt;= r) {</span>
+<span class="fc bfc" id="L725" title="All 4 branches covered.">            if (j &lt; r &amp;&amp; ra[j + fromIndex] &lt; ra[j + 1 + fromIndex]) {</span>
+<span class="fc" id="L726">                j++;</span>
+            }
+<span class="fc bfc" id="L728" title="All 2 branches covered.">            if (a &gt;= ra[j + fromIndex]) {</span>
+<span class="fc" id="L729">                break;</span>
+            }
+<span class="fc" id="L731">            ra[jold + fromIndex] = ra[j + fromIndex];</span>
+<span class="fc" id="L732">            jold = j;</span>
+<span class="fc" id="L733">            j = 2 * j + 1;</span>
+        }
+<span class="fc" id="L735">        ra[jold + fromIndex] = a;</span>
+<span class="fc" id="L736">    }</span>
+
+    /**
+     * Internal method to reorder sub-array ra along with its corresponding
+     * indices.
+     *
+     * @param ra        sub-array ra.
+     * @param rb        sub-array rb.
+     * @param l         l value.
+     * @param r         r value.
+     * @param fromIndex initial value.
+     */
+    private void siftDownWithIndices(final long[] ra, final int[] rb, final int l, final int r, final int fromIndex) {
+        int j;
+        int jold;
+<span class="fc" id="L751">        final var a = ra[l + fromIndex];</span>
+<span class="fc" id="L752">        final var b = rb[l + fromIndex];</span>
+<span class="fc" id="L753">        jold = l;</span>
+<span class="fc" id="L754">        j = 2 * l + 1;</span>
+<span class="fc bfc" id="L755" title="All 2 branches covered.">        while (j &lt;= r) {</span>
+<span class="fc bfc" id="L756" title="All 4 branches covered.">            if (j &lt; r &amp;&amp; ra[j + fromIndex] &lt; ra[j + 1 + fromIndex]) {</span>
+<span class="fc" id="L757">                j++;</span>
+            }
+<span class="fc bfc" id="L759" title="All 2 branches covered.">            if (a &gt;= ra[j + fromIndex]) {</span>
+<span class="fc" id="L760">                break;</span>
+            }
+<span class="fc" id="L762">            ra[jold + fromIndex] = ra[j + fromIndex];</span>
+<span class="fc" id="L763">            rb[jold + fromIndex] = rb[j + fromIndex];</span>
+<span class="fc" id="L764">            jold = j;</span>
+<span class="fc" id="L765">            j = 2 * j + 1;</span>
+        }
+<span class="fc" id="L767">        ra[jold + fromIndex] = a;</span>
+<span class="fc" id="L768">        rb[jold + fromIndex] = b;</span>
+<span class="fc" id="L769">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

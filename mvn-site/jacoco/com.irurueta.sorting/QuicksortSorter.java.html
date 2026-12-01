@@ -1,0 +1,1337 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>QuicksortSorter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">com.irurueta:irurueta-sorting</a> &gt; <a href="index.source.html" class="el_package">com.irurueta.sorting</a> &gt; <span class="el_source">QuicksortSorter.java</span></div><h1>QuicksortSorter.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2012 Alberto Irurueta Carro (alberto@irurueta.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.irurueta.sorting;
+
+// CPD-OFF: per-element-type (double, float, int, long) duplication is intentional to avoid boxing
+
+import java.util.Comparator;
+
+/**
+ * Sorts instances of type T in provided arrays using Quicksort method.
+ *
+ * @param &lt;T&gt; Type of instances being sorted.
+ *            &lt;p&gt;
+ *            This class is based on algorithm found at
+ *            Numerical Recipes. 3rd Edition. Cambridge Press. Chapter 8. p. 424
+ *            Sedgewick, R. 1978. &quot;Implementing Quicksort Programs&quot;, Communications
+ *            of the ACM, vol. 21, pp. 847-857.
+ */
+@SuppressWarnings(&quot;Duplicates&quot;)
+<span class="fc" id="L33">public class QuicksortSorter&lt;T&gt; extends Sorter&lt;T&gt; {</span>
+
+    /**
+     * Constant defining size of smallest subarrays to be ordered using
+     * straight insertion.
+     */
+    private static final int M = 7;
+
+    /**
+     * Constant defining size of stack.
+     */
+    private static final int NSTACK = 64;
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array      Array to be sorted. After execution of this method
+     *                   elements in array between fromIndex (inclusive) and toIndex
+     *                   (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex  Index were sorting starts (inclusive).
+     * @param toIndex    Index were sorting stops (exclusive).
+     * @param comparator Determines whether an element is greater or lower
+     *                   than another one.
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public void sort(final T[] array, final int fromIndex, final int toIndex, final Comparator&lt;T&gt; comparator)
+            throws SortingException {
+
+<span class="fc" id="L68">        checkRange(fromIndex, toIndex, array.length);</span>
+<span class="pc bpc" id="L69" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L70">            return;</span>
+        }
+
+<span class="fc" id="L73">        final var n = toIndex - fromIndex;</span>
+
+        int i;
+        int j;
+        int ir;
+        int k;
+<span class="fc" id="L79">        var jstack = -1;</span>
+<span class="fc" id="L80">        var l = 0;</span>
+        T a;
+<span class="fc" id="L82">        final var istack = new int[NSTACK];</span>
+<span class="fc" id="L83">        ir = n - 1;</span>
+
+        for (; ; ) {
+            // Insertion sort when subarray is small enough
+<span class="fc bfc" id="L87" title="All 2 branches covered.">            if (ir - l &lt; M) {</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">                for (j = l + 1; j &lt;= ir; j++) {</span>
+<span class="fc" id="L89">                    a = array[j + fromIndex];</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">                    for (i = j - 1; i &gt;= l; i--) {</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">                        if (comparator.compare(array[i + fromIndex], a) &lt;= 0) {</span>
+<span class="fc" id="L92">                            break;</span>
+                        }
+<span class="fc" id="L94">                        array[i + 1 + fromIndex] = array[i + fromIndex];</span>
+                    }
+<span class="fc" id="L96">                    array[i + 1 + fromIndex] = a;</span>
+                }
+<span class="fc bfc" id="L98" title="All 2 branches covered.">                if (jstack &lt; 0) {</span>
+<span class="fc" id="L99">                    break;</span>
+                }
+                // Pop stack and begin a new round of partitioning
+<span class="fc" id="L102">                ir = istack[jstack--];</span>
+<span class="fc" id="L103">                l = istack[jstack--];</span>
+            } else {
+                // Choose median of left, center, and right elements as
+                // partitioning element &quot;a&quot;. Also rearrange so that a(l) &lt;= a(l+1)
+                // &lt;= a(ir)
+<span class="fc" id="L108">                k = (l + ir) &gt;&gt; 1;</span>
+<span class="fc" id="L109">                swap(array, k + fromIndex, l + 1 + fromIndex);</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">                if (comparator.compare(array[l + fromIndex], array[ir + fromIndex]) &gt; 0) {</span>
+<span class="fc" id="L111">                    swap(array, l + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L113" title="All 2 branches covered.">                if (comparator.compare(array[l + 1 + fromIndex], array[ir + fromIndex]) &gt; 0) {</span>
+<span class="fc" id="L114">                    swap(array, l + 1 + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L116" title="All 2 branches covered.">                if (comparator.compare(array[l + fromIndex], array[l + 1 + fromIndex]) &gt; 0) {</span>
+<span class="fc" id="L117">                    swap(array, l + fromIndex, l + 1 + fromIndex);</span>
+                }
+                // Initialize pointers for partitioning
+<span class="fc" id="L120">                i = l + 1;</span>
+<span class="fc" id="L121">                j = ir;</span>
+                // Partitioning element
+<span class="fc" id="L123">                a = array[l + 1 + fromIndex];</span>
+                // Beginning of innermost loop
+                for (; ; ) {
+                    // Scan up to find element &gt; a
+                    do {
+<span class="fc" id="L128">                        i++;</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">                    } while (comparator.compare(array[i + fromIndex], a) &lt; 0);</span>
+                    // Scan down to find element &lt; a
+                    do {
+<span class="fc" id="L132">                        j--;</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">                    } while (comparator.compare(array[j + fromIndex], a) &gt; 0);</span>
+                    // Pointers crossed. Partitioning complete
+<span class="fc bfc" id="L135" title="All 2 branches covered.">                    if (j &lt; i) {</span>
+<span class="fc" id="L136">                        break;</span>
+                    }
+                    // Exchange elements
+<span class="fc" id="L139">                    swap(array, i + fromIndex, j + fromIndex);</span>
+                    // End of innermost loop
+                }
+                // Insert partitioning element
+<span class="fc" id="L143">                array[l + 1 + fromIndex] = array[j + fromIndex];</span>
+<span class="fc" id="L144">                array[j + fromIndex] = a;</span>
+<span class="fc" id="L145">                jstack += 2;</span>
+                // NSTACK too small in sort
+<span class="pc bpc" id="L147" title="1 of 2 branches missed.">                if (jstack &gt;= NSTACK) {</span>
+<span class="nc" id="L148">                    throw new SortingException();</span>
+                }
+                // Push pointers to larger subarray on stack; process smaller
+                // subarray immediately
+<span class="fc bfc" id="L152" title="All 2 branches covered.">                if (ir - i + 1 &gt;= j - l) {</span>
+<span class="fc" id="L153">                    istack[jstack] = ir;</span>
+<span class="fc" id="L154">                    istack[jstack - 1] = i;</span>
+<span class="fc" id="L155">                    ir = j - 1;</span>
+                } else {
+<span class="fc" id="L157">                    istack[jstack] = j - 1;</span>
+<span class="fc" id="L158">                    istack[jstack - 1] = l;</span>
+<span class="fc" id="L159">                    l = i;</span>
+                }
+            }
+        }
+<span class="fc" id="L163">    }</span>
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array      Array to be sorted. After execution of this method
+     *                   elements in array between fromIndex (inclusive) and toIndex
+     *                   (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex  Index were sorting starts (inclusive).
+     * @param toIndex    Index were sorting stops (exclusive).
+     * @param comparator Determines whether an element is greater or lower
+     *                   than another one.
+     * @return Array containing original location of elements that have been
+     * sorted. Only elements between fromIndex (inclusive) and toIndex
+     * (exclusive) are modified, the remaining ones are kept in natural
+     * order.
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public int[] sortWithIndices(final T[] array, final int fromIndex, final int toIndex,
+                                 final Comparator&lt;T&gt; comparator) throws SortingException {
+
+<span class="fc" id="L194">        checkRange(fromIndex, toIndex, array.length);</span>
+
+<span class="fc" id="L196">        final int[] indices = getInitialIndicesVector(array.length);</span>
+<span class="pc bpc" id="L197" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L198">            return indices;</span>
+        }
+
+<span class="fc" id="L201">        final int n = toIndex - fromIndex;</span>
+
+        int i;
+        int j;
+        int ir;
+        int k;
+<span class="fc" id="L207">        var jstack = -1;</span>
+<span class="fc" id="L208">        var l = 0;</span>
+        T a;
+        int b;
+<span class="fc" id="L211">        final var istack = new int[NSTACK];</span>
+<span class="fc" id="L212">        ir = n - 1;</span>
+
+        for (; ; ) {
+            // Insertion sort when subarray is small enough
+<span class="fc bfc" id="L216" title="All 2 branches covered.">            if (ir - l &lt; M) {</span>
+<span class="fc bfc" id="L217" title="All 2 branches covered.">                for (j = l + 1; j &lt;= ir; j++) {</span>
+<span class="fc" id="L218">                    a = array[j + fromIndex];</span>
+<span class="fc" id="L219">                    b = indices[j + fromIndex];</span>
+<span class="fc bfc" id="L220" title="All 2 branches covered.">                    for (i = j - 1; i &gt;= l; i--) {</span>
+<span class="fc bfc" id="L221" title="All 2 branches covered.">                        if (comparator.compare(array[i + fromIndex], a) &lt;= 0) {</span>
+<span class="fc" id="L222">                            break;</span>
+                        }
+<span class="fc" id="L224">                        array[i + 1 + fromIndex] = array[i + fromIndex];</span>
+<span class="fc" id="L225">                        indices[i + 1 + fromIndex] = indices[i + fromIndex];</span>
+                    }
+<span class="fc" id="L227">                    array[i + 1 + fromIndex] = a;</span>
+<span class="fc" id="L228">                    indices[i + 1 + fromIndex] = b;</span>
+                }
+<span class="fc bfc" id="L230" title="All 2 branches covered.">                if (jstack &lt; 0) {</span>
+<span class="fc" id="L231">                    break;</span>
+                }
+                // Pop stack and begin a new round of partitioning
+<span class="fc" id="L234">                ir = istack[jstack--];</span>
+<span class="fc" id="L235">                l = istack[jstack--];</span>
+            } else {
+                // Choose median of left, center, and right elements as
+                // partitioning element &quot;a&quot;. Also rearrange so that a(l) &lt;= a(l+1)
+                // &lt;= a(ir)
+<span class="fc" id="L240">                k = (l + ir) &gt;&gt; 1;</span>
+<span class="fc" id="L241">                swap(array, k + fromIndex, l + 1 + fromIndex);</span>
+<span class="fc" id="L242">                swapIndices(indices, k + fromIndex, l + 1 + fromIndex);</span>
+<span class="fc bfc" id="L243" title="All 2 branches covered.">                if (comparator.compare(array[l + fromIndex], array[ir + fromIndex]) &gt; 0) {</span>
+<span class="fc" id="L244">                    swap(array, l + fromIndex, ir + fromIndex);</span>
+<span class="fc" id="L245">                    swapIndices(indices, l + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L247" title="All 2 branches covered.">                if (comparator.compare(array[l + 1 + fromIndex], array[ir + fromIndex]) &gt; 0) {</span>
+<span class="fc" id="L248">                    swap(array, l + 1 + fromIndex, ir + fromIndex);</span>
+<span class="fc" id="L249">                    swapIndices(indices, l + 1 + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L251" title="All 2 branches covered.">                if (comparator.compare(array[l + fromIndex], array[l + 1 + fromIndex]) &gt; 0) {</span>
+<span class="fc" id="L252">                    swap(array, l + fromIndex, l + 1 + fromIndex);</span>
+<span class="fc" id="L253">                    swapIndices(indices, l + fromIndex, l + 1 + fromIndex);</span>
+                }
+                // Initialize pointers for partitioning
+<span class="fc" id="L256">                i = l + 1;</span>
+<span class="fc" id="L257">                j = ir;</span>
+                // Partitioning element
+<span class="fc" id="L259">                a = array[l + 1 + fromIndex];</span>
+<span class="fc" id="L260">                b = indices[l + 1 + fromIndex];</span>
+                // Beginning of innermost loop
+                for (; ; ) {
+                    // Scan up to find element &gt; a
+                    do {
+<span class="fc" id="L265">                        i++;</span>
+<span class="fc bfc" id="L266" title="All 2 branches covered.">                    } while (comparator.compare(array[i + fromIndex], a) &lt; 0);</span>
+                    // Scan down to find element &lt; a
+                    do {
+<span class="fc" id="L269">                        j--;</span>
+<span class="fc bfc" id="L270" title="All 2 branches covered.">                    } while (comparator.compare(array[j + fromIndex], a) &gt; 0);</span>
+                    // Pointers crossed. Partitioning complete
+<span class="fc bfc" id="L272" title="All 2 branches covered.">                    if (j &lt; i) {</span>
+<span class="fc" id="L273">                        break;</span>
+                    }
+                    // Exchange elements
+<span class="fc" id="L276">                    swap(array, i + fromIndex, j + fromIndex);</span>
+<span class="fc" id="L277">                    swapIndices(indices, i + fromIndex, j + fromIndex);</span>
+                    // End of innermost loop
+                }
+                // Insert partitioning element
+<span class="fc" id="L281">                array[l + 1 + fromIndex] = array[j + fromIndex];</span>
+<span class="fc" id="L282">                array[j + fromIndex] = a;</span>
+<span class="fc" id="L283">                indices[l + 1 + fromIndex] = indices[j + fromIndex];</span>
+<span class="fc" id="L284">                indices[j + fromIndex] = b;</span>
+<span class="fc" id="L285">                jstack += 2;</span>
+                // NSTACK too small in sort
+<span class="pc bpc" id="L287" title="1 of 2 branches missed.">                if (jstack &gt;= NSTACK) {</span>
+<span class="nc" id="L288">                    throw new SortingException();</span>
+                }
+                // Push pointers to larger subarray on stack; process smaller
+                // subarray immediately
+<span class="fc bfc" id="L292" title="All 2 branches covered.">                if (ir - i + 1 &gt;= j - l) {</span>
+<span class="fc" id="L293">                    istack[jstack] = ir;</span>
+<span class="fc" id="L294">                    istack[jstack - 1] = i;</span>
+<span class="fc" id="L295">                    ir = j - 1;</span>
+                } else {
+<span class="fc" id="L297">                    istack[jstack] = j - 1;</span>
+<span class="fc" id="L298">                    istack[jstack - 1] = l;</span>
+<span class="fc" id="L299">                    l = i;</span>
+                }
+            }
+        }
+
+<span class="fc" id="L304">        return indices;</span>
+    }
+
+    /**
+     * Returns sorting method of this class.
+     *
+     * @return Sorting method.
+     */
+    @Override
+    public SortingMethod getMethod() {
+<span class="fc" id="L314">        return SortingMethod.QUICKSORT_SORTING_METHOD;</span>
+    }
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public void sort(final double[] array, final int fromIndex, final int toIndex) throws SortingException {
+
+<span class="fc" id="L336">        checkRange(fromIndex, toIndex, array.length);</span>
+<span class="pc bpc" id="L337" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L338">            return;</span>
+        }
+
+<span class="fc" id="L341">        final int n = toIndex - fromIndex;</span>
+
+        int i;
+        int j;
+        int ir;
+        int k;
+<span class="fc" id="L347">        var jstack = -1;</span>
+<span class="fc" id="L348">        var l = 0;</span>
+        double a;
+<span class="fc" id="L350">        final var istack = new int[NSTACK];</span>
+<span class="fc" id="L351">        ir = n - 1;</span>
+
+        for (; ; ) {
+            // Insertion sort when subarray is small enough
+<span class="fc bfc" id="L355" title="All 2 branches covered.">            if (ir - l &lt; M) {</span>
+<span class="fc bfc" id="L356" title="All 2 branches covered.">                for (j = l + 1; j &lt;= ir; j++) {</span>
+<span class="fc" id="L357">                    a = array[j + fromIndex];</span>
+<span class="fc bfc" id="L358" title="All 2 branches covered.">                    for (i = j - 1; i &gt;= l; i--) {</span>
+<span class="fc bfc" id="L359" title="All 2 branches covered.">                        if (array[i + fromIndex] &lt;= a) {</span>
+<span class="fc" id="L360">                            break;</span>
+                        }
+<span class="fc" id="L362">                        array[i + 1 + fromIndex] = array[i + fromIndex];</span>
+                    }
+<span class="fc" id="L364">                    array[i + 1 + fromIndex] = a;</span>
+                }
+<span class="fc bfc" id="L366" title="All 2 branches covered.">                if (jstack &lt; 0) {</span>
+<span class="fc" id="L367">                    break;</span>
+                }
+                // Pop stack and begin a new round of partitioning
+<span class="fc" id="L370">                ir = istack[jstack--];</span>
+<span class="fc" id="L371">                l = istack[jstack--];</span>
+            } else {
+                // Choose median of left, center, and right elements as
+                // partitioning element &quot;a&quot;. Also rearrange so that a(l) &lt;= a(l+1)
+                // &lt;= a(ir)
+<span class="fc" id="L376">                k = (l + ir) &gt;&gt; 1;</span>
+<span class="fc" id="L377">                swap(array, k + fromIndex, l + 1 + fromIndex);</span>
+<span class="fc bfc" id="L378" title="All 2 branches covered.">                if (array[l + fromIndex] &gt; array[ir + fromIndex]) {</span>
+<span class="fc" id="L379">                    swap(array, l + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L381" title="All 2 branches covered.">                if (array[l + 1 + fromIndex] &gt; array[ir + fromIndex]) {</span>
+<span class="fc" id="L382">                    swap(array, l + 1 + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L384" title="All 2 branches covered.">                if (array[l + fromIndex] &gt; array[l + 1 + fromIndex]) {</span>
+<span class="fc" id="L385">                    swap(array, l + fromIndex, l + 1 + fromIndex);</span>
+                }
+                // Initialize pointers for partitioning
+<span class="fc" id="L388">                i = l + 1;</span>
+<span class="fc" id="L389">                j = ir;</span>
+                // Partitioning element
+<span class="fc" id="L391">                a = array[l + 1 + fromIndex];</span>
+                // Beginning of innermost loop
+                for (; ; ) {
+                    // Scan up to find element &gt; a
+                    do {
+<span class="fc" id="L396">                        i++;</span>
+<span class="fc bfc" id="L397" title="All 2 branches covered.">                    } while (array[i + fromIndex] &lt; a);</span>
+                    // Scan down to find element &lt; a
+                    do {
+<span class="fc" id="L400">                        j--;</span>
+<span class="fc bfc" id="L401" title="All 2 branches covered.">                    } while (array[j + fromIndex] &gt; a);</span>
+                    // Pointers crossed. Partitioning complete
+<span class="fc bfc" id="L403" title="All 2 branches covered.">                    if (j &lt; i) {</span>
+<span class="fc" id="L404">                        break;</span>
+                    }
+                    // Exchange elements
+<span class="fc" id="L407">                    swap(array, i + fromIndex, j + fromIndex);</span>
+                    // End of innermost loop
+                }
+                // Insert partitioning element
+<span class="fc" id="L411">                array[l + 1 + fromIndex] = array[j + fromIndex];</span>
+<span class="fc" id="L412">                array[j + fromIndex] = a;</span>
+<span class="fc" id="L413">                jstack += 2;</span>
+                // NSTACK too small in sort
+<span class="pc bpc" id="L415" title="1 of 2 branches missed.">                if (jstack &gt;= NSTACK) {</span>
+<span class="nc" id="L416">                    throw new SortingException();</span>
+                }
+                // Push pointers to larger subarray on stack; process smaller
+                // subarray immediately
+<span class="fc bfc" id="L420" title="All 2 branches covered.">                if (ir - i + 1 &gt;= j - l) {</span>
+<span class="fc" id="L421">                    istack[jstack] = ir;</span>
+<span class="fc" id="L422">                    istack[jstack - 1] = i;</span>
+<span class="fc" id="L423">                    ir = j - 1;</span>
+                } else {
+<span class="fc" id="L425">                    istack[jstack] = j - 1;</span>
+<span class="fc" id="L426">                    istack[jstack - 1] = l;</span>
+<span class="fc" id="L427">                    l = i;</span>
+                }
+            }
+        }
+<span class="fc" id="L431">    }</span>
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return Array containing original location of elements that have been
+     * sorted. Only elements between fromIndex (inclusive) and toIndex
+     * (exclusive) are modified, the remaining ones are kept in natural
+     * order.
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public int[] sortWithIndices(final double[] array, final int fromIndex, final int toIndex) throws SortingException {
+
+<span class="fc" id="L459">        checkRange(fromIndex, toIndex, array.length);</span>
+
+<span class="fc" id="L461">        final int[] indices = getInitialIndicesVector(array.length);</span>
+<span class="pc bpc" id="L462" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L463">            return indices;</span>
+        }
+
+<span class="fc" id="L466">        final int n = toIndex - fromIndex;</span>
+
+        int i;
+        int j;
+        int ir;
+        int k;
+<span class="fc" id="L472">        var jstack = -1;</span>
+<span class="fc" id="L473">        var l = 0;</span>
+        double a;
+        int b;
+<span class="fc" id="L476">        final var istack = new int[NSTACK];</span>
+<span class="fc" id="L477">        ir = n - 1;</span>
+
+        for (; ; ) {
+            // Insertion sort when subarray is small enough
+<span class="fc bfc" id="L481" title="All 2 branches covered.">            if (ir - l &lt; M) {</span>
+<span class="fc bfc" id="L482" title="All 2 branches covered.">                for (j = l + 1; j &lt;= ir; j++) {</span>
+<span class="fc" id="L483">                    a = array[j + fromIndex];</span>
+<span class="fc" id="L484">                    b = indices[j + fromIndex];</span>
+<span class="fc bfc" id="L485" title="All 2 branches covered.">                    for (i = j - 1; i &gt;= l; i--) {</span>
+<span class="fc bfc" id="L486" title="All 2 branches covered.">                        if (array[i + fromIndex] &lt;= a) {</span>
+<span class="fc" id="L487">                            break;</span>
+                        }
+<span class="fc" id="L489">                        array[i + 1 + fromIndex] = array[i + fromIndex];</span>
+<span class="fc" id="L490">                        indices[i + 1 + fromIndex] = indices[i + fromIndex];</span>
+                    }
+<span class="fc" id="L492">                    array[i + 1 + fromIndex] = a;</span>
+<span class="fc" id="L493">                    indices[i + 1 + fromIndex] = b;</span>
+                }
+<span class="fc bfc" id="L495" title="All 2 branches covered.">                if (jstack &lt; 0) {</span>
+<span class="fc" id="L496">                    break;</span>
+                }
+                // Pop stack and begin a new round of partitioning
+<span class="fc" id="L499">                ir = istack[jstack--];</span>
+<span class="fc" id="L500">                l = istack[jstack--];</span>
+            } else {
+                // Choose median of left, center, and right elements as
+                // partitioning element &quot;a&quot;. Also rearrange so that a(l) &lt;= a(l+1)
+                // &lt;= a(ir)
+<span class="fc" id="L505">                k = (l + ir) &gt;&gt; 1;</span>
+<span class="fc" id="L506">                swap(array, k + fromIndex, l + 1 + fromIndex);</span>
+<span class="fc" id="L507">                swapIndices(indices, k + fromIndex, l + 1 + fromIndex);</span>
+<span class="fc bfc" id="L508" title="All 2 branches covered.">                if (array[l + fromIndex] &gt; array[ir + fromIndex]) {</span>
+<span class="fc" id="L509">                    swap(array, l + fromIndex, ir + fromIndex);</span>
+<span class="fc" id="L510">                    swapIndices(indices, l + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L512" title="All 2 branches covered.">                if (array[l + 1 + fromIndex] &gt; array[ir + fromIndex]) {</span>
+<span class="fc" id="L513">                    swap(array, l + 1 + fromIndex, ir + fromIndex);</span>
+<span class="fc" id="L514">                    swapIndices(indices, l + 1 + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L516" title="All 2 branches covered.">                if (array[l + fromIndex] &gt; array[l + 1 + fromIndex]) {</span>
+<span class="fc" id="L517">                    swap(array, l + fromIndex, l + 1 + fromIndex);</span>
+<span class="fc" id="L518">                    swapIndices(indices, l + fromIndex, l + 1 + fromIndex);</span>
+                }
+                // Initialize pointers for partitioning
+<span class="fc" id="L521">                i = l + 1;</span>
+<span class="fc" id="L522">                j = ir;</span>
+                // Partitioning element
+<span class="fc" id="L524">                a = array[l + 1 + fromIndex];</span>
+<span class="fc" id="L525">                b = indices[l + 1 + fromIndex];</span>
+                // Beginning of innermost loop
+                for (; ; ) {
+                    // Scan up to find element &gt; a
+                    do {
+<span class="fc" id="L530">                        i++;</span>
+<span class="fc bfc" id="L531" title="All 2 branches covered.">                    } while (array[i + fromIndex] &lt; a);</span>
+                    // Scan down to find element &lt; a
+                    do {
+<span class="fc" id="L534">                        j--;</span>
+<span class="fc bfc" id="L535" title="All 2 branches covered.">                    } while (array[j + fromIndex] &gt; a);</span>
+                    // Pointers crossed. Partitioning complete
+<span class="fc bfc" id="L537" title="All 2 branches covered.">                    if (j &lt; i) {</span>
+<span class="fc" id="L538">                        break;</span>
+                    }
+                    // Exchange elements
+<span class="fc" id="L541">                    swap(array, i + fromIndex, j + fromIndex);</span>
+<span class="fc" id="L542">                    swapIndices(indices, i + fromIndex, j + fromIndex);</span>
+                    // End of innermost loop
+                }
+                // Insert partitioning element
+<span class="fc" id="L546">                array[l + 1 + fromIndex] = array[j + fromIndex];</span>
+<span class="fc" id="L547">                array[j + fromIndex] = a;</span>
+<span class="fc" id="L548">                indices[l + 1 + fromIndex] = indices[j + fromIndex];</span>
+<span class="fc" id="L549">                indices[j + fromIndex] = b;</span>
+<span class="fc" id="L550">                jstack += 2;</span>
+                // NSTACK too small in sort
+<span class="pc bpc" id="L552" title="1 of 2 branches missed.">                if (jstack &gt;= NSTACK) {</span>
+<span class="nc" id="L553">                    throw new SortingException();</span>
+                }
+                // Push pointers to larger subarray on stack; process smaller
+                // subarray immediately
+<span class="fc bfc" id="L557" title="All 2 branches covered.">                if (ir - i + 1 &gt;= j - l) {</span>
+<span class="fc" id="L558">                    istack[jstack] = ir;</span>
+<span class="fc" id="L559">                    istack[jstack - 1] = i;</span>
+<span class="fc" id="L560">                    ir = j - 1;</span>
+                } else {
+<span class="fc" id="L562">                    istack[jstack] = j - 1;</span>
+<span class="fc" id="L563">                    istack[jstack - 1] = l;</span>
+<span class="fc" id="L564">                    l = i;</span>
+                }
+            }
+        }
+
+<span class="fc" id="L569">        return indices;</span>
+    }
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public void sort(final float[] array, final int fromIndex, final int toIndex) throws SortingException {
+
+<span class="fc" id="L591">        checkRange(fromIndex, toIndex, array.length);</span>
+<span class="pc bpc" id="L592" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L593">            return;</span>
+        }
+
+<span class="fc" id="L596">        final var n = toIndex - fromIndex;</span>
+
+        int i;
+        int j;
+        int ir;
+        int k;
+<span class="fc" id="L602">        var jstack = -1;</span>
+<span class="fc" id="L603">        var l = 0;</span>
+        float a;
+<span class="fc" id="L605">        final var istack = new int[NSTACK];</span>
+<span class="fc" id="L606">        ir = n - 1;</span>
+
+        for (; ; ) {
+            // Insertion sort when subarray is small enough
+<span class="fc bfc" id="L610" title="All 2 branches covered.">            if (ir - l &lt; M) {</span>
+<span class="fc bfc" id="L611" title="All 2 branches covered.">                for (j = l + 1; j &lt;= ir; j++) {</span>
+<span class="fc" id="L612">                    a = array[j + fromIndex];</span>
+<span class="fc bfc" id="L613" title="All 2 branches covered.">                    for (i = j - 1; i &gt;= l; i--) {</span>
+<span class="fc bfc" id="L614" title="All 2 branches covered.">                        if (array[i + fromIndex] &lt;= a) {</span>
+<span class="fc" id="L615">                            break;</span>
+                        }
+<span class="fc" id="L617">                        array[i + 1 + fromIndex] = array[i + fromIndex];</span>
+                    }
+<span class="fc" id="L619">                    array[i + 1 + fromIndex] = a;</span>
+                }
+<span class="fc bfc" id="L621" title="All 2 branches covered.">                if (jstack &lt; 0) {</span>
+<span class="fc" id="L622">                    break;</span>
+                }
+                // Pop stack and begin a new round of partitioning
+<span class="fc" id="L625">                ir = istack[jstack--];</span>
+<span class="fc" id="L626">                l = istack[jstack--];</span>
+            } else {
+                // Choose median of left, center, and right elements as
+                // partitioning element &quot;a&quot;. Also rearrange so that a(l) &lt;= a(l+1)
+                // &lt;= a(ir)
+<span class="fc" id="L631">                k = (l + ir) &gt;&gt; 1;</span>
+<span class="fc" id="L632">                swap(array, k + fromIndex, l + 1 + fromIndex);</span>
+<span class="fc bfc" id="L633" title="All 2 branches covered.">                if (array[l + fromIndex] &gt; array[ir + fromIndex]) {</span>
+<span class="fc" id="L634">                    swap(array, l + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L636" title="All 2 branches covered.">                if (array[l + 1 + fromIndex] &gt; array[ir + fromIndex]) {</span>
+<span class="fc" id="L637">                    swap(array, l + 1 + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L639" title="All 2 branches covered.">                if (array[l + fromIndex] &gt; array[l + 1 + fromIndex]) {</span>
+<span class="fc" id="L640">                    swap(array, l + fromIndex, l + 1 + fromIndex);</span>
+                }
+                // Initialize pointers for partitioning
+<span class="fc" id="L643">                i = l + 1;</span>
+<span class="fc" id="L644">                j = ir;</span>
+                // Partitioning element
+<span class="fc" id="L646">                a = array[l + 1 + fromIndex];</span>
+                // Beginning of innermost loop
+                for (; ; ) {
+                    // Scan up to find element &gt; a
+                    do {
+<span class="fc" id="L651">                        i++;</span>
+<span class="fc bfc" id="L652" title="All 2 branches covered.">                    } while (array[i + fromIndex] &lt; a);</span>
+                    // Scan down to find element &lt; a
+                    do {
+<span class="fc" id="L655">                        j--;</span>
+<span class="fc bfc" id="L656" title="All 2 branches covered.">                    } while (array[j + fromIndex] &gt; a);</span>
+                    // Pointers crossed. Partitioning complete
+<span class="fc bfc" id="L658" title="All 2 branches covered.">                    if (j &lt; i) {</span>
+<span class="fc" id="L659">                        break;</span>
+                    }
+                    // Exchange elements
+<span class="fc" id="L662">                    swap(array, i + fromIndex, j + fromIndex);</span>
+                    // End of innermost loop
+                }
+                // Insert partitioning element
+<span class="fc" id="L666">                array[l + 1 + fromIndex] = array[j + fromIndex];</span>
+<span class="fc" id="L667">                array[j + fromIndex] = a;</span>
+<span class="fc" id="L668">                jstack += 2;</span>
+                // NSTACK too small in sort
+<span class="pc bpc" id="L670" title="1 of 2 branches missed.">                if (jstack &gt;= NSTACK) {</span>
+<span class="nc" id="L671">                    throw new SortingException();</span>
+                }
+                // Push pointers to larger subarray on stack; process smaller
+                // subarray immediately
+<span class="fc bfc" id="L675" title="All 2 branches covered.">                if (ir - i + 1 &gt;= j - l) {</span>
+<span class="fc" id="L676">                    istack[jstack] = ir;</span>
+<span class="fc" id="L677">                    istack[jstack - 1] = i;</span>
+<span class="fc" id="L678">                    ir = j - 1;</span>
+                } else {
+<span class="fc" id="L680">                    istack[jstack] = j - 1;</span>
+<span class="fc" id="L681">                    istack[jstack - 1] = l;</span>
+<span class="fc" id="L682">                    l = i;</span>
+                }
+            }
+        }
+<span class="fc" id="L686">    }</span>
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return Array containing original location of elements that have been
+     * sorted. Only elements between fromIndex (inclusive) and toIndex
+     * (exclusive) are modified, the remaining ones are kept in natural
+     * order.
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public int[] sortWithIndices(final float[] array, final int fromIndex, final int toIndex) throws SortingException {
+
+<span class="fc" id="L714">        checkRange(fromIndex, toIndex, array.length);</span>
+
+<span class="fc" id="L716">        final int[] indices = getInitialIndicesVector(array.length);</span>
+<span class="pc bpc" id="L717" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L718">            return indices;</span>
+        }
+
+<span class="fc" id="L721">        final var n = toIndex - fromIndex;</span>
+
+        int i;
+        int j;
+        int ir;
+        int k;
+<span class="fc" id="L727">        var jstack = -1;</span>
+<span class="fc" id="L728">        var l = 0;</span>
+        float a;
+        int b;
+<span class="fc" id="L731">        final var istack = new int[NSTACK];</span>
+<span class="fc" id="L732">        ir = n - 1;</span>
+
+        for (; ; ) {
+            // Insertion sort when subarray is small enough
+<span class="fc bfc" id="L736" title="All 2 branches covered.">            if (ir - l &lt; M) {</span>
+<span class="fc bfc" id="L737" title="All 2 branches covered.">                for (j = l + 1; j &lt;= ir; j++) {</span>
+<span class="fc" id="L738">                    a = array[j + fromIndex];</span>
+<span class="fc" id="L739">                    b = indices[j + fromIndex];</span>
+<span class="fc bfc" id="L740" title="All 2 branches covered.">                    for (i = j - 1; i &gt;= l; i--) {</span>
+<span class="fc bfc" id="L741" title="All 2 branches covered.">                        if (array[i + fromIndex] &lt;= a) {</span>
+<span class="fc" id="L742">                            break;</span>
+                        }
+<span class="fc" id="L744">                        array[i + 1 + fromIndex] = array[i + fromIndex];</span>
+<span class="fc" id="L745">                        indices[i + 1 + fromIndex] = indices[i + fromIndex];</span>
+                    }
+<span class="fc" id="L747">                    array[i + 1 + fromIndex] = a;</span>
+<span class="fc" id="L748">                    indices[i + 1 + fromIndex] = b;</span>
+                }
+<span class="fc bfc" id="L750" title="All 2 branches covered.">                if (jstack &lt; 0) {</span>
+<span class="fc" id="L751">                    break;</span>
+                }
+                // Pop stack and begin a new round of partitioning
+<span class="fc" id="L754">                ir = istack[jstack--];</span>
+<span class="fc" id="L755">                l = istack[jstack--];</span>
+            } else {
+                // Choose median of left, center, and right elements as
+                // partitioning element &quot;a&quot;. Also rearrange so that a(l) &lt;= a(l+1)
+                // &lt;= a(ir)
+<span class="fc" id="L760">                k = (l + ir) &gt;&gt; 1;</span>
+<span class="fc" id="L761">                swap(array, k + fromIndex, l + 1 + fromIndex);</span>
+<span class="fc" id="L762">                swapIndices(indices, k + fromIndex, l + 1 + fromIndex);</span>
+<span class="fc bfc" id="L763" title="All 2 branches covered.">                if (array[l + fromIndex] &gt; array[ir + fromIndex]) {</span>
+<span class="fc" id="L764">                    swap(array, l + fromIndex, ir + fromIndex);</span>
+<span class="fc" id="L765">                    swapIndices(indices, l + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L767" title="All 2 branches covered.">                if (array[l + 1 + fromIndex] &gt; array[ir + fromIndex]) {</span>
+<span class="fc" id="L768">                    swap(array, l + 1 + fromIndex, ir + fromIndex);</span>
+<span class="fc" id="L769">                    swapIndices(indices, l + 1 + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L771" title="All 2 branches covered.">                if (array[l + fromIndex] &gt; array[l + 1 + fromIndex]) {</span>
+<span class="fc" id="L772">                    swap(array, l + fromIndex, l + 1 + fromIndex);</span>
+<span class="fc" id="L773">                    swapIndices(indices, l + fromIndex, l + 1 + fromIndex);</span>
+                }
+                // Initialize pointers for partitioning
+<span class="fc" id="L776">                i = l + 1;</span>
+<span class="fc" id="L777">                j = ir;</span>
+                // Partitioning element
+<span class="fc" id="L779">                a = array[l + 1 + fromIndex];</span>
+<span class="fc" id="L780">                b = indices[l + 1 + fromIndex];</span>
+                // Beginning of innermost loop
+                for (; ; ) {
+                    // Scan up to find element &gt; a
+                    do {
+<span class="fc" id="L785">                        i++;</span>
+<span class="fc bfc" id="L786" title="All 2 branches covered.">                    } while (array[i + fromIndex] &lt; a);</span>
+                    // Scan down to find element &lt; a
+                    do {
+<span class="fc" id="L789">                        j--;</span>
+<span class="fc bfc" id="L790" title="All 2 branches covered.">                    } while (array[j + fromIndex] &gt; a);</span>
+                    // Pointers crossed. Partitioning complete
+<span class="fc bfc" id="L792" title="All 2 branches covered.">                    if (j &lt; i) {</span>
+<span class="fc" id="L793">                        break;</span>
+                    }
+                    // Exchange elements
+<span class="fc" id="L796">                    swap(array, i + fromIndex, j + fromIndex);</span>
+<span class="fc" id="L797">                    swapIndices(indices, i + fromIndex, j + fromIndex);</span>
+                    // End of innermost loop
+                }
+                // Insert partitioning element
+<span class="fc" id="L801">                array[l + 1 + fromIndex] = array[j + fromIndex];</span>
+<span class="fc" id="L802">                array[j + fromIndex] = a;</span>
+<span class="fc" id="L803">                indices[l + 1 + fromIndex] = indices[j + fromIndex];</span>
+<span class="fc" id="L804">                indices[j + fromIndex] = b;</span>
+<span class="fc" id="L805">                jstack += 2;</span>
+                // NSTACK too small in sort
+<span class="pc bpc" id="L807" title="1 of 2 branches missed.">                if (jstack &gt;= NSTACK) {</span>
+<span class="nc" id="L808">                    throw new SortingException();</span>
+                }
+                // Push pointers to larger subarray on stack; process smaller
+                // subarray immediately
+<span class="fc bfc" id="L812" title="All 2 branches covered.">                if (ir - i + 1 &gt;= j - l) {</span>
+<span class="fc" id="L813">                    istack[jstack] = ir;</span>
+<span class="fc" id="L814">                    istack[jstack - 1] = i;</span>
+<span class="fc" id="L815">                    ir = j - 1;</span>
+                } else {
+<span class="fc" id="L817">                    istack[jstack] = j - 1;</span>
+<span class="fc" id="L818">                    istack[jstack - 1] = l;</span>
+<span class="fc" id="L819">                    l = i;</span>
+                }
+            }
+        }
+
+<span class="fc" id="L824">        return indices;</span>
+    }
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public void sort(final int[] array, final int fromIndex, final int toIndex) throws SortingException {
+
+<span class="fc" id="L846">        checkRange(fromIndex, toIndex, array.length);</span>
+<span class="pc bpc" id="L847" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L848">            return;</span>
+        }
+
+<span class="fc" id="L851">        final var n = toIndex - fromIndex;</span>
+
+        int i;
+        int j;
+        int ir;
+        int k;
+<span class="fc" id="L857">        var jstack = -1;</span>
+<span class="fc" id="L858">        var l = 0;</span>
+        int a;
+<span class="fc" id="L860">        final var istack = new int[NSTACK];</span>
+<span class="fc" id="L861">        ir = n - 1;</span>
+
+        for (; ; ) {
+            // Insertion sort when subarray is small enough
+<span class="fc bfc" id="L865" title="All 2 branches covered.">            if (ir - l &lt; M) {</span>
+<span class="fc bfc" id="L866" title="All 2 branches covered.">                for (j = l + 1; j &lt;= ir; j++) {</span>
+<span class="fc" id="L867">                    a = array[j + fromIndex];</span>
+<span class="fc bfc" id="L868" title="All 2 branches covered.">                    for (i = j - 1; i &gt;= l; i--) {</span>
+<span class="fc bfc" id="L869" title="All 2 branches covered.">                        if (array[i + fromIndex] &lt;= a) {</span>
+<span class="fc" id="L870">                            break;</span>
+                        }
+<span class="fc" id="L872">                        array[i + 1 + fromIndex] = array[i + fromIndex];</span>
+                    }
+<span class="fc" id="L874">                    array[i + 1 + fromIndex] = a;</span>
+                }
+<span class="fc bfc" id="L876" title="All 2 branches covered.">                if (jstack &lt; 0) {</span>
+<span class="fc" id="L877">                    break;</span>
+                }
+                // Pop stack and begin a new round of partitioning
+<span class="fc" id="L880">                ir = istack[jstack--];</span>
+<span class="fc" id="L881">                l = istack[jstack--];</span>
+            } else {
+                // Choose median of left, center, and right elements as
+                // partitioning element &quot;a&quot;. Also rearrange so that a(l) &lt;= a(l+1)
+                // &lt;= a(ir)
+<span class="fc" id="L886">                k = (l + ir) &gt;&gt; 1;</span>
+<span class="fc" id="L887">                swap(array, k + fromIndex, l + 1 + fromIndex);</span>
+<span class="fc bfc" id="L888" title="All 2 branches covered.">                if (array[l + fromIndex] &gt; array[ir + fromIndex]) {</span>
+<span class="fc" id="L889">                    swap(array, l + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L891" title="All 2 branches covered.">                if (array[l + 1 + fromIndex] &gt; array[ir + fromIndex]) {</span>
+<span class="fc" id="L892">                    swap(array, l + 1 + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L894" title="All 2 branches covered.">                if (array[l + fromIndex] &gt; array[l + 1 + fromIndex]) {</span>
+<span class="fc" id="L895">                    swap(array, l + fromIndex, l + 1 + fromIndex);</span>
+                }
+                // Initialize pointers for partitioning
+<span class="fc" id="L898">                i = l + 1;</span>
+<span class="fc" id="L899">                j = ir;</span>
+                // Partitioning element
+<span class="fc" id="L901">                a = array[l + 1 + fromIndex];</span>
+                // Beginning of innermost loop
+                for (; ; ) {
+                    // Scan up to find element &gt; a
+                    do {
+<span class="fc" id="L906">                        i++;</span>
+<span class="fc bfc" id="L907" title="All 2 branches covered.">                    } while (array[i + fromIndex] &lt; a);</span>
+                    // Scan down to find element &lt; a
+                    do {
+<span class="fc" id="L910">                        j--;</span>
+<span class="fc bfc" id="L911" title="All 2 branches covered.">                    } while (array[j + fromIndex] &gt; a);</span>
+                    // Pointers crossed. Partitioning complete
+<span class="fc bfc" id="L913" title="All 2 branches covered.">                    if (j &lt; i) {</span>
+<span class="fc" id="L914">                        break;</span>
+                    }
+                    // Exchange elements
+<span class="fc" id="L917">                    swap(array, i + fromIndex, j + fromIndex);</span>
+                    // End of innermost loop
+                }
+                // Insert partitioning element
+<span class="fc" id="L921">                array[l + 1 + fromIndex] = array[j + fromIndex];</span>
+<span class="fc" id="L922">                array[j + fromIndex] = a;</span>
+<span class="fc" id="L923">                jstack += 2;</span>
+                // NSTACK too small in sort
+<span class="pc bpc" id="L925" title="1 of 2 branches missed.">                if (jstack &gt;= NSTACK) {</span>
+<span class="nc" id="L926">                    throw new SortingException();</span>
+                }
+                // Push pointers to larger subarray on stack; process smaller
+                // subarray immediately
+<span class="fc bfc" id="L930" title="All 2 branches covered.">                if (ir - i + 1 &gt;= j - l) {</span>
+<span class="fc" id="L931">                    istack[jstack] = ir;</span>
+<span class="fc" id="L932">                    istack[jstack - 1] = i;</span>
+<span class="fc" id="L933">                    ir = j - 1;</span>
+                } else {
+<span class="fc" id="L935">                    istack[jstack] = j - 1;</span>
+<span class="fc" id="L936">                    istack[jstack - 1] = l;</span>
+<span class="fc" id="L937">                    l = i;</span>
+                }
+            }
+        }
+<span class="fc" id="L941">    }</span>
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return Array containing original location of elements that have been
+     * sorted. Only elements between fromIndex (inclusive) and toIndex
+     * (exclusive) are modified, the remaining ones are kept in natural
+     * order.
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public int[] sortWithIndices(final int[] array, final int fromIndex, final int toIndex) throws SortingException {
+
+<span class="fc" id="L969">        checkRange(fromIndex, toIndex, array.length);</span>
+
+<span class="fc" id="L971">        final int[] indices = getInitialIndicesVector(array.length);</span>
+<span class="pc bpc" id="L972" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L973">            return indices;</span>
+        }
+
+<span class="fc" id="L976">        final var n = toIndex - fromIndex;</span>
+
+        int i;
+        int j;
+        int ir;
+        int k;
+<span class="fc" id="L982">        var jstack = -1;</span>
+<span class="fc" id="L983">        var l = 0;</span>
+        int a;
+        int b;
+<span class="fc" id="L986">        final var istack = new int[NSTACK];</span>
+<span class="fc" id="L987">        ir = n - 1;</span>
+
+        for (; ; ) {
+            // Insertion sort when subarray is small enough
+<span class="fc bfc" id="L991" title="All 2 branches covered.">            if (ir - l &lt; M) {</span>
+<span class="fc bfc" id="L992" title="All 2 branches covered.">                for (j = l + 1; j &lt;= ir; j++) {</span>
+<span class="fc" id="L993">                    a = array[j + fromIndex];</span>
+<span class="fc" id="L994">                    b = indices[j + fromIndex];</span>
+<span class="fc bfc" id="L995" title="All 2 branches covered.">                    for (i = j - 1; i &gt;= l; i--) {</span>
+<span class="fc bfc" id="L996" title="All 2 branches covered.">                        if (array[i + fromIndex] &lt;= a) {</span>
+<span class="fc" id="L997">                            break;</span>
+                        }
+<span class="fc" id="L999">                        array[i + 1 + fromIndex] = array[i + fromIndex];</span>
+<span class="fc" id="L1000">                        indices[i + 1 + fromIndex] = indices[i + fromIndex];</span>
+                    }
+<span class="fc" id="L1002">                    array[i + 1 + fromIndex] = a;</span>
+<span class="fc" id="L1003">                    indices[i + 1 + fromIndex] = b;</span>
+                }
+<span class="fc bfc" id="L1005" title="All 2 branches covered.">                if (jstack &lt; 0) {</span>
+<span class="fc" id="L1006">                    break;</span>
+                }
+                // Pop stack and begin a new round of partitioning
+<span class="fc" id="L1009">                ir = istack[jstack--];</span>
+<span class="fc" id="L1010">                l = istack[jstack--];</span>
+            } else {
+                // Choose median of left, center, and right elements as
+                // partitioning element &quot;a&quot;. Also rearrange so that a(l) &lt;= a(l+1)
+                // &lt;= a(ir)
+<span class="fc" id="L1015">                k = (l + ir) &gt;&gt; 1;</span>
+<span class="fc" id="L1016">                swap(array, k + fromIndex, l + 1 + fromIndex);</span>
+<span class="fc" id="L1017">                swapIndices(indices, k + fromIndex, l + 1 + fromIndex);</span>
+<span class="fc bfc" id="L1018" title="All 2 branches covered.">                if (array[l + fromIndex] &gt; array[ir + fromIndex]) {</span>
+<span class="fc" id="L1019">                    swap(array, l + fromIndex, ir + fromIndex);</span>
+<span class="fc" id="L1020">                    swapIndices(indices, l + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L1022" title="All 2 branches covered.">                if (array[l + 1 + fromIndex] &gt; array[ir + fromIndex]) {</span>
+<span class="fc" id="L1023">                    swap(array, l + 1 + fromIndex, ir + fromIndex);</span>
+<span class="fc" id="L1024">                    swapIndices(indices, l + 1 + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L1026" title="All 2 branches covered.">                if (array[l + fromIndex] &gt; array[l + 1 + fromIndex]) {</span>
+<span class="fc" id="L1027">                    swap(array, l + fromIndex, l + 1 + fromIndex);</span>
+<span class="fc" id="L1028">                    swapIndices(indices, l + fromIndex, l + 1 + fromIndex);</span>
+                }
+                // Initialize pointers for partitioning
+<span class="fc" id="L1031">                i = l + 1;</span>
+<span class="fc" id="L1032">                j = ir;</span>
+                // Partitioning element
+<span class="fc" id="L1034">                a = array[l + 1 + fromIndex];</span>
+<span class="fc" id="L1035">                b = indices[l + 1 + fromIndex];</span>
+                // Beginning of innermost loop
+                for (; ; ) {
+                    // Scan up to find element &gt; a
+                    do {
+<span class="fc" id="L1040">                        i++;</span>
+<span class="fc bfc" id="L1041" title="All 2 branches covered.">                    } while (array[i + fromIndex] &lt; a);</span>
+                    // Scan down to find element &lt; a
+                    do {
+<span class="fc" id="L1044">                        j--;</span>
+<span class="fc bfc" id="L1045" title="All 2 branches covered.">                    } while (array[j + fromIndex] &gt; a);</span>
+                    // Pointers crossed. Partitioning complete
+<span class="fc bfc" id="L1047" title="All 2 branches covered.">                    if (j &lt; i) {</span>
+<span class="fc" id="L1048">                        break;</span>
+                    }
+                    // Exchange elements
+<span class="fc" id="L1051">                    swap(array, i + fromIndex, j + fromIndex);</span>
+<span class="fc" id="L1052">                    swapIndices(indices, i + fromIndex, j + fromIndex);</span>
+                    // End of innermost loop
+                }
+                // Insert partitioning element
+<span class="fc" id="L1056">                array[l + 1 + fromIndex] = array[j + fromIndex];</span>
+<span class="fc" id="L1057">                array[j + fromIndex] = a;</span>
+<span class="fc" id="L1058">                indices[l + 1 + fromIndex] = indices[j + fromIndex];</span>
+<span class="fc" id="L1059">                indices[j + fromIndex] = b;</span>
+<span class="fc" id="L1060">                jstack += 2;</span>
+                // NSTACK too small in sort
+<span class="pc bpc" id="L1062" title="1 of 2 branches missed.">                if (jstack &gt;= NSTACK) {</span>
+<span class="nc" id="L1063">                    throw new SortingException();</span>
+                }
+                // Push pointers to larger subarray on stack; process smaller
+                // subarray immediately
+<span class="fc bfc" id="L1067" title="All 2 branches covered.">                if (ir - i + 1 &gt;= j - l) {</span>
+<span class="fc" id="L1068">                    istack[jstack] = ir;</span>
+<span class="fc" id="L1069">                    istack[jstack - 1] = i;</span>
+<span class="fc" id="L1070">                    ir = j - 1;</span>
+                } else {
+<span class="fc" id="L1072">                    istack[jstack] = j - 1;</span>
+<span class="fc" id="L1073">                    istack[jstack - 1] = l;</span>
+<span class="fc" id="L1074">                    l = i;</span>
+                }
+            }
+        }
+
+<span class="fc" id="L1079">        return indices;</span>
+    }
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public void sort(final long[] array, final int fromIndex, final int toIndex) throws SortingException {
+
+<span class="fc" id="L1101">        checkRange(fromIndex, toIndex, array.length);</span>
+<span class="pc bpc" id="L1102" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L1103">            return;</span>
+        }
+
+<span class="fc" id="L1106">        final var n = toIndex - fromIndex;</span>
+
+        int i;
+        int j;
+        int ir;
+        int k;
+<span class="fc" id="L1112">        var jstack = -1;</span>
+<span class="fc" id="L1113">        var l = 0;</span>
+        long a;
+<span class="fc" id="L1115">        final var istack = new int[NSTACK];</span>
+<span class="fc" id="L1116">        ir = n - 1;</span>
+
+        for (; ; ) {
+            // Insertion sort when subarray is small enough
+<span class="fc bfc" id="L1120" title="All 2 branches covered.">            if (ir - l &lt; M) {</span>
+<span class="fc bfc" id="L1121" title="All 2 branches covered.">                for (j = l + 1; j &lt;= ir; j++) {</span>
+<span class="fc" id="L1122">                    a = array[j + fromIndex];</span>
+<span class="fc bfc" id="L1123" title="All 2 branches covered.">                    for (i = j - 1; i &gt;= l; i--) {</span>
+<span class="fc bfc" id="L1124" title="All 2 branches covered.">                        if (array[i + fromIndex] &lt;= a) {</span>
+<span class="fc" id="L1125">                            break;</span>
+                        }
+<span class="fc" id="L1127">                        array[i + 1 + fromIndex] = array[i + fromIndex];</span>
+                    }
+<span class="fc" id="L1129">                    array[i + 1 + fromIndex] = a;</span>
+                }
+<span class="fc bfc" id="L1131" title="All 2 branches covered.">                if (jstack &lt; 0) {</span>
+<span class="fc" id="L1132">                    break;</span>
+                }
+                // Pop stack and begin a new round of partitioning
+<span class="fc" id="L1135">                ir = istack[jstack--];</span>
+<span class="fc" id="L1136">                l = istack[jstack--];</span>
+            } else {
+                // Choose median of left, center, and right elements as
+                // partitioning element &quot;a&quot;. Also rearrange so that a(l) &lt;= a(l+1)
+                // &lt;= a(ir)
+<span class="fc" id="L1141">                k = (l + ir) &gt;&gt; 1;</span>
+<span class="fc" id="L1142">                swap(array, k + fromIndex, l + 1 + fromIndex);</span>
+<span class="fc bfc" id="L1143" title="All 2 branches covered.">                if (array[l + fromIndex] &gt; array[ir + fromIndex]) {</span>
+<span class="fc" id="L1144">                    swap(array, l + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L1146" title="All 2 branches covered.">                if (array[l + 1 + fromIndex] &gt; array[ir + fromIndex]) {</span>
+<span class="fc" id="L1147">                    swap(array, l + 1 + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L1149" title="All 2 branches covered.">                if (array[l + fromIndex] &gt; array[l + 1 + fromIndex]) {</span>
+<span class="fc" id="L1150">                    swap(array, l + fromIndex, l + 1 + fromIndex);</span>
+                }
+                // Initialize pointers for partitioning
+<span class="fc" id="L1153">                i = l + 1;</span>
+<span class="fc" id="L1154">                j = ir;</span>
+                // Partitioning element
+<span class="fc" id="L1156">                a = array[l + 1 + fromIndex];</span>
+                // Beginning of innermost loop
+                for (; ; ) {
+                    // Scan up to find element &gt; a
+                    do {
+<span class="fc" id="L1161">                        i++;</span>
+<span class="fc bfc" id="L1162" title="All 2 branches covered.">                    } while (array[i + fromIndex] &lt; a);</span>
+                    // Scan down to find element &lt; a
+                    do {
+<span class="fc" id="L1165">                        j--;</span>
+<span class="fc bfc" id="L1166" title="All 2 branches covered.">                    } while (array[j + fromIndex] &gt; a);</span>
+                    // Pointers crossed. Partitioning complete
+<span class="fc bfc" id="L1168" title="All 2 branches covered.">                    if (j &lt; i) {</span>
+<span class="fc" id="L1169">                        break;</span>
+                    }
+                    // Exchange elements
+<span class="fc" id="L1172">                    swap(array, i + fromIndex, j + fromIndex);</span>
+                    // End of innermost loop
+                }
+                // Insert partitioning element
+<span class="fc" id="L1176">                array[l + 1 + fromIndex] = array[j + fromIndex];</span>
+<span class="fc" id="L1177">                array[j + fromIndex] = a;</span>
+<span class="fc" id="L1178">                jstack += 2;</span>
+                // NSTACK too small in sort
+<span class="pc bpc" id="L1180" title="1 of 2 branches missed.">                if (jstack &gt;= NSTACK) {</span>
+<span class="nc" id="L1181">                    throw new SortingException();</span>
+                }
+                // Push pointers to larger subarray on stack; process smaller
+                // subarray immediately
+<span class="fc bfc" id="L1185" title="All 2 branches covered.">                if (ir - i + 1 &gt;= j - l) {</span>
+<span class="fc" id="L1186">                    istack[jstack] = ir;</span>
+<span class="fc" id="L1187">                    istack[jstack - 1] = i;</span>
+<span class="fc" id="L1188">                    ir = j - 1;</span>
+                } else {
+<span class="fc" id="L1190">                    istack[jstack] = j - 1;</span>
+<span class="fc" id="L1191">                    istack[jstack - 1] = l;</span>
+<span class="fc" id="L1192">                    l = i;</span>
+                }
+            }
+        }
+<span class="fc" id="L1196">    }</span>
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return Array containing original location of elements that have been
+     * sorted. Only elements between fromIndex (inclusive) and toIndex
+     * (exclusive) are modified, the remaining ones are kept in natural
+     * order.
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public int[] sortWithIndices(final long[] array, final int fromIndex, final int toIndex) throws SortingException {
+
+<span class="fc" id="L1224">        checkRange(fromIndex, toIndex, array.length);</span>
+
+<span class="fc" id="L1226">        final int[] indices = getInitialIndicesVector(array.length);</span>
+<span class="pc bpc" id="L1227" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L1228">            return indices;</span>
+        }
+
+<span class="fc" id="L1231">        final int n = toIndex - fromIndex;</span>
+
+        int i;
+        int j;
+        int ir;
+        int k;
+<span class="fc" id="L1237">        var jstack = -1;</span>
+<span class="fc" id="L1238">        var l = 0;</span>
+        long a;
+        int b;
+<span class="fc" id="L1241">        final var istack = new int[NSTACK];</span>
+<span class="fc" id="L1242">        ir = n - 1;</span>
+
+        for (; ; ) {
+            // Insertion sort when subarray is small enough
+<span class="fc bfc" id="L1246" title="All 2 branches covered.">            if (ir - l &lt; M) {</span>
+<span class="fc bfc" id="L1247" title="All 2 branches covered.">                for (j = l + 1; j &lt;= ir; j++) {</span>
+<span class="fc" id="L1248">                    a = array[j + fromIndex];</span>
+<span class="fc" id="L1249">                    b = indices[j + fromIndex];</span>
+<span class="fc bfc" id="L1250" title="All 2 branches covered.">                    for (i = j - 1; i &gt;= l; i--) {</span>
+<span class="fc bfc" id="L1251" title="All 2 branches covered.">                        if (array[i + fromIndex] &lt;= a) {</span>
+<span class="fc" id="L1252">                            break;</span>
+                        }
+<span class="fc" id="L1254">                        array[i + 1 + fromIndex] = array[i + fromIndex];</span>
+<span class="fc" id="L1255">                        indices[i + 1 + fromIndex] = indices[i + fromIndex];</span>
+                    }
+<span class="fc" id="L1257">                    array[i + 1 + fromIndex] = a;</span>
+<span class="fc" id="L1258">                    indices[i + 1 + fromIndex] = b;</span>
+                }
+<span class="fc bfc" id="L1260" title="All 2 branches covered.">                if (jstack &lt; 0) {</span>
+<span class="fc" id="L1261">                    break;</span>
+                }
+                // Pop stack and begin a new round of partitioning
+<span class="fc" id="L1264">                ir = istack[jstack--];</span>
+<span class="fc" id="L1265">                l = istack[jstack--];</span>
+            } else {
+                // Choose median of left, center, and right elements as
+                // partitioning element &quot;a&quot;. Also rearrange so that a(l) &lt;= a(l+1)
+                // &lt;= a(ir)
+<span class="fc" id="L1270">                k = (l + ir) &gt;&gt; 1;</span>
+<span class="fc" id="L1271">                swap(array, k + fromIndex, l + 1 + fromIndex);</span>
+<span class="fc" id="L1272">                swapIndices(indices, k + fromIndex, l + 1 + fromIndex);</span>
+<span class="fc bfc" id="L1273" title="All 2 branches covered.">                if (array[l + fromIndex] &gt; array[ir + fromIndex]) {</span>
+<span class="fc" id="L1274">                    swap(array, l + fromIndex, ir + fromIndex);</span>
+<span class="fc" id="L1275">                    swapIndices(indices, l + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L1277" title="All 2 branches covered.">                if (array[l + 1 + fromIndex] &gt; array[ir + fromIndex]) {</span>
+<span class="fc" id="L1278">                    swap(array, l + 1 + fromIndex, ir + fromIndex);</span>
+<span class="fc" id="L1279">                    swapIndices(indices, l + 1 + fromIndex, ir + fromIndex);</span>
+                }
+<span class="fc bfc" id="L1281" title="All 2 branches covered.">                if (array[l + fromIndex] &gt; array[l + 1 + fromIndex]) {</span>
+<span class="fc" id="L1282">                    swap(array, l + fromIndex, l + 1 + fromIndex);</span>
+<span class="fc" id="L1283">                    swapIndices(indices, l + fromIndex, l + 1 + fromIndex);</span>
+                }
+                // Initialize pointers for partitioning
+<span class="fc" id="L1286">                i = l + 1;</span>
+<span class="fc" id="L1287">                j = ir;</span>
+                // Partitioning element
+<span class="fc" id="L1289">                a = array[l + 1 + fromIndex];</span>
+<span class="fc" id="L1290">                b = indices[l + 1 + fromIndex];</span>
+                // Beginning of innermost loop
+                for (; ; ) {
+                    // Scan up to find element &gt; a
+                    do {
+<span class="fc" id="L1295">                        i++;</span>
+<span class="fc bfc" id="L1296" title="All 2 branches covered.">                    } while (array[i + fromIndex] &lt; a);</span>
+                    // Scan down to find element &lt; a
+                    do {
+<span class="fc" id="L1299">                        j--;</span>
+<span class="fc bfc" id="L1300" title="All 2 branches covered.">                    } while (array[j + fromIndex] &gt; a);</span>
+                    // Pointers crossed. Partitioning complete
+<span class="fc bfc" id="L1302" title="All 2 branches covered.">                    if (j &lt; i) {</span>
+<span class="fc" id="L1303">                        break;</span>
+                    }
+                    // Exchange elements
+<span class="fc" id="L1306">                    swap(array, i + fromIndex, j + fromIndex);</span>
+<span class="fc" id="L1307">                    swapIndices(indices, i + fromIndex, j + fromIndex);</span>
+                    // End of innermost loop
+                }
+                // Insert partitioning element
+<span class="fc" id="L1311">                array[l + 1 + fromIndex] = array[j + fromIndex];</span>
+<span class="fc" id="L1312">                array[j + fromIndex] = a;</span>
+<span class="fc" id="L1313">                indices[l + 1 + fromIndex] = indices[j + fromIndex];</span>
+<span class="fc" id="L1314">                indices[j + fromIndex] = b;</span>
+<span class="fc" id="L1315">                jstack += 2;</span>
+                // NSTACK too small in sort
+<span class="pc bpc" id="L1317" title="1 of 2 branches missed.">                if (jstack &gt;= NSTACK) {</span>
+<span class="nc" id="L1318">                    throw new SortingException();</span>
+                }
+                // Push pointers to larger subarray on stack; process smaller
+                // subarray immediately
+<span class="fc bfc" id="L1322" title="All 2 branches covered.">                if (ir - i + 1 &gt;= j - l) {</span>
+<span class="fc" id="L1323">                    istack[jstack] = ir;</span>
+<span class="fc" id="L1324">                    istack[jstack - 1] = i;</span>
+<span class="fc" id="L1325">                    ir = j - 1;</span>
+                } else {
+<span class="fc" id="L1327">                    istack[jstack] = j - 1;</span>
+<span class="fc" id="L1328">                    istack[jstack - 1] = l;</span>
+<span class="fc" id="L1329">                    l = i;</span>
+                }
+            }
+        }
+
+<span class="fc" id="L1334">        return indices;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

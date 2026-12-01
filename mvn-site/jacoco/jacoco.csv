@@ -1,0 +1,11 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+com.irurueta:irurueta-sorting,com.irurueta.sorting,BuildInfo,6,107,1,3,2,28,1,11,0,10
+com.irurueta:irurueta-sorting,com.irurueta.sorting,SortingException,0,16,0,0,0,8,0,4,0,4
+com.irurueta:irurueta-sorting,com.irurueta.sorting,Sorter,0,1821,0,163,0,321,0,140,0,57
+com.irurueta:irurueta-sorting,com.irurueta.sorting,Sorter.new ComparatorAndAverager() {...},0,173,8,24,0,20,8,11,0,3
+com.irurueta:irurueta-sorting,com.irurueta.sorting,ShellSorter,15,965,10,110,10,212,10,62,0,12
+com.irurueta:irurueta-sorting,com.irurueta.sorting,QuicksortSorter,55,3460,20,260,20,552,20,132,0,12
+com.irurueta:irurueta-sorting,com.irurueta.sorting,SortingMethod,0,33,0,0,0,6,0,1,0,1
+com.irurueta:irurueta-sorting,com.irurueta.sorting,StraightInsertionSorter,15,605,10,70,10,122,10,42,0,12
+com.irurueta:irurueta-sorting,com.irurueta.sorting,SystemSorter,0,31,0,0,0,12,0,7,0,7
+com.irurueta:irurueta-sorting,com.irurueta.sorting,HeapsortSorter,15,1434,10,130,10,247,10,82,0,22

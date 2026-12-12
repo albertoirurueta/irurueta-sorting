@@ -126,7 +126,7 @@ class StraightInsertionSorterTest {
             final var indices = sorter.sortWithIndices(array, fromIndex, toIndex, Date::compareTo);
 
             var prevValue = array[fromIndex];
-            for (var i = fromIndex + 1; i < toIndex; i++) {
+            for (var i = fromIndex; i < toIndex; i++) {
                 assertTrue(prevValue.compareTo(array[i]) <= 0);
                 assertEquals(original[indices[i]], array[i]);
                 prevValue = array[i];
@@ -241,7 +241,7 @@ class StraightInsertionSorterTest {
             final var indices = sorter.sortWithIndices(array, fromIndex, toIndex);
 
             var prevValue = array[fromIndex];
-            for (var i = fromIndex + 1; i < toIndex; i++) {
+            for (var i = fromIndex; i < toIndex; i++) {
                 assertTrue(prevValue <= array[i]);
                 assertEquals(original[indices[i]], array[i], 0.0);
                 prevValue = array[i];
@@ -356,7 +356,7 @@ class StraightInsertionSorterTest {
             final var indices = sorter.sortWithIndices(array, fromIndex, toIndex);
 
             var prevValue = array[fromIndex];
-            for (var i = fromIndex + 1; i < toIndex; i++) {
+            for (var i = fromIndex; i < toIndex; i++) {
                 assertTrue(prevValue <= array[i]);
                 assertEquals(original[indices[i]], array[i], 0.0f);
                 prevValue = array[i];
@@ -471,7 +471,7 @@ class StraightInsertionSorterTest {
             final var indices = sorter.sortWithIndices(array, fromIndex, toIndex);
 
             var prevValue = array[fromIndex];
-            for (var i = fromIndex + 1; i < toIndex; i++) {
+            for (var i = fromIndex; i < toIndex; i++) {
                 assertTrue(prevValue <= array[i]);
                 assertEquals(original[indices[i]], array[i]);
                 prevValue = array[i];
@@ -586,7 +586,7 @@ class StraightInsertionSorterTest {
             final var indices = sorter.sortWithIndices(array, fromIndex, toIndex);
 
             var prevValue = array[fromIndex];
-            for (var i = fromIndex + 1; i < toIndex; i++) {
+            for (var i = fromIndex; i < toIndex; i++) {
                 assertTrue(prevValue <= array[i]);
                 assertEquals(original[indices[i]], array[i]);
                 prevValue = array[i];

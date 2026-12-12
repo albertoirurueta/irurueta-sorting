@@ -12,7 +12,7 @@ public source lives under `src/main/java/com/irurueta/sorting`, and every class 
 ## Common commands
 
 ```bash
-mvn test          # run unit tests (Surefire; Mockito is a test dependency, its agent is wired in the argLine)
+mvn test          # run unit tests (Surefire; Mockito is a test dependency, its agent is wired in the argLine via `mockito.agent.jar`)
 mvn package        # build the JAR, run tests, generate JaCoCo coverage
 mvn site           # generate Checkstyle/PMD/SpotBugs/Javadoc/coverage reports
 ```
@@ -73,8 +73,8 @@ Concrete implementations (all under the same package, each `extends Sorter<T>` u
 - `StraightInsertionSorter`, `ShellSorter`, `QuicksortSorter`, `HeapsortSorter` — independent algorithm
   implementations based on *Numerical Recipes, 3rd Edition*.
 - `SystemSorter` — **extends `QuicksortSorter`**, not `Sorter` directly. It overrides only the primitive-array/`T[]`
-  `sort` methods to delegate to `java.util.Arrays.sort`, but inherits `select`/`median` (and `sortWithIndices`, which
-  it does not support) from `QuicksortSorter`.
+  `sort` methods to delegate to `java.util.Arrays.sort`, but inherits `select`/`median` and `sortWithIndices` from
+  `QuicksortSorter`.
 
 Supporting types:
 

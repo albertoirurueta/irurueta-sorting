@@ -96,7 +96,7 @@ class HeapsortSorterTest {
             final var indices = sorter.sortWithIndices(array, range.fromIndex(), range.toIndex());
 
             var prevValue = array[range.fromIndex()];
-            for (var i = range.fromIndex() + 1; i < range.toIndex(); i++) {
+            for (var i = range.fromIndex(); i < range.toIndex(); i++) {
                 assertTrue(prevValue <= array[i]);
                 assertEquals(array2[indices[i]], array[i], ABSOLUTE_ERROR);
                 prevValue = array[i];
@@ -227,7 +227,7 @@ class HeapsortSorterTest {
             final var indices = sorter.sortWithIndices(array, range.fromIndex(), range.toIndex());
 
             var prevValue = array[range.fromIndex()];
-            for (var i = range.fromIndex() + 1; i < range.toIndex(); i++) {
+            for (var i = range.fromIndex(); i < range.toIndex(); i++) {
                 assertTrue(prevValue <= array[i]);
                 assertEquals(array2[indices[i]], array[i], ABSOLUTE_ERROR);
                 prevValue = array[i];
@@ -358,7 +358,7 @@ class HeapsortSorterTest {
             final var indices = sorter.sortWithIndices(array, range.fromIndex(), range.toIndex());
 
             var prevValue = array[range.fromIndex()];
-            for (var i = range.fromIndex() + 1; i < range.toIndex(); i++) {
+            for (var i = range.fromIndex(); i < range.toIndex(); i++) {
                 assertTrue(prevValue <= array[i]);
                 assertEquals(array2[indices[i]], array[i]);
                 prevValue = array[i];
@@ -489,7 +489,7 @@ class HeapsortSorterTest {
             final var indices = sorter.sortWithIndices(array, range.fromIndex(), range.toIndex());
 
             var prevValue = array[range.fromIndex()];
-            for (var i = range.fromIndex() + 1; i < range.toIndex(); i++) {
+            for (var i = range.fromIndex(); i < range.toIndex(); i++) {
                 assertTrue(prevValue <= array[i]);
                 assertEquals(array2[indices[i]], array[i]);
                 prevValue = array[i];
@@ -620,7 +620,7 @@ class HeapsortSorterTest {
             final var indices = sorter.sortWithIndices(array, range.fromIndex(), range.toIndex(), Date::compareTo);
 
             var prevValue = array[range.fromIndex()];
-            for (var i = range.fromIndex() + 1; i < range.toIndex(); i++) {
+            for (var i = range.fromIndex(); i < range.toIndex(); i++) {
                 assertTrue(prevValue.compareTo(array[i]) <= 0);
                 assertEquals(array2[indices[i]], array[i]);
                 prevValue = array[i];

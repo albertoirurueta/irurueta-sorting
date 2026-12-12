@@ -364,7 +364,7 @@ class QuicksortSorterTest {
             final var indices = sorter.sortWithIndices(array, fromIndex, toIndex, Comparator.naturalOrder());
 
             assertRangeAscending(array, fromIndex, toIndex);
-            for (var i = fromIndex + 1; i < toIndex; i++) {
+            for (var i = fromIndex; i < toIndex; i++) {
                 assertEquals(original[indices[i]], array[i]);
             }
         }
@@ -426,7 +426,7 @@ class QuicksortSorterTest {
             final var indices = sorter.sortWithIndices(array, fromIndex, toIndex);
 
             assertRangeAscending(array, fromIndex, toIndex);
-            for (var i = fromIndex + 1; i < toIndex; i++) {
+            for (var i = fromIndex; i < toIndex; i++) {
                 assertEquals(original[indices[i]], array[i], EXACT_DELTA);
             }
         }
@@ -488,7 +488,7 @@ class QuicksortSorterTest {
             final var indices = sorter.sortWithIndices(array, fromIndex, toIndex);
 
             assertRangeAscending(array, fromIndex, toIndex);
-            for (var i = fromIndex + 1; i < toIndex; i++) {
+            for (var i = fromIndex; i < toIndex; i++) {
                 assertEquals(original[indices[i]], array[i], EXACT_DELTA);
             }
         }
@@ -550,7 +550,7 @@ class QuicksortSorterTest {
             final var indices = sorter.sortWithIndices(array, fromIndex, toIndex);
 
             assertRangeAscending(array, fromIndex, toIndex);
-            for (var i = fromIndex + 1; i < toIndex; i++) {
+            for (var i = fromIndex; i < toIndex; i++) {
                 assertEquals(original[indices[i]], array[i]);
             }
         }
@@ -612,7 +612,7 @@ class QuicksortSorterTest {
             final var indices = sorter.sortWithIndices(array, fromIndex, toIndex);
 
             assertRangeAscending(array, fromIndex, toIndex);
-            for (var i = fromIndex + 1; i < toIndex; i++) {
+            for (var i = fromIndex; i < toIndex; i++) {
                 assertEquals(original[indices[i]], array[i]);
             }
         }

@@ -85,12 +85,232 @@ public class ShellSorter<T> extends Sorter<T> {
         do {
             inc /= INCREMENT_FACTOR;
             // Outer loop of straight insertion
-            for (int i = inc; i < n; i++) {
+            for (var i = inc; i < n; i++) {
                 v = array[i + fromIndex];
                 j = i;
 
                 // Inner loop of straight insertion
                 while (comparator.compare(array[j - inc + fromIndex], v) > 0) {
+                    array[j + fromIndex] = array[j - inc + fromIndex];
+                    j -= inc;
+                    if (j < inc) {
+                        break;
+                    }
+                }
+                array[j + fromIndex] = v;
+            }
+        } while (inc > MIN_INCREMENT);
+    }
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] < array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
+     *                                        {@code toIndex > array.length}.
+     */
+    @Override
+    public void sort(final double[] array, final int fromIndex, final int toIndex) {
+
+        checkRange(fromIndex, toIndex, array.length);
+        if (fromIndex == toIndex) {
+            return;
+        }
+
+        int j;
+        var inc = MIN_INCREMENT;
+        final var n = toIndex - fromIndex;
+
+        double v;
+
+        do {
+            inc *= INCREMENT_FACTOR;
+            inc++;
+        } while (inc <= n);
+
+        // Loop over the partial sorts
+        do {
+            inc /= INCREMENT_FACTOR;
+            // Outer loop of straight insertion
+            for (var i = inc; i < n; i++) {
+                v = array[i + fromIndex];
+                j = i;
+
+                // Inner loop of straight insertion
+                while (array[j - inc + fromIndex] > v) {
+                    array[j + fromIndex] = array[j - inc + fromIndex];
+                    j -= inc;
+                    if (j < inc) {
+                        break;
+                    }
+                }
+                array[j + fromIndex] = v;
+            }
+        } while (inc > MIN_INCREMENT);
+    }
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] < array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
+     *                                        {@code toIndex > array.length}.
+     */
+    @Override
+    public void sort(final float[] array, final int fromIndex, final int toIndex) {
+
+        checkRange(fromIndex, toIndex, array.length);
+        if (fromIndex == toIndex) {
+            return;
+        }
+
+        int j;
+        var inc = MIN_INCREMENT;
+        final var n = toIndex - fromIndex;
+
+        float v;
+
+        do {
+            inc *= INCREMENT_FACTOR;
+            inc++;
+        } while (inc <= n);
+
+        // Loop over the partial sorts
+        do {
+            inc /= INCREMENT_FACTOR;
+            // Outer loop of straight insertion
+            for (var i = inc; i < n; i++) {
+                v = array[i + fromIndex];
+                j = i;
+
+                // Inner loop of straight insertion
+                while (array[j - inc + fromIndex] > v) {
+                    array[j + fromIndex] = array[j - inc + fromIndex];
+                    j -= inc;
+                    if (j < inc) {
+                        break;
+                    }
+                }
+                array[j + fromIndex] = v;
+            }
+        } while (inc > MIN_INCREMENT);
+    }
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] < array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
+     *                                        {@code toIndex > array.length}.
+     */
+    @Override
+    public void sort(final int[] array, final int fromIndex, final int toIndex) {
+
+        checkRange(fromIndex, toIndex, array.length);
+        if (fromIndex == toIndex) {
+            return;
+        }
+
+        int j;
+        var inc = MIN_INCREMENT;
+        final var n = toIndex - fromIndex;
+
+        int v;
+
+        do {
+            inc *= INCREMENT_FACTOR;
+            inc++;
+        } while (inc <= n);
+
+        // Loop over the partial sorts
+        do {
+            inc /= INCREMENT_FACTOR;
+            // Outer loop of straight insertion
+            for (var i = inc; i < n; i++) {
+                v = array[i + fromIndex];
+                j = i;
+
+                // Inner loop of straight insertion
+                while (array[j - inc + fromIndex] > v) {
+                    array[j + fromIndex] = array[j - inc + fromIndex];
+                    j -= inc;
+                    if (j < inc) {
+                        break;
+                    }
+                }
+                array[j + fromIndex] = v;
+            }
+        } while (inc > MIN_INCREMENT);
+    }
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] < array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
+     *                                        {@code toIndex > array.length}.
+     */
+    @Override
+    public void sort(final long[] array, final int fromIndex, final int toIndex) {
+
+        checkRange(fromIndex, toIndex, array.length);
+        if (fromIndex == toIndex) {
+            return;
+        }
+
+        int j;
+        var inc = MIN_INCREMENT;
+        final var n = toIndex - fromIndex;
+
+        long v;
+
+        do {
+            inc *= INCREMENT_FACTOR;
+            inc++;
+        } while (inc <= n);
+
+        // Loop over the partial sorts
+        do {
+            inc /= INCREMENT_FACTOR;
+            // Outer loop of straight insertion
+            for (var i = inc; i < n; i++) {
+                v = array[i + fromIndex];
+                j = i;
+
+                // Inner loop of straight insertion
+                while (array[j - inc + fromIndex] > v) {
                     array[j + fromIndex] = array[j - inc + fromIndex];
                     j -= inc;
                     if (j < inc) {
@@ -132,7 +352,7 @@ public class ShellSorter<T> extends Sorter<T> {
 
         checkRange(fromIndex, toIndex, array.length);
 
-        final int[] indices = getInitialIndicesVector(array.length);
+        final var indices = getInitialIndicesVector(array.length);
         if (fromIndex == toIndex) {
             return indices;
         }
@@ -153,7 +373,7 @@ public class ShellSorter<T> extends Sorter<T> {
         do {
             inc /= INCREMENT_FACTOR;
             // Outer loop of straight insertion
-            for (int i = inc; i < n; i++) {
+            for (var i = inc; i < n; i++) {
                 v = array[i + fromIndex];
                 b = indices[i + fromIndex];
                 j = i;
@@ -173,71 +393,6 @@ public class ShellSorter<T> extends Sorter<T> {
         } while (inc > MIN_INCREMENT);
 
         return indices;
-    }
-
-    /**
-     * Returns sorting method of this class.
-     *
-     * @return Sorting method.
-     */
-    @Override
-    public SortingMethod getMethod() {
-        return SortingMethod.SHELL_SORTING_METHOD;
-    }
-
-    /**
-     * Sorts provided array in ascending order so that {@code
-     * array[i - 1] < array[i]} for any valid i.
-     * This method modifies provided array so that
-     * after execution of this method array elements are ordered.
-     *
-     * @param array     Array to be sorted. After execution of this method
-     *                  elements in array between fromIndex (inclusive) and toIndex
-     *                  (exclusive) are modified so that they are on ascending order.
-     * @param fromIndex Index were sorting starts (inclusive).
-     * @param toIndex   Index were sorting stops (exclusive).
-     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
-     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
-     *                                        {@code toIndex > array.length}.
-     */
-    @Override
-    public void sort(final double[] array, final int fromIndex, final int toIndex) {
-
-        checkRange(fromIndex, toIndex, array.length);
-        if (fromIndex == toIndex) {
-            return;
-        }
-
-        int j;
-        var inc = MIN_INCREMENT;
-        final var n = toIndex - fromIndex;
-
-        double v;
-
-        do {
-            inc *= INCREMENT_FACTOR;
-            inc++;
-        } while (inc <= n);
-
-        // Loop over the partial sorts
-        do {
-            inc /= INCREMENT_FACTOR;
-            // Outer loop of straight insertion
-            for (int i = inc; i < n; i++) {
-                v = array[i + fromIndex];
-                j = i;
-
-                // Inner loop of straight insertion
-                while (array[j - inc + fromIndex] > v) {
-                    array[j + fromIndex] = array[j - inc + fromIndex];
-                    j -= inc;
-                    if (j < inc) {
-                        break;
-                    }
-                }
-                array[j + fromIndex] = v;
-            }
-        } while (inc > MIN_INCREMENT);
     }
 
     /**
@@ -267,7 +422,7 @@ public class ShellSorter<T> extends Sorter<T> {
 
         checkRange(fromIndex, toIndex, array.length);
 
-        final int[] indices = getInitialIndicesVector(array.length);
+        final var indices = getInitialIndicesVector(array.length);
         if (fromIndex == toIndex) {
             return indices;
         }
@@ -288,7 +443,7 @@ public class ShellSorter<T> extends Sorter<T> {
         do {
             inc /= INCREMENT_FACTOR;
             // Outer loop of straight insertion
-            for (int i = inc; i < n; i++) {
+            for (var i = inc; i < n; i++) {
                 v = array[i + fromIndex];
                 b = indices[i + fromIndex];
                 j = i;
@@ -308,61 +463,6 @@ public class ShellSorter<T> extends Sorter<T> {
         } while (inc > MIN_INCREMENT);
 
         return indices;
-    }
-
-    /**
-     * Sorts provided array in ascending order so that {@code
-     * array[i - 1] < array[i]} for any valid i.
-     * This method modifies provided array so that
-     * after execution of this method array elements are ordered.
-     *
-     * @param array     Array to be sorted. After execution of this method
-     *                  elements in array between fromIndex (inclusive) and toIndex
-     *                  (exclusive) are modified so that they are on ascending order.
-     * @param fromIndex Index were sorting starts (inclusive).
-     * @param toIndex   Index were sorting stops (exclusive).
-     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
-     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
-     *                                        {@code toIndex > array.length}.
-     */
-    @Override
-    public void sort(final float[] array, final int fromIndex, final int toIndex) {
-
-        checkRange(fromIndex, toIndex, array.length);
-        if (fromIndex == toIndex) {
-            return;
-        }
-
-        int j;
-        var inc = MIN_INCREMENT;
-        final var n = toIndex - fromIndex;
-
-        float v;
-
-        do {
-            inc *= INCREMENT_FACTOR;
-            inc++;
-        } while (inc <= n);
-
-        // Loop over the partial sorts
-        do {
-            inc /= INCREMENT_FACTOR;
-            // Outer loop of straight insertion
-            for (int i = inc; i < n; i++) {
-                v = array[i + fromIndex];
-                j = i;
-
-                // Inner loop of straight insertion
-                while (array[j - inc + fromIndex] > v) {
-                    array[j + fromIndex] = array[j - inc + fromIndex];
-                    j -= inc;
-                    if (j < inc) {
-                        break;
-                    }
-                }
-                array[j + fromIndex] = v;
-            }
-        } while (inc > MIN_INCREMENT);
     }
 
     /**
@@ -413,7 +513,7 @@ public class ShellSorter<T> extends Sorter<T> {
         do {
             inc /= INCREMENT_FACTOR;
             // Outer loop of straight insertion
-            for (int i = inc; i < n; i++) {
+            for (var i = inc; i < n; i++) {
                 v = array[i + fromIndex];
                 b = indices[i + fromIndex];
                 j = i;
@@ -433,61 +533,6 @@ public class ShellSorter<T> extends Sorter<T> {
         } while (inc > MIN_INCREMENT);
 
         return indices;
-    }
-
-    /**
-     * Sorts provided array in ascending order so that {@code
-     * array[i - 1] < array[i]} for any valid i.
-     * This method modifies provided array so that
-     * after execution of this method array elements are ordered.
-     *
-     * @param array     Array to be sorted. After execution of this method
-     *                  elements in array between fromIndex (inclusive) and toIndex
-     *                  (exclusive) are modified so that they are on ascending order.
-     * @param fromIndex Index were sorting starts (inclusive).
-     * @param toIndex   Index were sorting stops (exclusive).
-     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
-     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
-     *                                        {@code toIndex > array.length}.
-     */
-    @Override
-    public void sort(final int[] array, final int fromIndex, final int toIndex) {
-
-        checkRange(fromIndex, toIndex, array.length);
-        if (fromIndex == toIndex) {
-            return;
-        }
-
-        int j;
-        var inc = MIN_INCREMENT;
-        final var n = toIndex - fromIndex;
-
-        int v;
-
-        do {
-            inc *= INCREMENT_FACTOR;
-            inc++;
-        } while (inc <= n);
-
-        // Loop over the partial sorts
-        do {
-            inc /= INCREMENT_FACTOR;
-            // Outer loop of straight insertion
-            for (int i = inc; i < n; i++) {
-                v = array[i + fromIndex];
-                j = i;
-
-                // Inner loop of straight insertion
-                while (array[j - inc + fromIndex] > v) {
-                    array[j + fromIndex] = array[j - inc + fromIndex];
-                    j -= inc;
-                    if (j < inc) {
-                        break;
-                    }
-                }
-                array[j + fromIndex] = v;
-            }
-        } while (inc > MIN_INCREMENT);
     }
 
     /**
@@ -517,7 +562,7 @@ public class ShellSorter<T> extends Sorter<T> {
 
         checkRange(fromIndex, toIndex, array.length);
 
-        final int[] indices = getInitialIndicesVector(array.length);
+        final var indices = getInitialIndicesVector(array.length);
         if (fromIndex == toIndex) {
             return indices;
         }
@@ -538,7 +583,7 @@ public class ShellSorter<T> extends Sorter<T> {
         do {
             inc /= INCREMENT_FACTOR;
             // Outer loop of straight insertion
-            for (int i = inc; i < n; i++) {
+            for (var i = inc; i < n; i++) {
                 v = array[i + fromIndex];
                 b = indices[i + fromIndex];
                 j = i;
@@ -558,61 +603,6 @@ public class ShellSorter<T> extends Sorter<T> {
         } while (inc > MIN_INCREMENT);
 
         return indices;
-    }
-
-    /**
-     * Sorts provided array in ascending order so that {@code
-     * array[i - 1] < array[i]} for any valid i.
-     * This method modifies provided array so that
-     * after execution of this method array elements are ordered.
-     *
-     * @param array     Array to be sorted. After execution of this method
-     *                  elements in array between fromIndex (inclusive) and toIndex
-     *                  (exclusive) are modified so that they are on ascending order.
-     * @param fromIndex Index were sorting starts (inclusive).
-     * @param toIndex   Index were sorting stops (exclusive).
-     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
-     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
-     *                                        {@code toIndex > array.length}.
-     */
-    @Override
-    public void sort(final long[] array, final int fromIndex, final int toIndex) {
-
-        checkRange(fromIndex, toIndex, array.length);
-        if (fromIndex == toIndex) {
-            return;
-        }
-
-        int j;
-        var inc = MIN_INCREMENT;
-        final var n = toIndex - fromIndex;
-
-        long v;
-
-        do {
-            inc *= INCREMENT_FACTOR;
-            inc++;
-        } while (inc <= n);
-
-        // Loop over the partial sorts
-        do {
-            inc /= INCREMENT_FACTOR;
-            // Outer loop of straight insertion
-            for (int i = inc; i < n; i++) {
-                v = array[i + fromIndex];
-                j = i;
-
-                // Inner loop of straight insertion
-                while (array[j - inc + fromIndex] > v) {
-                    array[j + fromIndex] = array[j - inc + fromIndex];
-                    j -= inc;
-                    if (j < inc) {
-                        break;
-                    }
-                }
-                array[j + fromIndex] = v;
-            }
-        } while (inc > MIN_INCREMENT);
     }
 
     /**
@@ -642,7 +632,7 @@ public class ShellSorter<T> extends Sorter<T> {
 
         checkRange(fromIndex, toIndex, array.length);
 
-        final int[] indices = getInitialIndicesVector(array.length);
+        final var indices = getInitialIndicesVector(array.length);
         if (fromIndex == toIndex) {
             return indices;
         }
@@ -663,7 +653,7 @@ public class ShellSorter<T> extends Sorter<T> {
         do {
             inc /= INCREMENT_FACTOR;
             // Outer loop of straight insertion
-            for (int i = inc; i < n; i++) {
+            for (var i = inc; i < n; i++) {
                 v = array[i + fromIndex];
                 b = indices[i + fromIndex];
                 j = i;
@@ -683,5 +673,15 @@ public class ShellSorter<T> extends Sorter<T> {
         } while (inc > MIN_INCREMENT);
 
         return indices;
+    }
+
+    /**
+     * Returns sorting method of this class.
+     *
+     * @return Sorting method.
+     */
+    @Override
+    public SortingMethod getMethod() {
+        return SortingMethod.SHELL_SORTING_METHOD;
     }
 }

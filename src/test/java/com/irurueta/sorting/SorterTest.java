@@ -16,3353 +16,2316 @@
 package com.irurueta.sorting;
 
 import com.irurueta.statistics.UniformRandomizer;
-import org.junit.jupiter.api.Test;
-
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.Objects;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.mockito.ArgumentCaptor;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.same;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
-import static org.junit.jupiter.api.Assertions.*;
-
+/**
+ * Unit tests for {@link Sorter}.
+ */
 class SorterTest {
 
+    /**
+     * Minimum length of randomly generated arrays.
+     */
     private static final int MIN_LENGTH = 10;
+
+    /**
+     * Maximum length of randomly generated arrays.
+     */
     private static final int MAX_LENGTH = 100;
 
+    /**
+     * Minimum value of randomly generated elements.
+     */
     private static final int MIN_VALUE = 0;
+
+    /**
+     * Maximum value of randomly generated elements.
+     */
     private static final int MAX_VALUE = 100;
 
+    /**
+     * Maximum number of elements added before and after a randomly generated range.
+     */
+    private static final int MARGIN = 5;
+
+    /**
+     * Number of iterations of randomized tests.
+     */
     private static final int TIMES = 50;
 
+    /**
+     * Length of fixed arrays used by delegation and exception tests.
+     */
+    private static final int ARRAY_LENGTH = 20;
+
+    /**
+     * Index where fixed ranges start (inclusive).
+     */
+    private static final int FROM_INDEX = 5;
+
+    /**
+     * Index where fixed ranges end (exclusive).
+     */
+    private static final int TO_INDEX = 15;
+
+    /**
+     * Length of fixed ranges.
+     */
+    private static final int RANGE_LENGTH = TO_INDEX - FROM_INDEX;
+
+    /**
+     * Valid position of the element to be selected within fixed ranges.
+     */
+    private static final int K = 3;
+
+    /**
+     * Factor used to average double values and timestamps.
+     */
+    private static final double HALF = 0.5;
+
+    /**
+     * Factor used to average float values.
+     */
+    private static final float HALF_F = 0.5f;
+
+    /**
+     * Checks that creating a sorter without a method returns a sorter using the default sorting method.
+     */
     @Test
-    void testCreate() {
+    void create_whenNoMethod_returnsDefaultSorter() {
+        final var sorter = Sorter.<Date>create();
 
-        Sorter<?> sorter;
-
-        // create without parameters
-        sorter = Sorter.create();
         assertNotNull(sorter);
         assertEquals(Sorter.DEFAULT_SORTING_METHOD, sorter.getMethod());
+    }
 
-        // create with sorting method
-        sorter = Sorter.create(SortingMethod.HEAPSORT_SORTING_METHOD);
+    /**
+     * Checks that creating a sorter with a given method returns an instance of the matching sorter class.
+     *
+     * @param method sorting method used to create the sorter.
+     */
+    @ParameterizedTest
+    @EnumSource(SortingMethod.class)
+    void create_whenMethodProvided_returnsSorterWithThatMethod(final SortingMethod method) {
+        final var sorter = Sorter.<Date>create(method);
+
         assertNotNull(sorter);
-        assertEquals(SortingMethod.HEAPSORT_SORTING_METHOD, sorter.getMethod());
-        assertInstanceOf(HeapsortSorter.class, sorter);
-
-        sorter = Sorter.create(SortingMethod.QUICKSORT_SORTING_METHOD);
-        assertNotNull(sorter);
-        assertEquals(SortingMethod.QUICKSORT_SORTING_METHOD, sorter.getMethod());
-        assertInstanceOf(QuicksortSorter.class, sorter);
-
-        sorter = Sorter.create(SortingMethod.SHELL_SORTING_METHOD);
-        assertNotNull(sorter);
-        assertEquals(SortingMethod.SHELL_SORTING_METHOD, sorter.getMethod());
-
-        sorter = Sorter.create(SortingMethod.STRAIGHT_INSERTION_SORTING_METHOD);
-        assertNotNull(sorter);
-        assertEquals(SortingMethod.STRAIGHT_INSERTION_SORTING_METHOD, sorter.getMethod());
-
-        sorter = Sorter.create(SortingMethod.SYSTEM_SORTING_METHOD);
-        assertNotNull(sorter);
-        assertEquals(SortingMethod.SYSTEM_SORTING_METHOD, sorter.getMethod());
+        assertEquals(method, sorter.getMethod());
+        assertEquals(expectedSorterClass(method), sorter.getClass());
     }
 
+    /**
+     * Checks that sorting a whole double array delegates to the range sort covering the whole array.
+     */
     @Test
-    void testSortWithComparator() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
+    void sort_whenWholeDoubleArray_delegatesToRangeSort() throws SortingException {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new double[ARRAY_LENGTH];
 
+        sorter.sort(array);
+
+        verify(sorter).sort(array, 0, array.length);
+    }
+
+    /**
+     * Checks that sorting a whole float array delegates to the range sort covering the whole array.
+     */
+    @Test
+    void sort_whenWholeFloatArray_delegatesToRangeSort() throws SortingException {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new float[ARRAY_LENGTH];
+
+        sorter.sort(array);
+
+        verify(sorter).sort(array, 0, array.length);
+    }
+
+    /**
+     * Checks that sorting a whole int array delegates to the range sort covering the whole array.
+     */
+    @Test
+    void sort_whenWholeIntArray_delegatesToRangeSort() throws SortingException {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new int[ARRAY_LENGTH];
+
+        sorter.sort(array);
+
+        verify(sorter).sort(array, 0, array.length);
+    }
+
+    /**
+     * Checks that sorting a whole long array delegates to the range sort covering the whole array.
+     */
+    @Test
+    void sort_whenWholeLongArray_delegatesToRangeSort() throws SortingException {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new long[ARRAY_LENGTH];
+
+        sorter.sort(array);
+
+        verify(sorter).sort(array, 0, array.length);
+    }
+
+    /**
+     * Checks that sorting a whole array of comparables delegates to the range sort covering the whole array.
+     */
+    @Test
+    void sort_whenWholeComparableArray_delegatesToRangeSort() throws SortingException {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new Date[ARRAY_LENGTH];
+
+        sorter.sort(array);
+
+        verify(sorter).sort(array, 0, array.length);
+    }
+
+    /**
+     * Checks that sorting a whole array with a comparator delegates to the range sort using the same comparator.
+     */
+    @Test
+    void sort_whenWholeArrayWithComparator_delegatesToRangeSortWithComparator() throws SortingException {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new Date[ARRAY_LENGTH];
+        final var comparator = Comparator.<Date>naturalOrder();
+
+        sorter.sort(array, comparator);
+
+        verify(sorter).sort(array, 0, array.length, comparator);
+    }
+
+    /**
+     * Checks that sorting a range of comparables delegates to the range sort with a comparator.
+     *
+     * @throws SortingException never thrown because the abstract range sort is mocked.
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    void sort_whenComparableRange_delegatesToComparatorRangeSort() throws SortingException {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new Date[ARRAY_LENGTH];
+
+        sorter.sort(array, FROM_INDEX, TO_INDEX);
+
+        verify(sorter).sort(same(array), eq(FROM_INDEX), eq(TO_INDEX), any(Comparator.class));
+    }
+
+    /**
+     * Checks that sorting a range of comparables delegates with a comparator that uses the natural order.
+     *
+     * @throws SortingException never thrown because the abstract range sort is mocked.
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    void sort_whenComparableRange_delegatesWithNaturalOrderComparator() throws SortingException {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new Date[ARRAY_LENGTH];
+        final ArgumentCaptor<Comparator<Date>> captor = ArgumentCaptor.forClass(Comparator.class);
+
+        sorter.sort(array, FROM_INDEX, TO_INDEX);
+
+        verify(sorter).sort(same(array), eq(FROM_INDEX), eq(TO_INDEX), captor.capture());
+        final var comparator = captor.getValue();
+        assertTrue(comparator.compare(new Date(1), new Date(2)) < 0);
+        assertEquals(0, comparator.compare(new Date(1), new Date(1)));
+        assertTrue(comparator.compare(new Date(2), new Date(1)) > 0);
+    }
+
+    /**
+     * Checks that sorting a whole double array with indices delegates to the range sort and returns its indices.
+     */
+    @Test
+    void sortWithIndices_whenWholeDoubleArray_delegatesToRangeSortWithIndices() throws SortingException {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new double[ARRAY_LENGTH];
+        final var indices = new int[ARRAY_LENGTH];
+        doReturn(indices).when(sorter).sortWithIndices(array, 0, array.length);
+
+        final var result = sorter.sortWithIndices(array);
+
+        assertSame(indices, result);
+        verify(sorter).sortWithIndices(array, 0, array.length);
+    }
+
+    /**
+     * Checks that sorting a whole float array with indices delegates to the range sort and returns its indices.
+     */
+    @Test
+    void sortWithIndices_whenWholeFloatArray_delegatesToRangeSortWithIndices() throws SortingException {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new float[ARRAY_LENGTH];
+        final var indices = new int[ARRAY_LENGTH];
+        doReturn(indices).when(sorter).sortWithIndices(array, 0, array.length);
+
+        final var result = sorter.sortWithIndices(array);
+
+        assertSame(indices, result);
+        verify(sorter).sortWithIndices(array, 0, array.length);
+    }
+
+    /**
+     * Checks that sorting a whole int array with indices delegates to the range sort and returns its indices.
+     */
+    @Test
+    void sortWithIndices_whenWholeIntArray_delegatesToRangeSortWithIndices() throws SortingException {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new int[ARRAY_LENGTH];
+        final var indices = new int[ARRAY_LENGTH];
+        doReturn(indices).when(sorter).sortWithIndices(array, 0, array.length);
+
+        final var result = sorter.sortWithIndices(array);
+
+        assertSame(indices, result);
+        verify(sorter).sortWithIndices(array, 0, array.length);
+    }
+
+    /**
+     * Checks that sorting a whole long array with indices delegates to the range sort and returns its indices.
+     */
+    @Test
+    void sortWithIndices_whenWholeLongArray_delegatesToRangeSortWithIndices() throws SortingException {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new long[ARRAY_LENGTH];
+        final var indices = new int[ARRAY_LENGTH];
+        doReturn(indices).when(sorter).sortWithIndices(array, 0, array.length);
+
+        final var result = sorter.sortWithIndices(array);
+
+        assertSame(indices, result);
+        verify(sorter).sortWithIndices(array, 0, array.length);
+    }
+
+    /**
+     * Checks that sorting a whole array of comparables with indices delegates to the range sort and returns its
+     * indices.
+     */
+    @Test
+    void sortWithIndices_whenWholeComparableArray_delegatesToRangeSortWithIndices() throws SortingException {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new Date[ARRAY_LENGTH];
+        final var indices = new int[ARRAY_LENGTH];
+        doReturn(indices).when(sorter).sortWithIndices(array, 0, array.length);
+
+        final var result = sorter.sortWithIndices(array);
+
+        assertSame(indices, result);
+        verify(sorter).sortWithIndices(array, 0, array.length);
+    }
+
+    /**
+     * Checks that sorting a whole array with indices and a comparator delegates to the range sort using the same
+     * comparator.
+     */
+    @Test
+    void sortWithIndices_whenWholeArrayWithComparator_delegatesToRangeSortWithIndicesAndComparator()
+            throws SortingException {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new Date[ARRAY_LENGTH];
+        final var comparator = Comparator.<Date>naturalOrder();
+        final var indices = new int[ARRAY_LENGTH];
+        doReturn(indices).when(sorter).sortWithIndices(array, 0, array.length, comparator);
+
+        final var result = sorter.sortWithIndices(array, comparator);
+
+        assertSame(indices, result);
+        verify(sorter).sortWithIndices(array, 0, array.length, comparator);
+    }
+
+    /**
+     * Checks that sorting a range of comparables with indices delegates to the range sort with a comparator and
+     * returns its indices.
+     *
+     * @throws SortingException never thrown because the abstract range sort is mocked.
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    void sortWithIndices_whenComparableRange_delegatesToComparatorRangeSortWithIndices() throws SortingException {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new Date[ARRAY_LENGTH];
+        final var indices = new int[ARRAY_LENGTH];
+        doReturn(indices).when(sorter).sortWithIndices(same(array), eq(FROM_INDEX), eq(TO_INDEX),
+                any(Comparator.class));
+
+        final var result = sorter.sortWithIndices(array, FROM_INDEX, TO_INDEX);
+
+        assertSame(indices, result);
+        verify(sorter).sortWithIndices(same(array), eq(FROM_INDEX), eq(TO_INDEX), any(Comparator.class));
+    }
+
+    /**
+     * Checks that sorting a range of comparables with indices delegates with a comparator that uses the natural
+     * order.
+     *
+     * @throws SortingException never thrown because the abstract range sort is mocked.
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    void sortWithIndices_whenComparableRange_delegatesWithNaturalOrderComparator() throws SortingException {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new Date[ARRAY_LENGTH];
+        final ArgumentCaptor<Comparator<Date>> captor = ArgumentCaptor.forClass(Comparator.class);
+
+        sorter.sortWithIndices(array, FROM_INDEX, TO_INDEX);
+
+        verify(sorter).sortWithIndices(same(array), eq(FROM_INDEX), eq(TO_INDEX), captor.capture());
+        final var comparator = captor.getValue();
+        assertTrue(comparator.compare(new Date(1), new Date(2)) < 0);
+        assertEquals(0, comparator.compare(new Date(1), new Date(1)));
+        assertTrue(comparator.compare(new Date(2), new Date(1)) > 0);
+    }
+
+    /**
+     * Checks that selecting the k-th element of a whole array returns the k-th element of the sorted array.
+     */
+    @Test
+    void select_whenWholeDoubleArray_returnsKthSortedElement() {
+        final Sorter<Date> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
+            final var randomizer = new UniformRandomizer();
+            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
+            final var k = randomizer.nextInt(0, length);
+            final var array = randomDoubleArray(randomizer, length);
+            final var sorted = sortedCopy(array);
+
+            final var selected = sorter.select(k, array);
+
+            assertEquals(sorted[k], selected);
+        }
+    }
+
+    /**
+     * Checks that selecting the k-th element of a range returns the k-th element of the sorted range.
+     */
+    @Test
+    void select_whenDoubleRange_returnsKthSortedElementOfRange() {
+        final Sorter<Date> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
+            final var randomizer = new UniformRandomizer();
             final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
             final var fromIndex = randomizer.nextInt(0, length - 2);
             final var toIndex = randomizer.nextInt(fromIndex + 1, length);
+            final var k = randomizer.nextInt(0, toIndex - fromIndex);
+            final var array = randomDoubleArray(randomizer, length);
+            final var sorted = sortedCopy(array, fromIndex, toIndex);
 
-            final var array = new Date[length];
+            final var selected = sorter.select(k, array, fromIndex, toIndex);
 
-            // set random values into array
-            for (int i = 0; i < length; i++) {
-                array[i] = new Date(randomizer.nextLong(MIN_VALUE, MAX_VALUE));
-            }
-
-            final var sorter = Sorter.<Date>create();
-            sorter.sort(array, fromIndex, toIndex, Date::compareTo);
-
-            // check that array is now sorted in ascending order
-            var prevValue = array[fromIndex];
-            for (int i = fromIndex + 1; i < toIndex; i++) {
-                assertTrue(prevValue.compareTo(array[i]) <= 0);
-                prevValue = array[i];
-            }
-
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class, () -> sorter.sort(array, toIndex, fromIndex));
-
-            // Force ArrayIndexOutOfBoundsException
-            assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.sort(array, -1, toIndex));
-            assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.sort(array, fromIndex, length + 1));
+            assertEquals(sorted[fromIndex + k], selected);
         }
     }
 
+    /**
+     * Checks that selecting from a range throws IllegalArgumentException when the k is not lower than range length.
+     */
     @Test
-    void testSortWithIndicesAndComparator() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
+    void select_whenDoubleRangeKIsNotLowerThanRangeLength_throwsIllegalArgumentException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new double[ARRAY_LENGTH];
 
+        assertThrows(IllegalArgumentException.class, () -> sorter.select(RANGE_LENGTH, array, FROM_INDEX, TO_INDEX));
+    }
+
+    /**
+     * Checks that selecting from a range throws IllegalArgumentException when the from index greater than to index.
+     */
+    @Test
+    void select_whenDoubleRangeFromIndexGreaterThanToIndex_throwsIllegalArgumentException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new double[ARRAY_LENGTH];
+
+        assertThrows(IllegalArgumentException.class, () -> sorter.select(K, array, TO_INDEX, FROM_INDEX));
+    }
+
+    /**
+     * Checks that selecting from a range throws ArrayIndexOutOfBoundsException when the from index negative.
+     */
+    @Test
+    void select_whenDoubleRangeFromIndexNegative_throwsArrayIndexOutOfBoundsException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new double[ARRAY_LENGTH];
+
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.select(K, array, -1, TO_INDEX));
+    }
+
+    /**
+     * Checks that selecting from a range throws ArrayIndexOutOfBoundsException when the to index greater than array
+     * length.
+     */
+    @Test
+    void select_whenDoubleRangeToIndexGreaterThanArrayLength_throwsArrayIndexOutOfBoundsException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new double[ARRAY_LENGTH];
+
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.select(K, array, FROM_INDEX, ARRAY_LENGTH + 1));
+    }
+
+    /**
+     * Checks that selecting the k-th element of a whole array returns the k-th element of the sorted array.
+     */
+    @Test
+    void select_whenWholeFloatArray_returnsKthSortedElement() {
+        final Sorter<Date> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
+            final var randomizer = new UniformRandomizer();
+            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
+            final var k = randomizer.nextInt(0, length);
+            final var array = randomFloatArray(randomizer, length);
+            final var sorted = sortedCopy(array);
+
+            final var selected = sorter.select(k, array);
+
+            assertEquals(sorted[k], selected);
+        }
+    }
+
+    /**
+     * Checks that selecting the k-th element of a range returns the k-th element of the sorted range.
+     */
+    @Test
+    void select_whenFloatRange_returnsKthSortedElementOfRange() {
+        final Sorter<Date> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
+            final var randomizer = new UniformRandomizer();
             final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
             final var fromIndex = randomizer.nextInt(0, length - 2);
             final var toIndex = randomizer.nextInt(fromIndex + 1, length);
+            final var k = randomizer.nextInt(0, toIndex - fromIndex);
+            final var array = randomFloatArray(randomizer, length);
+            final var sorted = sortedCopy(array, fromIndex, toIndex);
 
-            final var array = new Date[length];
+            final var selected = sorter.select(k, array, fromIndex, toIndex);
 
-            // set random values into array
-            for (int i = 0; i < length; i++) {
-                array[i] = new Date(randomizer.nextLong(MIN_VALUE, MAX_VALUE));
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Date>create();
-            final var indices = sorter.sortWithIndices(array, fromIndex, toIndex, Date::compareTo);
-
-            // check that array is now sorted in ascending order and that indices
-            // correspond to sorted vector
-            var prevValue = array[fromIndex];
-            for (int i = fromIndex + 1; i < toIndex; i++) {
-                assertTrue(prevValue.compareTo(array[i]) <= 0);
-                assertEquals(array2[indices[i]], array[i]);
-                prevValue = array[i];
-            }
-
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class, () -> sorter.sortWithIndices(array, toIndex, fromIndex));
-
-            // Force ArrayIndexOutOfBoundsException
-            assertThrows(ArrayIndexOutOfBoundsException.class,
-                    () -> sorter.sortWithIndices(array, -1, toIndex));
-            assertThrows(ArrayIndexOutOfBoundsException.class,
-                    () -> sorter.sortWithIndices(array, fromIndex, length + 1));
+            assertEquals(sorted[fromIndex + k], selected);
         }
     }
 
+    /**
+     * Checks that selecting from a range throws IllegalArgumentException when the k is not lower than range length.
+     */
     @Test
-    void testSortDoubles() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
+    void select_whenFloatRangeKIsNotLowerThanRangeLength_throwsIllegalArgumentException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new float[ARRAY_LENGTH];
 
+        assertThrows(IllegalArgumentException.class, () -> sorter.select(RANGE_LENGTH, array, FROM_INDEX, TO_INDEX));
+    }
+
+    /**
+     * Checks that selecting from a range throws IllegalArgumentException when the from index greater than to index.
+     */
+    @Test
+    void select_whenFloatRangeFromIndexGreaterThanToIndex_throwsIllegalArgumentException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new float[ARRAY_LENGTH];
+
+        assertThrows(IllegalArgumentException.class, () -> sorter.select(K, array, TO_INDEX, FROM_INDEX));
+    }
+
+    /**
+     * Checks that selecting from a range throws ArrayIndexOutOfBoundsException when the from index negative.
+     */
+    @Test
+    void select_whenFloatRangeFromIndexNegative_throwsArrayIndexOutOfBoundsException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new float[ARRAY_LENGTH];
+
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.select(K, array, -1, TO_INDEX));
+    }
+
+    /**
+     * Checks that selecting from a range throws ArrayIndexOutOfBoundsException when the to index greater than array
+     * length.
+     */
+    @Test
+    void select_whenFloatRangeToIndexGreaterThanArrayLength_throwsArrayIndexOutOfBoundsException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new float[ARRAY_LENGTH];
+
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.select(K, array, FROM_INDEX, ARRAY_LENGTH + 1));
+    }
+
+    /**
+     * Checks that selecting the k-th element of a whole array returns the k-th element of the sorted array.
+     */
+    @Test
+    void select_whenWholeIntArray_returnsKthSortedElement() {
+        final Sorter<Date> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
+            final var randomizer = new UniformRandomizer();
+            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
+            final var k = randomizer.nextInt(0, length);
+            final var array = randomIntArray(randomizer, length);
+            final var sorted = sortedCopy(array);
+
+            final var selected = sorter.select(k, array);
+
+            assertEquals(sorted[k], selected);
+        }
+    }
+
+    /**
+     * Checks that selecting the k-th element of a range returns the k-th element of the sorted range.
+     */
+    @Test
+    void select_whenIntRange_returnsKthSortedElementOfRange() {
+        final Sorter<Date> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
+            final var randomizer = new UniformRandomizer();
             final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
             final var fromIndex = randomizer.nextInt(0, length - 2);
             final var toIndex = randomizer.nextInt(fromIndex + 1, length);
+            final var k = randomizer.nextInt(0, toIndex - fromIndex);
+            final var array = randomIntArray(randomizer, length);
+            final var sorted = sortedCopy(array, fromIndex, toIndex);
 
-            final var array = new double[length];
+            final var selected = sorter.select(k, array, fromIndex, toIndex);
 
-            // set random values into array
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextDouble(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var sorter = Sorter.<Double>create();
-            sorter.sort(array, fromIndex, toIndex);
-
-            // check that array is now sorted in ascending order
-            var prevValue = array[fromIndex];
-            for (int i = fromIndex + 1; i < toIndex; i++) {
-                assertTrue(prevValue <= array[i]);
-                prevValue = array[i];
-            }
-
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class, () -> sorter.sort(array, toIndex, fromIndex));
-
-            // Force ArrayIndexOutOfBoundsException
-            assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.sort(array, -1, toIndex));
-            assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.sort(array, fromIndex, length + 1));
+            assertEquals(sorted[fromIndex + k], selected);
         }
     }
 
+    /**
+     * Checks that selecting from a range throws IllegalArgumentException when the k is not lower than range length.
+     */
     @Test
-    void testSortWithIndicesDoubles() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
+    void select_whenIntRangeKIsNotLowerThanRangeLength_throwsIllegalArgumentException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new int[ARRAY_LENGTH];
 
+        assertThrows(IllegalArgumentException.class, () -> sorter.select(RANGE_LENGTH, array, FROM_INDEX, TO_INDEX));
+    }
+
+    /**
+     * Checks that selecting from a range throws IllegalArgumentException when the from index greater than to index.
+     */
+    @Test
+    void select_whenIntRangeFromIndexGreaterThanToIndex_throwsIllegalArgumentException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new int[ARRAY_LENGTH];
+
+        assertThrows(IllegalArgumentException.class, () -> sorter.select(K, array, TO_INDEX, FROM_INDEX));
+    }
+
+    /**
+     * Checks that selecting from a range throws ArrayIndexOutOfBoundsException when the from index negative.
+     */
+    @Test
+    void select_whenIntRangeFromIndexNegative_throwsArrayIndexOutOfBoundsException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new int[ARRAY_LENGTH];
+
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.select(K, array, -1, TO_INDEX));
+    }
+
+    /**
+     * Checks that selecting from a range throws ArrayIndexOutOfBoundsException when the to index greater than array
+     * length.
+     */
+    @Test
+    void select_whenIntRangeToIndexGreaterThanArrayLength_throwsArrayIndexOutOfBoundsException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new int[ARRAY_LENGTH];
+
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.select(K, array, FROM_INDEX, ARRAY_LENGTH + 1));
+    }
+
+    /**
+     * Checks that selecting the k-th element of a whole array returns the k-th element of the sorted array.
+     */
+    @Test
+    void select_whenWholeLongArray_returnsKthSortedElement() {
+        final Sorter<Date> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
+            final var randomizer = new UniformRandomizer();
+            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
+            final var k = randomizer.nextInt(0, length);
+            final var array = randomLongArray(randomizer, length);
+            final var sorted = sortedCopy(array);
+
+            final var selected = sorter.select(k, array);
+
+            assertEquals(sorted[k], selected);
+        }
+    }
+
+    /**
+     * Checks that selecting the k-th element of a range returns the k-th element of the sorted range.
+     */
+    @Test
+    void select_whenLongRange_returnsKthSortedElementOfRange() {
+        final Sorter<Date> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
+            final var randomizer = new UniformRandomizer();
             final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
             final var fromIndex = randomizer.nextInt(0, length - 2);
             final var toIndex = randomizer.nextInt(fromIndex + 1, length);
+            final var k = randomizer.nextInt(0, toIndex - fromIndex);
+            final var array = randomLongArray(randomizer, length);
+            final var sorted = sortedCopy(array, fromIndex, toIndex);
 
-            final var array = new double[length];
+            final var selected = sorter.select(k, array, fromIndex, toIndex);
 
-            // set random values into array
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextDouble(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Double>create();
-            final var indices = sorter.sortWithIndices(array, fromIndex, toIndex);
-
-            // check that array is now sorted in ascending order and that indices
-            // correspond to sorted vector
-            var prevValue = array[fromIndex];
-            for (int i = fromIndex + 1; i < toIndex; i++) {
-                assertTrue(prevValue <= array[i]);
-                assertEquals(array2[indices[i]], array[i], 0.0);
-                prevValue = array[i];
-            }
-
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class, () -> sorter.sortWithIndices(array, toIndex, fromIndex));
-
-            // Force ArrayIndexOutOfBoundsException
-            assertThrows(ArrayIndexOutOfBoundsException.class,
-                    () -> sorter.sortWithIndices(array, -1, toIndex));
-            assertThrows(ArrayIndexOutOfBoundsException.class,
-                    () -> sorter.sortWithIndices(array, fromIndex, length + 1));
+            assertEquals(sorted[fromIndex + k], selected);
         }
     }
 
+    /**
+     * Checks that selecting from a range throws IllegalArgumentException when the k is not lower than range length.
+     */
     @Test
-    void testSortFloats() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
+    void select_whenLongRangeKIsNotLowerThanRangeLength_throwsIllegalArgumentException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new long[ARRAY_LENGTH];
 
+        assertThrows(IllegalArgumentException.class, () -> sorter.select(RANGE_LENGTH, array, FROM_INDEX, TO_INDEX));
+    }
+
+    /**
+     * Checks that selecting from a range throws IllegalArgumentException when the from index greater than to index.
+     */
+    @Test
+    void select_whenLongRangeFromIndexGreaterThanToIndex_throwsIllegalArgumentException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new long[ARRAY_LENGTH];
+
+        assertThrows(IllegalArgumentException.class, () -> sorter.select(K, array, TO_INDEX, FROM_INDEX));
+    }
+
+    /**
+     * Checks that selecting from a range throws ArrayIndexOutOfBoundsException when the from index negative.
+     */
+    @Test
+    void select_whenLongRangeFromIndexNegative_throwsArrayIndexOutOfBoundsException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new long[ARRAY_LENGTH];
+
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.select(K, array, -1, TO_INDEX));
+    }
+
+    /**
+     * Checks that selecting from a range throws ArrayIndexOutOfBoundsException when the to index greater than array
+     * length.
+     */
+    @Test
+    void select_whenLongRangeToIndexGreaterThanArrayLength_throwsArrayIndexOutOfBoundsException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new long[ARRAY_LENGTH];
+
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.select(K, array, FROM_INDEX, ARRAY_LENGTH + 1));
+    }
+
+    /**
+     * Checks that selecting the k-th element of a whole array returns the k-th element of the sorted array.
+     */
+    @Test
+    void select_whenWholeComparableArray_returnsKthSortedElement() {
+        final Sorter<Date> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
+            final var randomizer = new UniformRandomizer();
+            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
+            final var k = randomizer.nextInt(0, length);
+            final var array = randomDateArray(randomizer, length);
+            final var sorted = sortedCopy(array);
+
+            final var selected = sorter.select(k, array);
+
+            assertEquals(sorted[k], selected);
+        }
+    }
+
+    /**
+     * Checks that selecting the k-th element of a range returns the k-th element of the sorted range.
+     */
+    @Test
+    void select_whenComparableRange_returnsKthSortedElementOfRange() {
+        final Sorter<Date> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
+            final var randomizer = new UniformRandomizer();
             final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
             final var fromIndex = randomizer.nextInt(0, length - 2);
             final var toIndex = randomizer.nextInt(fromIndex + 1, length);
+            final var k = randomizer.nextInt(0, toIndex - fromIndex);
+            final var array = randomDateArray(randomizer, length);
+            final var sorted = sortedCopy(array, fromIndex, toIndex);
 
-            final var array = new float[length];
+            final var selected = sorter.select(k, array, fromIndex, toIndex);
 
-            // set random values into array
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextFloat((float) MIN_VALUE, (float) MAX_VALUE);
-            }
-
-            final var sorter = Sorter.<Float>create();
-            sorter.sort(array, fromIndex, toIndex);
-
-            // check that array is now sorted in ascending order
-            var prevValue = array[fromIndex];
-            for (int i = fromIndex + 1; i < toIndex; i++) {
-                assertTrue(prevValue <= array[i]);
-                prevValue = array[i];
-            }
-
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class, () -> sorter.sort(array, toIndex, fromIndex));
-
-            // Force ArrayIndexOutOfBoundsException
-            assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.sort(array, -1, toIndex));
-            assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.sort(array, fromIndex, length + 1));
+            assertEquals(sorted[fromIndex + k], selected);
         }
     }
 
+    /**
+     * Checks that selecting from a range throws IllegalArgumentException when the k is not lower than range length.
+     */
     @Test
-    void testSortWithIndicesFloats() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
+    void select_whenComparableRangeKIsNotLowerThanRangeLength_throwsIllegalArgumentException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new Date[ARRAY_LENGTH];
 
+        assertThrows(IllegalArgumentException.class, () -> sorter.select(RANGE_LENGTH, array, FROM_INDEX, TO_INDEX));
+    }
+
+    /**
+     * Checks that selecting from a range throws IllegalArgumentException when the from index greater than to index.
+     */
+    @Test
+    void select_whenComparableRangeFromIndexGreaterThanToIndex_throwsIllegalArgumentException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new Date[ARRAY_LENGTH];
+
+        assertThrows(IllegalArgumentException.class, () -> sorter.select(K, array, TO_INDEX, FROM_INDEX));
+    }
+
+    /**
+     * Checks that selecting from a range throws ArrayIndexOutOfBoundsException when the from index negative.
+     */
+    @Test
+    void select_whenComparableRangeFromIndexNegative_throwsArrayIndexOutOfBoundsException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new Date[ARRAY_LENGTH];
+
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.select(K, array, -1, TO_INDEX));
+    }
+
+    /**
+     * Checks that selecting from a range throws ArrayIndexOutOfBoundsException when the to index greater than array
+     * length.
+     */
+    @Test
+    void select_whenComparableRangeToIndexGreaterThanArrayLength_throwsArrayIndexOutOfBoundsException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new Date[ARRAY_LENGTH];
+
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.select(K, array, FROM_INDEX, ARRAY_LENGTH + 1));
+    }
+
+    /**
+     * Checks that selecting the k-th element of a whole array returns the k-th element of the sorted array.
+     */
+    @Test
+    void select_whenWholeArrayWithComparator_returnsKthSortedElement() {
+        final Sorter<Date> sorter = mockSorter();
+        final var comparator = Comparator.<Date>naturalOrder();
+        for (var t = 0; t < TIMES; t++) {
+            final var randomizer = new UniformRandomizer();
+            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
+            final var k = randomizer.nextInt(0, length);
+            final var array = randomDateArray(randomizer, length);
+            final var sorted = sortedCopy(array);
+
+            final var selected = sorter.select(k, array, comparator);
+
+            assertEquals(sorted[k], selected);
+        }
+    }
+
+    /**
+     * Checks that selecting the k-th element of a range returns the k-th element of the sorted range.
+     */
+    @Test
+    void select_whenRangeWithComparator_returnsKthSortedElementOfRange() {
+        final Sorter<Date> sorter = mockSorter();
+        final var comparator = Comparator.<Date>naturalOrder();
+        for (var t = 0; t < TIMES; t++) {
+            final var randomizer = new UniformRandomizer();
             final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
             final var fromIndex = randomizer.nextInt(0, length - 2);
             final var toIndex = randomizer.nextInt(fromIndex + 1, length);
+            final var k = randomizer.nextInt(0, toIndex - fromIndex);
+            final var array = randomDateArray(randomizer, length);
+            final var sorted = sortedCopy(array, fromIndex, toIndex);
 
-            final var array = new float[length];
-
-            // set random values into array
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextFloat((float) MIN_VALUE, (float) MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Float>create();
-            final var indices = sorter.sortWithIndices(array, fromIndex, toIndex);
-
-            // check that array is now sorted in ascending order and that indices
-            // correspond to sorted vector
-            var prevValue = array[fromIndex];
-            for (int i = fromIndex + 1; i < toIndex; i++) {
-                assertTrue(prevValue <= array[i]);
-                assertEquals(array2[indices[i]], array[i], 0.0);
-                prevValue = array[i];
-            }
-
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class, () -> sorter.sortWithIndices(array, toIndex, fromIndex));
-
-            // Force ArrayIndexOutOfBoundsException
-            assertThrows(ArrayIndexOutOfBoundsException.class,
-                    () -> sorter.sortWithIndices(array, -1, toIndex));
-            assertThrows(ArrayIndexOutOfBoundsException.class,
-                    () -> sorter.sortWithIndices(array, fromIndex, length + 1));
+            final var selected = sorter.select(k, array, fromIndex, toIndex, comparator);
+
+            assertEquals(sorted[fromIndex + k], selected);
         }
     }
 
+    /**
+     * Checks that selecting from a range throws IllegalArgumentException when the k is not lower than range length.
+     */
     @Test
-    void testSortInts() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
+    void select_whenRangeWithComparatorKIsNotLowerThanRangeLength_throwsIllegalArgumentException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var comparator = Comparator.<Date>naturalOrder();
+        final var array = new Date[ARRAY_LENGTH];
 
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            final var fromIndex = randomizer.nextInt(0, length - 2);
-            final var toIndex = randomizer.nextInt(fromIndex + 1, length);
+        assertThrows(IllegalArgumentException.class,
+                () -> sorter.select(RANGE_LENGTH, array, FROM_INDEX, TO_INDEX, comparator));
+    }
 
-            final var array = new int[length];
+    /**
+     * Checks that selecting from a range throws IllegalArgumentException when the from index greater than to index.
+     */
+    @Test
+    void select_whenRangeWithComparatorFromIndexGreaterThanToIndex_throwsIllegalArgumentException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var comparator = Comparator.<Date>naturalOrder();
+        final var array = new Date[ARRAY_LENGTH];
 
-            // set random values into array
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextInt(MIN_VALUE, MAX_VALUE);
-            }
+        assertThrows(IllegalArgumentException.class, () -> sorter.select(K, array, TO_INDEX, FROM_INDEX, comparator));
+    }
 
-            final var sorter = Sorter.<Integer>create();
-            sorter.sort(array, fromIndex, toIndex);
+    /**
+     * Checks that selecting from a range throws ArrayIndexOutOfBoundsException when the from index negative.
+     */
+    @Test
+    void select_whenRangeWithComparatorFromIndexNegative_throwsArrayIndexOutOfBoundsException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var comparator = Comparator.<Date>naturalOrder();
+        final var array = new Date[ARRAY_LENGTH];
 
-            // check that array is now sorted in ascending order
-            var prevValue = array[fromIndex];
-            for (int i = fromIndex + 1; i < toIndex; i++) {
-                assertTrue(prevValue <= array[i]);
-                prevValue = array[i];
-            }
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.select(K, array, -1, TO_INDEX, comparator));
+    }
 
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class, () -> sorter.sort(array, toIndex, fromIndex));
+    /**
+     * Checks that selecting from a range throws ArrayIndexOutOfBoundsException when the to index greater than array
+     * length.
+     */
+    @Test
+    void select_whenRangeWithComparatorToIndexGreaterThanArrayLength_throwsArrayIndexOutOfBoundsException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var comparator = Comparator.<Date>naturalOrder();
+        final var array = new Date[ARRAY_LENGTH];
 
-            // Force ArrayIndexOutOfBoundsException
-            assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.sort(array, -1, toIndex));
-            assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.sort(array, fromIndex, length + 1));
-        }
+        assertThrows(ArrayIndexOutOfBoundsException.class,
+                () -> sorter.select(K, array, FROM_INDEX, ARRAY_LENGTH + 1, comparator));
     }
 
+    /**
+     * Checks that the median of a double array with odd length is its middle sorted element.
+     */
     @Test
-    void testSortWithIndicesInts() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
+    void median_whenDoubleArrayHasOddLength_returnsMiddleElement() {
+        final Sorter<Double> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
+            final var length = randomLength(randomizer, false);
+            final var array = randomDoubleArray(randomizer, length);
+            final var sorted = sortedCopy(array);
+
+            final var median = sorter.median(array);
 
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            final var fromIndex = randomizer.nextInt(0, length - 2);
-            final var toIndex = randomizer.nextInt(fromIndex + 1, length);
-
-            final var array = new int[length];
-
-            // set random values into array
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextInt(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Integer>create();
-            final var indices = sorter.sortWithIndices(array, fromIndex, toIndex);
-
-            // check that array is now sorted in ascending order and that indices
-            // correspond to sorted vector
-            var prevValue = array[fromIndex];
-            for (int i = fromIndex + 1; i < toIndex; i++) {
-                assertTrue(prevValue <= array[i]);
-                assertEquals(array2[indices[i]], array[i]);
-                prevValue = array[i];
-            }
-
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class, () -> sorter.sortWithIndices(array, toIndex, fromIndex));
-
-            // Force ArrayIndexOutOfBoundsException
-            assertThrows(ArrayIndexOutOfBoundsException.class,
-                    () -> sorter.sortWithIndices(array, -1, toIndex));
-            assertThrows(ArrayIndexOutOfBoundsException.class,
-                    () -> sorter.sortWithIndices(array, fromIndex, length + 1));
+            assertEquals(sorted[length / 2], median);
         }
     }
 
+    /**
+     * Checks that the median of a double array with even length is the average of its two middle sorted elements.
+     */
     @Test
-    void testSortLongs() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
+    void median_whenDoubleArrayHasEvenLength_returnsAverageOfMiddleElements() {
+        final Sorter<Double> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
-
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            final var fromIndex = randomizer.nextInt(0, length - 2);
-            final var toIndex = randomizer.nextInt(fromIndex + 1, length);
-
-            final var array = new long[length];
+            final var length = randomLength(randomizer, true);
+            final var array = randomDoubleArray(randomizer, length);
+            final var sorted = sortedCopy(array);
 
-            // set random values into array
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextLong(MIN_VALUE, MAX_VALUE);
-            }
+            final var median = sorter.median(array);
 
-            final var sorter = Sorter.<Long>create();
-            sorter.sort(array, fromIndex, toIndex);
-
-            // check that array is now sorted in ascending order
-            var prevValue = array[fromIndex];
-            for (int i = fromIndex + 1; i < toIndex; i++) {
-                assertTrue(prevValue <= array[i]);
-                prevValue = array[i];
-            }
-
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class, () -> sorter.sort(array, toIndex, fromIndex));
-
-            // Force ArrayIndexOutOfBoundsException
-            assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.sort(array, -1, toIndex));
-            assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.sort(array, fromIndex, length + 1));
+            assertEquals(HALF * (sorted[length / 2 - 1] + sorted[length / 2]), median);
         }
     }
 
+    /**
+     * Checks that the median of a double range with odd length is computed only from the range elements.
+     */
     @Test
-    void testSortWithIndicesLongs() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
+    void median_whenDoubleRangeHasOddLength_returnsMiddleElementOfRange() {
+        final Sorter<Double> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
+            final var count = randomLength(randomizer, false);
+            final var fromIndex = randomizer.nextInt(0, MARGIN);
+            final var toIndex = fromIndex + count;
+            final var array = randomDoubleArray(randomizer, toIndex + randomizer.nextInt(0, MARGIN));
+            final var sorted = sortedCopy(array, fromIndex, toIndex);
+            final var middle = fromIndex + count / 2;
+
+            final var median = sorter.median(array, fromIndex, toIndex);
 
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            final var fromIndex = randomizer.nextInt(0, length - 2);
-            final var toIndex = randomizer.nextInt(fromIndex + 1, length);
-
-            final var array = new long[length];
-
-            // set random values into array
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextLong(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Long>create();
-            final var indices = sorter.sortWithIndices(array, fromIndex, toIndex);
-
-            // check that array is now sorted in ascending order and that indices
-            // correspond to sorted vector
-            var prevValue = array[fromIndex];
-            for (int i = fromIndex + 1; i < toIndex; i++) {
-                assertTrue(prevValue <= array[i]);
-                assertEquals(array2[indices[i]], array[i]);
-                prevValue = array[i];
-            }
-
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class, () -> sorter.sortWithIndices(array, toIndex, fromIndex));
-
-            // Force ArrayIndexOutOfBoundsException
-            assertThrows(ArrayIndexOutOfBoundsException.class,
-                    () -> sorter.sortWithIndices(array, -1, toIndex));
-            assertThrows(ArrayIndexOutOfBoundsException.class,
-                    () -> sorter.sortWithIndices(array, fromIndex, length + 1));
+            assertEquals(sorted[middle], median);
         }
     }
 
+    /**
+     * Checks that the median of a double range with even length is computed only from the range elements.
+     */
     @Test
-    void testSortComparablesWithinRange() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
+    void median_whenDoubleRangeHasEvenLength_returnsAverageOfMiddleElementsOfRange() {
+        final Sorter<Double> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
+            final var count = randomLength(randomizer, true);
+            final var fromIndex = randomizer.nextInt(0, MARGIN);
+            final var toIndex = fromIndex + count;
+            final var array = randomDoubleArray(randomizer, toIndex + randomizer.nextInt(0, MARGIN));
+            final var sorted = sortedCopy(array, fromIndex, toIndex);
+            final var middle = fromIndex + count / 2;
 
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            final var fromIndex = randomizer.nextInt(0, length - 2);
-            final var toIndex = randomizer.nextInt(fromIndex + 1, length);
+            final var median = sorter.median(array, fromIndex, toIndex);
 
-            final var array = new Date[length];
+            assertEquals(HALF * (sorted[middle - 1] + sorted[middle]), median);
+        }
+    }
 
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = new Date(randomizer.nextLong(MIN_VALUE, MAX_VALUE));
-            }
+    /**
+     * Checks that computing the median of a double range throws IllegalArgumentException when the from index greater
+     * than to index.
+     */
+    @Test
+    void median_whenDoubleRangeFromIndexGreaterThanToIndex_throwsIllegalArgumentException() {
+        final Sorter<Double> sorter = mockSorter();
+        final var array = new double[ARRAY_LENGTH];
 
-            final var sorter = Sorter.<Date>create();
+        assertThrows(IllegalArgumentException.class, () -> sorter.median(array, TO_INDEX, FROM_INDEX));
+    }
 
-            sorter.sort(array, fromIndex, toIndex);
+    /**
+     * Checks that computing the median of a double range throws ArrayIndexOutOfBoundsException when the from index
+     * negative.
+     */
+    @Test
+    void median_whenDoubleRangeFromIndexNegative_throwsArrayIndexOutOfBoundsException() {
+        final Sorter<Double> sorter = mockSorter();
+        final var array = new double[ARRAY_LENGTH];
 
-            // check that array is now sorted in ascending order
-            var prevValue = array[fromIndex];
-            for (int i = fromIndex + 1; i < toIndex; i++) {
-                assertTrue(prevValue.compareTo(array[i]) <= 0);
-                prevValue = array[i];
-            }
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.median(array, -1, TO_INDEX));
+    }
 
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class, () -> sorter.sort(array, toIndex, fromIndex));
+    /**
+     * Checks that computing the median of a double range throws ArrayIndexOutOfBoundsException when the to index
+     * greater than array length.
+     */
+    @Test
+    void median_whenDoubleRangeToIndexGreaterThanArrayLength_throwsArrayIndexOutOfBoundsException() {
+        final Sorter<Double> sorter = mockSorter();
+        final var array = new double[ARRAY_LENGTH];
 
-            // Force ArrayIndexOutOfBoundsException
-            assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.sort(array, -1, toIndex));
-            assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.sort(array, fromIndex, length + 1));
-        }
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.median(array, FROM_INDEX, ARRAY_LENGTH + 1));
     }
 
+    /**
+     * Checks that the median of a float array with odd length is its middle sorted element.
+     */
     @Test
-    void testSortComparables() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
+    void median_whenFloatArrayHasOddLength_returnsMiddleElement() {
+        final Sorter<Float> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
+            final var length = randomLength(randomizer, false);
+            final var array = randomFloatArray(randomizer, length);
+            final var sorted = sortedCopy(array);
 
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
+            final var median = sorter.median(array);
 
-            final var array = new Date[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = new Date(randomizer.nextLong(MIN_VALUE, MAX_VALUE));
-            }
-
-            final var sorter = Sorter.<Date>create();
-
-            sorter.sort(array);
-
-            // check that array is now sorted in ascending order
-            var prevValue = array[0];
-            for (int i = 1; i < length; i++) {
-                assertTrue(prevValue.compareTo(array[i]) <= 0);
-                prevValue = array[i];
-            }
+            assertEquals(sorted[length / 2], median);
         }
     }
 
+    /**
+     * Checks that the median of a float array with even length is the average of its two middle sorted elements.
+     */
     @Test
-    void testSortWholeArray() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
+    void median_whenFloatArrayHasEvenLength_returnsAverageOfMiddleElements() {
+        final Sorter<Float> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
-
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-
-            final var array = new Date[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = new Date(randomizer.nextLong(MIN_VALUE, MAX_VALUE));
-            }
-
-            final var sorter = Sorter.<Date>create();
+            final var length = randomLength(randomizer, true);
+            final var array = randomFloatArray(randomizer, length);
+            final var sorted = sortedCopy(array);
 
-            sorter.sort(array, Date::compareTo);
+            final var median = sorter.median(array);
 
-            // check that array is now sorted in ascending order
-            var prevValue = array[0];
-            for (int i = 1; i < length; i++) {
-                assertTrue(prevValue.compareTo(array[i]) <= 0);
-                prevValue = array[i];
-            }
+            assertEquals(HALF_F * (sorted[length / 2 - 1] + sorted[length / 2]), median);
         }
     }
 
+    /**
+     * Checks that the median of a float range with odd length is computed only from the range elements.
+     */
     @Test
-    void testSortWholeArrayOfDoubles() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
+    void median_whenFloatRangeHasOddLength_returnsMiddleElementOfRange() {
+        final Sorter<Float> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
+            final var count = randomLength(randomizer, false);
+            final var fromIndex = randomizer.nextInt(0, MARGIN);
+            final var toIndex = fromIndex + count;
+            final var array = randomFloatArray(randomizer, toIndex + randomizer.nextInt(0, MARGIN));
+            final var sorted = sortedCopy(array, fromIndex, toIndex);
+            final var middle = fromIndex + count / 2;
 
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
+            final var median = sorter.median(array, fromIndex, toIndex);
 
-            final var array = new double[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextDouble(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var sorter = Sorter.<Double>create();
-
-            sorter.sort(array);
-
-            // check that array is now sorted in ascending order
-            var prevValue = array[0];
-            for (int i = 1; i < length; i++) {
-                assertTrue(prevValue <= array[i]);
-                prevValue = array[i];
-            }
+            assertEquals(sorted[middle], median);
         }
     }
 
+    /**
+     * Checks that the median of a float range with even length is computed only from the range elements.
+     */
     @Test
-    void testSortWholeArrayOfFloats() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
+    void median_whenFloatRangeHasEvenLength_returnsAverageOfMiddleElementsOfRange() {
+        final Sorter<Float> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
-
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-
-            final var array = new float[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextFloat(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var sorter = Sorter.<Float>create();
+            final var count = randomLength(randomizer, true);
+            final var fromIndex = randomizer.nextInt(0, MARGIN);
+            final var toIndex = fromIndex + count;
+            final var array = randomFloatArray(randomizer, toIndex + randomizer.nextInt(0, MARGIN));
+            final var sorted = sortedCopy(array, fromIndex, toIndex);
+            final var middle = fromIndex + count / 2;
 
-            sorter.sort(array);
+            final var median = sorter.median(array, fromIndex, toIndex);
 
-            // check that array is now sorted in ascending order
-            var prevValue = array[0];
-            for (int i = 1; i < length; i++) {
-                assertTrue(prevValue <= array[i]);
-                prevValue = array[i];
-            }
+            assertEquals(HALF_F * (sorted[middle - 1] + sorted[middle]), median);
         }
     }
 
+    /**
+     * Checks that computing the median of a float range throws IllegalArgumentException when the from index greater
+     * than to index.
+     */
     @Test
-    void testSortWholeArrayOfInts() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
+    void median_whenFloatRangeFromIndexGreaterThanToIndex_throwsIllegalArgumentException() {
+        final Sorter<Float> sorter = mockSorter();
+        final var array = new float[ARRAY_LENGTH];
 
-            final var array = new int[length];
+        assertThrows(IllegalArgumentException.class, () -> sorter.median(array, TO_INDEX, FROM_INDEX));
+    }
 
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextInt(MIN_VALUE, MAX_VALUE);
-            }
+    /**
+     * Checks that computing the median of a float range throws ArrayIndexOutOfBoundsException when the from index
+     * negative.
+     */
+    @Test
+    void median_whenFloatRangeFromIndexNegative_throwsArrayIndexOutOfBoundsException() {
+        final Sorter<Float> sorter = mockSorter();
+        final var array = new float[ARRAY_LENGTH];
 
-            final var sorter = Sorter.<Integer>create();
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.median(array, -1, TO_INDEX));
+    }
 
-            sorter.sort(array);
+    /**
+     * Checks that computing the median of a float range throws ArrayIndexOutOfBoundsException when the to index
+     * greater than array length.
+     */
+    @Test
+    void median_whenFloatRangeToIndexGreaterThanArrayLength_throwsArrayIndexOutOfBoundsException() {
+        final Sorter<Float> sorter = mockSorter();
+        final var array = new float[ARRAY_LENGTH];
 
-            // check that array is now sorted in ascending order
-            var prevValue = array[0];
-            for (int i = 1; i < length; i++) {
-                assertTrue(prevValue <= array[i]);
-                prevValue = array[i];
-            }
-        }
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.median(array, FROM_INDEX, ARRAY_LENGTH + 1));
     }
 
+    /**
+     * Checks that the median of a int array with odd length is its middle sorted element.
+     */
     @Test
-    void testSortWholeArrayOfLongs() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
+    void median_whenIntArrayHasOddLength_returnsMiddleElement() {
+        final Sorter<Integer> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
-
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
+            final var length = randomLength(randomizer, false);
+            final var array = randomIntArray(randomizer, length);
+            final var sorted = sortedCopy(array);
 
-            final var array = new long[length];
+            final var median = sorter.median(array);
 
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextLong(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var sorter = Sorter.<Long>create();
-
-            sorter.sort(array);
-
-            // check that array is now sorted in ascending order
-            var prevValue = array[0];
-            for (int i = 1; i < length; i++) {
-                assertTrue(prevValue <= array[i]);
-                prevValue = array[i];
-            }
+            assertEquals(sorted[length / 2], median);
         }
     }
 
+    /**
+     * Checks that the median of a int array with even length is the average of its two middle sorted elements.
+     */
     @Test
-    void testSortWithIndicesComparablesWithinRange() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
+    void median_whenIntArrayHasEvenLength_returnsAverageOfMiddleElements() {
+        final Sorter<Integer> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
-
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            final var fromIndex = randomizer.nextInt(0, length - 2);
-            final var toIndex = randomizer.nextInt(fromIndex + 1, length);
-
-            final var array = new Date[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = new Date(randomizer.nextLong(MIN_VALUE, MAX_VALUE));
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Date>create();
+            final var length = randomLength(randomizer, true);
+            final var array = randomIntArray(randomizer, length);
+            final var sorted = sortedCopy(array);
 
-            final var indices = sorter.sortWithIndices(array, fromIndex, toIndex);
+            final var median = sorter.median(array);
 
-            // check that array is now sorted in ascending order
-            var prevValue = array[fromIndex];
-            for (int i = fromIndex + 1; i < toIndex; i++) {
-                assertTrue(prevValue.compareTo(array[i]) <= 0);
-                assertEquals(array2[indices[i]], array[i]);
-                prevValue = array[i];
-            }
-
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class, () -> sorter.sortWithIndices(array, toIndex, fromIndex));
-
-            // Force ArrayIndexOutOfBoundsException
-            assertThrows(ArrayIndexOutOfBoundsException.class,
-                    () -> sorter.sortWithIndices(array, -1, toIndex));
-            assertThrows(ArrayIndexOutOfBoundsException.class,
-                    () -> sorter.sortWithIndices(array, fromIndex, length + 1));
+            assertEquals((int) (HALF * ((double) sorted[length / 2 - 1] + (double) sorted[length / 2])), median);
         }
     }
 
+    /**
+     * Checks that the median of a int range with odd length is computed only from the range elements.
+     */
     @Test
-    void testSortWithIndicesComparables() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
+    void median_whenIntRangeHasOddLength_returnsMiddleElementOfRange() {
+        final Sorter<Integer> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
-
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-
-            final var array = new Date[length];
+            final var count = randomLength(randomizer, false);
+            final var fromIndex = randomizer.nextInt(0, MARGIN);
+            final var toIndex = fromIndex + count;
+            final var array = randomIntArray(randomizer, toIndex + randomizer.nextInt(0, MARGIN));
+            final var sorted = sortedCopy(array, fromIndex, toIndex);
+            final var middle = fromIndex + count / 2;
 
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = new Date(randomizer.nextLong(MIN_VALUE, MAX_VALUE));
-            }
+            final var median = sorter.median(array, fromIndex, toIndex);
 
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Date>create();
-
-            final var indices = sorter.sortWithIndices(array);
-
-            // check that array is now sorted in ascending order
-            var prevValue = array[0];
-            for (int i = 1; i < length; i++) {
-                assertTrue(prevValue.compareTo(array[i]) <= 0);
-                assertEquals(array2[indices[i]], array[i]);
-                prevValue = array[i];
-            }
+            assertEquals(sorted[middle], median);
         }
     }
 
+    /**
+     * Checks that the median of a int range with even length is computed only from the range elements.
+     */
     @Test
-    void testSortWithIndicesWholeArray() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
+    void median_whenIntRangeHasEvenLength_returnsAverageOfMiddleElementsOfRange() {
+        final Sorter<Integer> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
-
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
+            final var count = randomLength(randomizer, true);
+            final var fromIndex = randomizer.nextInt(0, MARGIN);
+            final var toIndex = fromIndex + count;
+            final var array = randomIntArray(randomizer, toIndex + randomizer.nextInt(0, MARGIN));
+            final var sorted = sortedCopy(array, fromIndex, toIndex);
+            final var middle = fromIndex + count / 2;
 
-            final var array = new Date[length];
+            final var median = sorter.median(array, fromIndex, toIndex);
 
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = new Date(randomizer.nextLong(MIN_VALUE, MAX_VALUE));
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Date>create();
-
-            final var indices = sorter.sortWithIndices(array, Date::compareTo);
-
-            // check that array is now sorted in ascending order
-            var prevValue = array[0];
-            for (int i = 1; i < length; i++) {
-                assertTrue(prevValue.compareTo(array[i]) <= 0);
-                assertEquals(array2[indices[i]], array[i]);
-                prevValue = array[i];
-            }
+            assertEquals((int) (HALF * ((double) sorted[middle - 1] + (double) sorted[middle])), median);
         }
     }
 
+    /**
+     * Checks that computing the median of a int range throws IllegalArgumentException when the from index greater
+     * than to index.
+     */
     @Test
-    void testSortWithIndicesWholeArrayOfDoubles() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
+    void median_whenIntRangeFromIndexGreaterThanToIndex_throwsIllegalArgumentException() {
+        final Sorter<Integer> sorter = mockSorter();
+        final var array = new int[ARRAY_LENGTH];
 
-            final var array = new double[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextDouble(MIN_VALUE, MAX_VALUE);
-            }
+        assertThrows(IllegalArgumentException.class, () -> sorter.median(array, TO_INDEX, FROM_INDEX));
+    }
 
-            final var array2 = Arrays.copyOf(array, length);
+    /**
+     * Checks that computing the median of a int range throws ArrayIndexOutOfBoundsException when the from index
+     * negative.
+     */
+    @Test
+    void median_whenIntRangeFromIndexNegative_throwsArrayIndexOutOfBoundsException() {
+        final Sorter<Integer> sorter = mockSorter();
+        final var array = new int[ARRAY_LENGTH];
 
-            final var sorter = Sorter.<Double>create();
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.median(array, -1, TO_INDEX));
+    }
 
-            final var indices = sorter.sortWithIndices(array);
+    /**
+     * Checks that computing the median of a int range throws ArrayIndexOutOfBoundsException when the to index greater
+     * than array length.
+     */
+    @Test
+    void median_whenIntRangeToIndexGreaterThanArrayLength_throwsArrayIndexOutOfBoundsException() {
+        final Sorter<Integer> sorter = mockSorter();
+        final var array = new int[ARRAY_LENGTH];
 
-            // check that array is now sorted in ascending order
-            var prevValue = array[0];
-            for (int i = 1; i < length; i++) {
-                assertTrue(prevValue <= array[i]);
-                assertEquals(array2[indices[i]], array[i], 0.0);
-                prevValue = array[i];
-            }
-        }
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.median(array, FROM_INDEX, ARRAY_LENGTH + 1));
     }
 
+    /**
+     * Checks that the median of a long array with odd length is its middle sorted element.
+     */
     @Test
-    void testSortWithIndicesWholeArrayOfFloats() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
+    void median_whenLongArrayHasOddLength_returnsMiddleElement() {
+        final Sorter<Long> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
-
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-
-            final var array = new float[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextFloat(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
+            final var length = randomLength(randomizer, false);
+            final var array = randomLongArray(randomizer, length);
+            final var sorted = sortedCopy(array);
 
-            final var sorter = Sorter.<Float>create();
+            final var median = sorter.median(array);
 
-            final var indices = sorter.sortWithIndices(array);
-
-            // check that array is now sorted in ascending order
-            var prevValue = array[0];
-            for (int i = 1; i < length; i++) {
-                assertTrue(prevValue <= array[i]);
-                assertEquals(array2[indices[i]], array[i], 0.0);
-                prevValue = array[i];
-            }
+            assertEquals(sorted[length / 2], median);
         }
     }
 
+    /**
+     * Checks that the median of a long array with even length is the average of its two middle sorted elements.
+     */
     @Test
-    void testSortWithIndicesWholeArrayOfInts() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
+    void median_whenLongArrayHasEvenLength_returnsAverageOfMiddleElements() {
+        final Sorter<Long> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
-
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-
-            final var array = new int[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextInt(MIN_VALUE, MAX_VALUE);
-            }
+            final var length = randomLength(randomizer, true);
+            final var array = randomLongArray(randomizer, length);
+            final var sorted = sortedCopy(array);
 
-            final var array2 = Arrays.copyOf(array, length);
+            final var median = sorter.median(array);
 
-            final var sorter = Sorter.<Integer>create();
-
-            final var indices = sorter.sortWithIndices(array);
-
-            // check that array is now sorted in ascending order
-            int prevValue = array[0];
-            for (int i = 1; i < length; i++) {
-                assertTrue(prevValue <= array[i]);
-                assertEquals(array2[indices[i]], array[i]);
-                prevValue = array[i];
-            }
+            assertEquals((long) (HALF * ((double) sorted[length / 2 - 1] + (double) sorted[length / 2])), median);
         }
     }
 
+    /**
+     * Checks that the median of a long range with odd length is computed only from the range elements.
+     */
     @Test
-    void testSortWithIndicesWholeArrayOfLongs() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
+    void median_whenLongRangeHasOddLength_returnsMiddleElementOfRange() {
+        final Sorter<Long> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
-
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-
-            final var array = new long[length];
+            final var count = randomLength(randomizer, false);
+            final var fromIndex = randomizer.nextInt(0, MARGIN);
+            final var toIndex = fromIndex + count;
+            final var array = randomLongArray(randomizer, toIndex + randomizer.nextInt(0, MARGIN));
+            final var sorted = sortedCopy(array, fromIndex, toIndex);
+            final var middle = fromIndex + count / 2;
 
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextLong(MIN_VALUE, MAX_VALUE);
-            }
+            final var median = sorter.median(array, fromIndex, toIndex);
 
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Long>create();
-
-            final var indices = sorter.sortWithIndices(array);
-
-            // check that array is now sorted in ascending order
-            var prevValue = array[0];
-            for (int i = 1; i < length; i++) {
-                assertTrue(prevValue <= array[i]);
-                assertEquals(array2[indices[i]], array[i]);
-                prevValue = array[i];
-            }
+            assertEquals(sorted[middle], median);
         }
     }
 
+    /**
+     * Checks that the median of a long range with even length is computed only from the range elements.
+     */
     @Test
-    void testSelectComparables() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
+    void median_whenLongRangeHasEvenLength_returnsAverageOfMiddleElementsOfRange() {
+        final Sorter<Long> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
+            final var count = randomLength(randomizer, true);
+            final var fromIndex = randomizer.nextInt(0, MARGIN);
+            final var toIndex = fromIndex + count;
+            final var array = randomLongArray(randomizer, toIndex + randomizer.nextInt(0, MARGIN));
+            final var sorted = sortedCopy(array, fromIndex, toIndex);
+            final var middle = fromIndex + count / 2;
 
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            final var pos = randomizer.nextInt(0, length);
+            final var median = sorter.median(array, fromIndex, toIndex);
 
-            final var array = new Date[length];
+            assertEquals((long) (HALF * ((double) sorted[middle - 1] + (double) sorted[middle])), median);
+        }
+    }
 
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = new Date(randomizer.nextLong(MIN_VALUE, MAX_VALUE));
-            }
+    /**
+     * Checks that computing the median of a long range throws IllegalArgumentException when the from index greater
+     * than to index.
+     */
+    @Test
+    void median_whenLongRangeFromIndexGreaterThanToIndex_throwsIllegalArgumentException() {
+        final Sorter<Long> sorter = mockSorter();
+        final var array = new long[ARRAY_LENGTH];
 
-            final var array2 = Arrays.copyOf(array, length);
+        assertThrows(IllegalArgumentException.class, () -> sorter.median(array, TO_INDEX, FROM_INDEX));
+    }
 
-            final var sorter = Sorter.<Date>create();
+    /**
+     * Checks that computing the median of a long range throws ArrayIndexOutOfBoundsException when the from index
+     * negative.
+     */
+    @Test
+    void median_whenLongRangeFromIndexNegative_throwsArrayIndexOutOfBoundsException() {
+        final Sorter<Long> sorter = mockSorter();
+        final var array = new long[ARRAY_LENGTH];
 
-            // sort original array
-            sorter.sort(array);
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.median(array, -1, TO_INDEX));
+    }
 
-            // select value at pos
-            final var selected = sorter.select(pos, array2);
+    /**
+     * Checks that computing the median of a long range throws ArrayIndexOutOfBoundsException when the to index
+     * greater than array length.
+     */
+    @Test
+    void median_whenLongRangeToIndexGreaterThanArrayLength_throwsArrayIndexOutOfBoundsException() {
+        final Sorter<Long> sorter = mockSorter();
+        final var array = new long[ARRAY_LENGTH];
 
-            // check that selected value corresponds to sorted value at pos
-            assertEquals(selected, array[pos]);
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.median(array, FROM_INDEX, ARRAY_LENGTH + 1));
+    }
 
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < pos; i++) {
-                assertTrue(array2[i].compareTo(selected) <= 0);
-            }
+    /**
+     * Checks that the median of a boxed Byte array with odd length is its middle sorted element.
+     */
+    @Test
+    void median_whenBoxedByteArrayHasOddLength_returnsMiddleElement() {
+        final Sorter<Byte> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
+            final var randomizer = new UniformRandomizer();
+            final var length = randomLength(randomizer, false);
+            final var array = randomBoxedByteArray(randomizer, length);
+            final var sorted = sortedCopy(array);
 
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = pos + 1; i < length; i++) {
-                assertTrue(array2[i].compareTo(selected) >= 0);
-            }
+            final var median = sorter.median(array);
 
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class, () -> sorter.select(length, array));
+            assertEquals(sorted[length / 2], median);
         }
     }
 
+    /**
+     * Checks that the median of a boxed Byte array with even length is the average of its two middle sorted elements.
+     */
     @Test
-    void testSelectComparablesWithinRange() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
+    void median_whenBoxedByteArrayHasEvenLength_returnsAverageOfMiddleElements() {
+        final Sorter<Byte> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
-
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            final var fromIndex = randomizer.nextInt(0, length - 2);
-            final var toIndex = randomizer.nextInt(fromIndex + 1, length);
-            final var pos = randomizer.nextInt(0, toIndex - fromIndex);
-
-            final var array = new Date[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = new Date(randomizer.nextLong(MIN_VALUE, MAX_VALUE));
-            }
+            final var length = randomLength(randomizer, true);
+            final var array = randomBoxedByteArray(randomizer, length);
+            final var sorted = sortedCopy(array);
 
-            final var array2 = Arrays.copyOf(array, length);
+            final var median = sorter.median(array);
 
-            final var sorter = Sorter.<Date>create();
-
-            // sort original array
-            sorter.sort(array, fromIndex, toIndex);
-
-            // select value at pos
-            final var selected = sorter.select(pos, array2, fromIndex, toIndex);
-
-            // check that selected value corresponds to sorted value at pos
-            assertEquals(selected, array[pos + fromIndex]);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = fromIndex; i < pos + fromIndex; i++) {
-                assertTrue(array2[i].compareTo(selected) <= 0);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = pos + 1 + fromIndex; i < toIndex; i++) {
-                assertTrue(array2[i].compareTo(selected) >= 0);
-            }
-
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class,
-                    () -> sorter.select(toIndex - fromIndex, array, toIndex, fromIndex));
-            assertThrows(IllegalArgumentException.class,
-                    () -> sorter.select(pos, array, fromIndex + 1, fromIndex));
-
-            // Force ArrayIndexOutOfBoundsException
-            assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.select(pos, array, -1, toIndex));
-            assertThrows(ArrayIndexOutOfBoundsException.class,
-                    () -> sorter.select(pos, array, fromIndex, length + 1));
+            assertEquals(Byte.valueOf((byte) ((sorted[length / 2 - 1] + sorted[length / 2]) / 2)), median);
         }
     }
 
+    /**
+     * Checks that the median of a boxed Character array with odd length is its middle sorted element.
+     */
     @Test
-    void testSelectWithComparator() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
+    void median_whenBoxedCharacterArrayHasOddLength_returnsMiddleElement() {
+        final Sorter<Character> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
-
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            final var pos = randomizer.nextInt(0, length);
+            final var length = randomLength(randomizer, false);
+            final var array = randomBoxedCharacterArray(randomizer, length);
+            final var sorted = sortedCopy(array);
 
-            final var array = new Date[length];
+            final var median = sorter.median(array);
 
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = new Date(randomizer.nextLong(MIN_VALUE, MAX_VALUE));
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Date>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // select value at pos
-            final var selected = sorter.select(pos, array2, Date::compareTo);
-
-            // check that selected value corresponds to sorted value at pos
-            assertEquals(selected, array[pos]);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < pos; i++) {
-                assertTrue(array2[i].compareTo(selected) <= 0);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = pos + 1; i < length; i++) {
-                assertTrue(array2[i].compareTo(selected) >= 0);
-            }
-
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class, () -> sorter.select(length, array, Date::compareTo));
+            assertEquals(sorted[length / 2], median);
         }
     }
 
+    /**
+     * Checks that the median of a boxed Character array with even length is the average of its two middle sorted
+     * elements.
+     */
     @Test
-    void testSelectDoubles() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
+    void median_whenBoxedCharacterArrayHasEvenLength_returnsAverageOfMiddleElements() {
+        final Sorter<Character> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
-
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            final var pos = randomizer.nextInt(0, length);
-
-            final var array = new double[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextDouble(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Double>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // select value at pos
-            final var selected = sorter.select(pos, array2);
-
-            // check that selected value corresponds to sorted value at pos
-            assertEquals(selected, array[pos], 0.0);
+            final var length = randomLength(randomizer, true);
+            final var array = randomBoxedCharacterArray(randomizer, length);
+            final var sorted = sortedCopy(array);
 
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < pos; i++) {
-                assertTrue(array2[i] <= selected);
-            }
+            final var median = sorter.median(array);
 
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = pos + 1; i < length; i++) {
-                assertTrue(array2[i] >= selected);
-            }
-
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class, () -> sorter.select(length, array));
+            assertEquals(Character.valueOf((char) ((sorted[length / 2 - 1] + sorted[length / 2]) / 2)), median);
         }
     }
 
+    /**
+     * Checks that the median of a boxed Short array with odd length is its middle sorted element.
+     */
     @Test
-    void testSelectFloats() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
+    void median_whenBoxedShortArrayHasOddLength_returnsMiddleElement() {
+        final Sorter<Short> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
-
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            final var pos = randomizer.nextInt(0, length);
-
-            final var array = new float[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextFloat(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Float>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // select value at pos
-            final var selected = sorter.select(pos, array2);
+            final var length = randomLength(randomizer, false);
+            final var array = randomBoxedShortArray(randomizer, length);
+            final var sorted = sortedCopy(array);
 
-            // check that selected value corresponds to sorted value at pos
-            assertEquals(selected, array[pos], 0.0);
+            final var median = sorter.median(array);
 
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < pos; i++) {
-                assertTrue(array2[i] <= selected);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = pos + 1; i < length; i++) {
-                assertTrue(array2[i] >= selected);
-            }
-
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class, () -> sorter.select(length, array));
+            assertEquals(sorted[length / 2], median);
         }
     }
 
+    /**
+     * Checks that the median of a boxed Short array with even length is the average of its two middle sorted elements.
+     */
     @Test
-    void testSelectInts() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
+    void median_whenBoxedShortArrayHasEvenLength_returnsAverageOfMiddleElements() {
+        final Sorter<Short> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
-
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            final var pos = randomizer.nextInt(0, length);
-
-            final var array = new int[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextInt(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Integer>create();
-
-            // sort original array
-            sorter.sort(array);
+            final var length = randomLength(randomizer, true);
+            final var array = randomBoxedShortArray(randomizer, length);
+            final var sorted = sortedCopy(array);
 
-            // select value at pos
-            final var selected = sorter.select(pos, array2);
+            final var median = sorter.median(array);
 
-            // check that selected value corresponds to sorted value at pos
-            assertEquals(selected, array[pos]);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < pos; i++) {
-                assertTrue(array2[i] <= selected);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = pos + 1; i < length; i++) {
-                assertTrue(array2[i] >= selected);
-            }
-
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class, () -> sorter.select(length, array));
+            assertEquals(Short.valueOf((short) ((sorted[length / 2 - 1] + sorted[length / 2]) / 2)), median);
         }
     }
 
+    /**
+     * Checks that the median of a boxed Integer array with odd length is its middle sorted element.
+     */
     @Test
-    void testSelectLongs() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
+    void median_whenBoxedIntegerArrayHasOddLength_returnsMiddleElement() {
+        final Sorter<Integer> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
-
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            final var pos = randomizer.nextInt(0, length);
-
-            final var array = new long[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextLong(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Long>create();
+            final var length = randomLength(randomizer, false);
+            final var array = randomBoxedIntegerArray(randomizer, length);
+            final var sorted = sortedCopy(array);
 
-            // sort original array
-            sorter.sort(array);
+            final var median = sorter.median(array);
 
-            // select value at pos
-            final var selected = sorter.select(pos, array2);
-
-            // check that selected value corresponds to sorted value at pos
-            assertEquals(selected, array[pos]);
+            assertEquals(sorted[length / 2], median);
+        }
+    }
 
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < pos; i++) {
-                assertTrue(array2[i] <= selected);
-            }
+    /**
+     * Checks that the median of a boxed Integer array with even length is the average of its two middle sorted
+     * elements.
+     */
+    @Test
+    void median_whenBoxedIntegerArrayHasEvenLength_returnsAverageOfMiddleElements() {
+        final Sorter<Integer> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
+            final var randomizer = new UniformRandomizer();
+            final var length = randomLength(randomizer, true);
+            final var array = randomBoxedIntegerArray(randomizer, length);
+            final var sorted = sortedCopy(array);
 
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = pos + 1; i < length; i++) {
-                assertTrue(array2[i] >= selected);
-            }
+            final var median = sorter.median(array);
 
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class, () -> sorter.select(length, array));
+            assertEquals(Integer.valueOf((sorted[length / 2 - 1] + sorted[length / 2]) / 2), median);
         }
     }
 
+    /**
+     * Checks that the median of a boxed Long array with odd length is its middle sorted element.
+     */
     @Test
-    void testSelectWithComparatorWithinRange() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
+    void median_whenBoxedLongArrayHasOddLength_returnsMiddleElement() {
+        final Sorter<Long> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
+            final var length = randomLength(randomizer, false);
+            final var array = randomBoxedLongArray(randomizer, length);
+            final var sorted = sortedCopy(array);
+
+            final var median = sorter.median(array);
 
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            final var fromIndex = randomizer.nextInt(0, length - 2);
-            final var toIndex = randomizer.nextInt(fromIndex + 1, length);
-            final var pos = randomizer.nextInt(0, toIndex - fromIndex);
-
-            final var array = new Date[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = new Date(randomizer.nextLong(MIN_VALUE, MAX_VALUE));
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Date>create();
-
-            // sort original array
-            sorter.sort(array, fromIndex, toIndex);
-
-            // select value at pos
-            final var selected = sorter.select(pos, array2, fromIndex, toIndex, Date::compareTo);
-
-            // check that selected value corresponds to sorted value at pos
-            assertEquals(selected, array[pos + fromIndex]);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = fromIndex; i < pos + fromIndex; i++) {
-                assertTrue(array2[i].compareTo(selected) <= 0);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = pos + 1 + fromIndex; i < toIndex; i++) {
-                assertTrue(array2[i].compareTo(selected) >= 0);
-            }
-
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class,
-                    () -> sorter.select(toIndex - fromIndex, array, toIndex, fromIndex, Date::compareTo));
-            assertThrows(IllegalArgumentException.class,
-                    () -> sorter.select(pos, array, fromIndex + 1, fromIndex, Date::compareTo));
-
-            // Force ArrayIndexOutOfBoundsException
-            assertThrows(ArrayIndexOutOfBoundsException.class,
-                    () -> sorter.select(pos, array, -1, toIndex, Date::compareTo));
-            assertThrows(ArrayIndexOutOfBoundsException.class,
-                    () -> sorter.select(pos, array, fromIndex, length + 1, Date::compareTo));
+            assertEquals(sorted[length / 2], median);
         }
     }
 
+    /**
+     * Checks that the median of a boxed Long array with even length is the average of its two middle sorted elements.
+     */
     @Test
-    void testSelectDoublesWithinRange() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
+    void median_whenBoxedLongArrayHasEvenLength_returnsAverageOfMiddleElements() {
+        final Sorter<Long> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
+            final var length = randomLength(randomizer, true);
+            final var array = randomBoxedLongArray(randomizer, length);
+            final var sorted = sortedCopy(array);
 
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            final var fromIndex = randomizer.nextInt(0, length - 2);
-            final var toIndex = randomizer.nextInt(fromIndex + 1, length);
-            final var pos = randomizer.nextInt(0, toIndex - fromIndex);
+            final var median = sorter.median(array);
 
-            final var array = new double[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextDouble(MIN_VALUE, MAX_VALUE);
-            }
+            assertEquals(Long.valueOf((sorted[length / 2 - 1] + sorted[length / 2]) / 2), median);
+        }
+    }
 
-            final var array2 = Arrays.copyOf(array, length);
+    /**
+     * Checks that the median of a boxed Float array with odd length is its middle sorted element.
+     */
+    @Test
+    void median_whenBoxedFloatArrayHasOddLength_returnsMiddleElement() {
+        final Sorter<Float> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
+            final var randomizer = new UniformRandomizer();
+            final var length = randomLength(randomizer, false);
+            final var array = randomBoxedFloatArray(randomizer, length);
+            final var sorted = sortedCopy(array);
 
-            final var sorter = Sorter.<Double>create();
+            final var median = sorter.median(array);
 
-            // sort original array
-            sorter.sort(array, fromIndex, toIndex);
+            assertEquals(sorted[length / 2], median);
+        }
+    }
 
-            // select value at pos
-            final var selected = sorter.select(pos, array2, fromIndex, toIndex);
+    /**
+     * Checks that the median of a boxed Float array with even length is the average of its two middle sorted elements.
+     */
+    @Test
+    void median_whenBoxedFloatArrayHasEvenLength_returnsAverageOfMiddleElements() {
+        final Sorter<Float> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
+            final var randomizer = new UniformRandomizer();
+            final var length = randomLength(randomizer, true);
+            final var array = randomBoxedFloatArray(randomizer, length);
+            final var sorted = sortedCopy(array);
 
-            // check that selected value corresponds to sorted value at pos
-            assertEquals(selected, array[pos + fromIndex], 0.0);
+            final var median = sorter.median(array);
 
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = fromIndex; i < pos + fromIndex; i++) {
-                assertTrue(array2[i] <= selected);
-            }
+            assertEquals(Float.valueOf((sorted[length / 2 - 1] + sorted[length / 2]) / 2.0f), median);
+        }
+    }
 
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = pos + 1 + fromIndex; i < toIndex; i++) {
-                assertTrue(array2[i] >= selected);
-            }
+    /**
+     * Checks that the median of a boxed Double array with odd length is its middle sorted element.
+     */
+    @Test
+    void median_whenBoxedDoubleArrayHasOddLength_returnsMiddleElement() {
+        final Sorter<Double> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
+            final var randomizer = new UniformRandomizer();
+            final var length = randomLength(randomizer, false);
+            final var array = randomBoxedDoubleArray(randomizer, length);
+            final var sorted = sortedCopy(array);
 
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class,
-                    () -> sorter.select(toIndex - fromIndex, array, toIndex, fromIndex));
-            assertThrows(IllegalArgumentException.class,
-                    () -> sorter.select(pos, array, fromIndex + 1, fromIndex));
+            final var median = sorter.median(array);
 
-            // Force ArrayIndexOutOfBoundsException
-            assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.select(pos, array, -1, toIndex));
-            assertThrows(ArrayIndexOutOfBoundsException.class,
-                    () -> sorter.select(pos, array, fromIndex, length + 1));
+            assertEquals(sorted[length / 2], median);
         }
     }
 
+    /**
+     * Checks that the median of a boxed Double array with even length is the average of its two middle sorted elements.
+     */
     @Test
-    void testSelectFloatsWithinRange() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
+    void median_whenBoxedDoubleArrayHasEvenLength_returnsAverageOfMiddleElements() {
+        final Sorter<Double> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
-
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            final var fromIndex = randomizer.nextInt(0, length - 2);
-            final var toIndex = randomizer.nextInt(fromIndex + 1, length);
-            final var pos = randomizer.nextInt(0, toIndex - fromIndex);
+            final var length = randomLength(randomizer, true);
+            final var array = randomBoxedDoubleArray(randomizer, length);
+            final var sorted = sortedCopy(array);
 
-            final var array = new float[length];
+            final var median = sorter.median(array);
 
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextFloat(MIN_VALUE, MAX_VALUE);
-            }
+            assertEquals(Double.valueOf((sorted[length / 2 - 1] + sorted[length / 2]) / 2.0), median);
+        }
+    }
 
-            final var array2 = Arrays.copyOf(array, length);
+    /**
+     * Checks that the median of a comparable array with odd length is its middle sorted element.
+     */
+    @Test
+    void median_whenComparableArrayHasOddLength_returnsMiddleElement() {
+        final Sorter<Date> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
+            final var randomizer = new UniformRandomizer();
+            final var length = randomLength(randomizer, false);
+            final var array = randomDateArray(randomizer, length);
+            final var sorted = sortedCopy(array);
 
-            final var sorter = Sorter.<Float>create();
+            final var median = sorter.median(array);
 
-            // sort original array
-            sorter.sort(array, fromIndex, toIndex);
+            assertEquals(sorted[length / 2], median);
+        }
+    }
 
-            // select value at pos
-            final var selected = sorter.select(pos, array2, fromIndex, toIndex);
+    /**
+     * Checks that the median of a non averageable comparable array with even length is the first averaged operand,
+     * which is the upper middle sorted element.
+     */
+    @Test
+    void median_whenComparableArrayHasEvenLengthAndIsNotAverageable_returnsUpperMiddleElement() {
+        final Sorter<Date> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
+            final var randomizer = new UniformRandomizer();
+            final var length = randomLength(randomizer, true);
+            final var array = randomDateArray(randomizer, length);
+            final var sorted = sortedCopy(array);
 
-            // check that selected value corresponds to sorted value at pos
-            assertEquals(selected, array[pos + fromIndex], 0.0);
+            final var median = sorter.median(array);
 
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = fromIndex; i < pos + fromIndex; i++) {
-                assertTrue(array2[i] <= selected);
-            }
+            assertEquals(sorted[length / 2], median);
+        }
+    }
 
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = pos + 1 + fromIndex; i < toIndex; i++) {
-                assertTrue(array2[i] >= selected);
-            }
+    /**
+     * Checks that the median of a comparable range with odd length is computed only from the range elements.
+     */
+    @Test
+    void median_whenComparableRangeHasOddLength_returnsMiddleElementOfRange() {
+        final Sorter<Date> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
+            final var randomizer = new UniformRandomizer();
+            final var count = randomLength(randomizer, false);
+            final var fromIndex = randomizer.nextInt(0, MARGIN);
+            final var toIndex = fromIndex + count;
+            final var array = randomDateArray(randomizer, toIndex + randomizer.nextInt(0, MARGIN));
+            final var sorted = sortedCopy(array, fromIndex, toIndex);
 
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class,
-                    () -> sorter.select(toIndex - fromIndex, array, toIndex, fromIndex));
-            assertThrows(IllegalArgumentException.class,
-                    () -> sorter.select(pos, array, fromIndex + 1, fromIndex));
+            final var median = sorter.median(array, fromIndex, toIndex);
 
-            // Force ArrayIndexOutOfBoundsException
-            assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.select(pos, array, -1, toIndex));
-            assertThrows(ArrayIndexOutOfBoundsException.class,
-                    () -> sorter.select(pos, array, fromIndex, length + 1));
+            assertEquals(sorted[fromIndex + count / 2], median);
         }
     }
 
+    /**
+     * Checks that the median of a comparable range with even length is computed only from the range elements.
+     */
     @Test
-    void testSelectIntsWithinRange() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
+    void median_whenComparableRangeHasEvenLength_returnsUpperMiddleElementOfRange() {
+        final Sorter<Date> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
+            final var count = randomLength(randomizer, true);
+            final var fromIndex = randomizer.nextInt(0, MARGIN);
+            final var toIndex = fromIndex + count;
+            final var array = randomDateArray(randomizer, toIndex + randomizer.nextInt(0, MARGIN));
+            final var sorted = sortedCopy(array, fromIndex, toIndex);
 
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            final var fromIndex = randomizer.nextInt(0, length - 2);
-            final var toIndex = randomizer.nextInt(fromIndex + 1, length);
-            final var pos = randomizer.nextInt(0, toIndex - fromIndex);
+            final var median = sorter.median(array, fromIndex, toIndex);
 
-            final var array = new int[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextInt(MIN_VALUE, MAX_VALUE);
-            }
+            assertEquals(sorted[fromIndex + count / 2], median);
+        }
+    }
 
-            final var array2 = Arrays.copyOf(array, length);
+    /**
+     * Checks that computing the median of a comparable range throws IllegalArgumentException when the from index
+     * greater than to index.
+     */
+    @Test
+    void median_whenComparableRangeFromIndexGreaterThanToIndex_throwsIllegalArgumentException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new Date[ARRAY_LENGTH];
 
-            final var sorter = Sorter.<Integer>create();
+        assertThrows(IllegalArgumentException.class, () -> sorter.median(array, TO_INDEX, FROM_INDEX));
+    }
 
-            // sort original array
-            sorter.sort(array, fromIndex, toIndex);
+    /**
+     * Checks that computing the median of a comparable range throws ArrayIndexOutOfBoundsException when the from
+     * index negative.
+     */
+    @Test
+    void median_whenComparableRangeFromIndexNegative_throwsArrayIndexOutOfBoundsException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new Date[ARRAY_LENGTH];
 
-            // select value at pos
-            final var selected = sorter.select(pos, array2, fromIndex, toIndex);
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.median(array, -1, TO_INDEX));
+    }
 
-            // check that selected value corresponds to sorted value at pos
-            assertEquals(selected, array[pos + fromIndex], 0.0);
+    /**
+     * Checks that computing the median of a comparable range throws ArrayIndexOutOfBoundsException when the to index
+     * greater than array length.
+     */
+    @Test
+    void median_whenComparableRangeToIndexGreaterThanArrayLength_throwsArrayIndexOutOfBoundsException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var array = new Date[ARRAY_LENGTH];
 
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = fromIndex; i < pos + fromIndex; i++) {
-                assertTrue(array2[i] <= selected);
-            }
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.median(array, FROM_INDEX, ARRAY_LENGTH + 1));
+    }
 
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = pos + 1 + fromIndex; i < toIndex; i++) {
-                assertTrue(array2[i] >= selected);
-            }
+    /**
+     * Checks that the median of an averageable array with odd length is its middle sorted element.
+     */
+    @Test
+    void median_whenComparableAndAverageableArrayHasOddLength_returnsMiddleElement() {
+        final Sorter<AverageableDate> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
+            final var randomizer = new UniformRandomizer();
+            final var length = randomLength(randomizer, false);
+            final var array = randomAverageableDateArray(randomizer, length);
+            final var sorted = sortedCopy(array);
 
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class,
-                    () -> sorter.select(toIndex - fromIndex, array, toIndex, fromIndex));
-            assertThrows(IllegalArgumentException.class,
-                    () -> sorter.select(pos, array, fromIndex + 1, fromIndex));
+            final var median = sorter.median(array);
 
-            // Force ArrayIndexOutOfBoundsException
-            assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.select(pos, array, -1, toIndex));
-            assertThrows(ArrayIndexOutOfBoundsException.class,
-                    () -> sorter.select(pos, array, fromIndex, length + 1));
+            assertEquals(sorted[length / 2], median);
         }
     }
 
+    /**
+     * Checks that the median of an averageable array with even length is the average of its two middle sorted elements.
+     */
     @Test
-    void testSelectLongWithinRange() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
+    void median_whenComparableAndAverageableArrayHasEvenLength_returnsAverageOfMiddleElements() {
+        final Sorter<AverageableDate> sorter = mockSorter();
+        for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
-
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            final var fromIndex = randomizer.nextInt(0, length - 2);
-            final var toIndex = randomizer.nextInt(fromIndex + 1, length);
-            final var pos = randomizer.nextInt(0, toIndex - fromIndex);
+            final var length = randomLength(randomizer, true);
+            final var array = randomAverageableDateArray(randomizer, length);
+            final var sorted = sortedCopy(array);
 
-            final var array = new long[length];
+            final var median = sorter.median(array);
 
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextLong(MIN_VALUE, MAX_VALUE);
-            }
+            assertEquals(sorted[length / 2 - 1].averageWith(sorted[length / 2]), median);
+        }
+    }
 
-            final var array2 = Arrays.copyOf(array, length);
+    /**
+     * Checks that the median of an array with a comparator and odd length is its middle sorted element.
+     */
+    @Test
+    void median_whenArrayWithComparatorHasOddLength_returnsMiddleElement() {
+        final Sorter<Date> sorter = mockSorter();
+        final var comparator = createDateComparatorAndAverager();
+        for (var t = 0; t < TIMES; t++) {
+            final var randomizer = new UniformRandomizer();
+            final var length = randomLength(randomizer, false);
+            final var array = randomDateArray(randomizer, length);
+            final var sorted = sortedCopy(array);
 
-            final var sorter = Sorter.<Long>create();
+            final var median = sorter.median(array, comparator);
 
-            // sort original array
-            sorter.sort(array, fromIndex, toIndex);
+            assertEquals(sorted[length / 2], median);
+        }
+    }
 
-            // select value at pos
-            final var selected = sorter.select(pos, array2, fromIndex, toIndex);
+    /**
+     * Checks that the median of an array with a comparator and even length is the average of its two middle sorted
+     * elements.
+     */
+    @Test
+    void median_whenArrayWithComparatorHasEvenLength_returnsAverageOfMiddleElements() {
+        final Sorter<Date> sorter = mockSorter();
+        final var comparator = createDateComparatorAndAverager();
+        for (var t = 0; t < TIMES; t++) {
+            final var randomizer = new UniformRandomizer();
+            final var length = randomLength(randomizer, true);
+            final var array = randomDateArray(randomizer, length);
+            final var sorted = sortedCopy(array);
 
-            // check that selected value corresponds to sorted value at pos
-            assertEquals(selected, array[pos + fromIndex], 0.0);
+            final var median = sorter.median(array, comparator);
 
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = fromIndex; i < pos + fromIndex; i++) {
-                assertTrue(array2[i] <= selected);
-            }
+            assertEquals(new Date((long) (HALF * (sorted[length / 2 - 1].getTime() + sorted[length / 2].getTime()))),
+                    median);
+        }
+    }
 
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = pos + 1 + fromIndex; i < toIndex; i++) {
-                assertTrue(array2[i] >= selected);
-            }
+    /**
+     * Checks that the median of a range with a comparator and odd length is computed only from the range elements.
+     */
+    @Test
+    void median_whenRangeWithComparatorHasOddLength_returnsMiddleElementOfRange() {
+        final Sorter<Date> sorter = mockSorter();
+        final var comparator = createDateComparatorAndAverager();
+        for (var t = 0; t < TIMES; t++) {
+            final var randomizer = new UniformRandomizer();
+            final var count = randomLength(randomizer, false);
+            final var fromIndex = randomizer.nextInt(0, MARGIN);
+            final var toIndex = fromIndex + count;
+            final var array = randomDateArray(randomizer, toIndex + randomizer.nextInt(0, MARGIN));
+            final var sorted = sortedCopy(array, fromIndex, toIndex);
+            final var middle = fromIndex + count / 2;
 
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class,
-                    () -> sorter.select(toIndex - fromIndex, array, toIndex, fromIndex));
-            assertThrows(IllegalArgumentException.class,
-                    () -> sorter.select(pos, array, fromIndex + 1, fromIndex));
+            final var median = sorter.median(array, fromIndex, toIndex, comparator);
 
-            //Force ArrayIndexOutOfBoundsException
-            assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.select(pos, array, -1, toIndex));
-            assertThrows(ArrayIndexOutOfBoundsException.class,
-                    () -> sorter.select(pos, array, fromIndex, length + 1));
+            assertEquals(sorted[middle], median);
         }
     }
 
+    /**
+     * Checks that the median of a range with a comparator and even length is computed only from the range elements.
+     */
     @Test
-    void testMedianComparablesOddLength() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
+    void median_whenRangeWithComparatorHasEvenLength_returnsAverageOfMiddleElementsOfRange() {
+        final Sorter<Date> sorter = mockSorter();
+        final var comparator = createDateComparatorAndAverager();
+        for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
+            final var count = randomLength(randomizer, true);
+            final var fromIndex = randomizer.nextInt(0, MARGIN);
+            final var toIndex = fromIndex + count;
+            final var array = randomDateArray(randomizer, toIndex + randomizer.nextInt(0, MARGIN));
+            final var sorted = sortedCopy(array, fromIndex, toIndex);
+            final var middle = fromIndex + count / 2;
 
-            var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            if (length % 2 == 0) {
-                length++;
-            }
+            final var median = sorter.median(array, fromIndex, toIndex, comparator);
 
-            final var array = new Date[length];
+            assertEquals(new Date((long) (HALF * (sorted[middle - 1].getTime() + sorted[middle].getTime()))), median);
+        }
+    }
 
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = new Date(randomizer.nextLong(MIN_VALUE, MAX_VALUE));
-            }
+    /**
+     * Checks that computing the median of a range with a comparator throws IllegalArgumentException when the from
+     * index greater than to index.
+     */
+    @Test
+    void median_whenRangeWithComparatorFromIndexGreaterThanToIndex_throwsIllegalArgumentException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var comparator = createDateComparatorAndAverager();
+        final var array = new Date[ARRAY_LENGTH];
 
-            final var array2 = Arrays.copyOf(array, length);
+        assertThrows(IllegalArgumentException.class, () -> sorter.median(array, TO_INDEX, FROM_INDEX, comparator));
+    }
 
-            final var sorter = Sorter.<Date>create();
+    /**
+     * Checks that computing the median of a range with a comparator throws ArrayIndexOutOfBoundsException when the
+     * from index negative.
+     */
+    @Test
+    void median_whenRangeWithComparatorFromIndexNegative_throwsArrayIndexOutOfBoundsException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var comparator = createDateComparatorAndAverager();
+        final var array = new Date[ARRAY_LENGTH];
 
-            // sort original array
-            sorter.sort(array);
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.median(array, -1, TO_INDEX, comparator));
+    }
 
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 and elements greater than element at
-            // length / 2 because selection is done at length / 2
-            final var median = sorter.median(array2);
+    /**
+     * Checks that computing the median of a range with a comparator throws ArrayIndexOutOfBoundsException when the to
+     * index greater than array length.
+     */
+    @Test
+    void median_whenRangeWithComparatorToIndexGreaterThanArrayLength_throwsArrayIndexOutOfBoundsException() {
+        final Sorter<Date> sorter = mockSorter();
+        final var comparator = createDateComparatorAndAverager();
+        final var array = new Date[ARRAY_LENGTH];
 
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[length / 2], array2[length / 2]);
+        assertThrows(ArrayIndexOutOfBoundsException.class,
+                () -> sorter.median(array, FROM_INDEX, ARRAY_LENGTH + 1, comparator));
+    }
 
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < length / 2; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) <= 0);
-            }
+    /**
+     * Creates a mocked sorter that executes the real implementation of every concrete method, so that only the
+     * abstract methods are mocked.
+     *
+     * @param <T> type of the elements handled by the sorter.
+     * @return a mocked sorter.
+     */
+    @SuppressWarnings("unchecked")
+    private static <T> Sorter<T> mockSorter() {
+        return (Sorter<T>) mock(Sorter.class, CALLS_REAL_METHODS);
+    }
 
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = length / 2 + 1; i < length; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) >= 0);
-            }
+    /**
+     * Creates a mocked comparator and averager of dates, which compares dates using their natural order and
+     * averages them as the mean of their timestamps.
+     *
+     * @return a mocked comparator and averager of dates.
+     */
+    @SuppressWarnings("unchecked")
+    private static ComparatorAndAverager<Date> createDateComparatorAndAverager() {
+        final ComparatorAndAverager<Date> comparator = mock(ComparatorAndAverager.class);
+        when(comparator.compare(any(), any())).thenAnswer(i -> i.<Date>getArgument(0).compareTo(i.getArgument(1)));
+        when(comparator.average(any(), any())).thenAnswer(i -> new Date((long) (HALF *
+                (i.<Date>getArgument(0).getTime() + i.<Date>getArgument(1).getTime()))));
+        return comparator;
+    }
 
-            // Check that median value
-            final var otherMedian = array[length / 2];
-            assertEquals(otherMedian, median);
-        }
+    /**
+     * Returns the expected sorter class for a given sorting method.
+     *
+     * @param method sorting method.
+     * @return the class of the sorter created for the sorting method.
+     */
+    private static Class<?> expectedSorterClass(final SortingMethod method) {
+        return switch (method) {
+            case STRAIGHT_INSERTION_SORTING_METHOD -> StraightInsertionSorter.class;
+            case SHELL_SORTING_METHOD -> ShellSorter.class;
+            case HEAPSORT_SORTING_METHOD -> HeapsortSorter.class;
+            case QUICKSORT_SORTING_METHOD -> QuicksortSorter.class;
+            case SYSTEM_SORTING_METHOD -> SystemSorter.class;
+        };
     }
 
-    @Test
-    void testMedianComparablesEvenLength() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
+    /**
+     * Generates a random length within the allowed bounds having the requested parity.
+     *
+     * @param randomizer randomizer used to generate the length.
+     * @param even       true to obtain an even length, false to obtain an odd one.
+     * @return a random length.
+     */
+    private static int randomLength(final UniformRandomizer randomizer, final boolean even) {
+        final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
+        return (length % 2 == 0) == even ? length : length + 1;
+    }
 
-            var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            if (length % 2 != 0) {
-                length++;
-            }
+    /**
+     * Generates an array of random doubles.
+     *
+     * @param randomizer randomizer used to generate values.
+     * @param length     length of the array.
+     * @return an array of random doubles.
+     */
+    private static double[] randomDoubleArray(final UniformRandomizer randomizer, final int length) {
+        final var array = new double[length];
+        for (var i = 0; i < length; i++) {
+            array[i] = randomizer.nextDouble(MIN_VALUE, MAX_VALUE);
+        }
+        return array;
+    }
 
-            final var array = new Date[length];
+    /**
+     * Generates an array of random floats.
+     *
+     * @param randomizer randomizer used to generate values.
+     * @param length     length of the array.
+     * @return an array of random floats.
+     */
+    private static float[] randomFloatArray(final UniformRandomizer randomizer, final int length) {
+        final var array = new float[length];
+        for (var i = 0; i < length; i++) {
+            array[i] = randomizer.nextFloat(MIN_VALUE, MAX_VALUE);
+        }
+        return array;
+    }
 
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = new Date(randomizer.nextLong(MIN_VALUE, MAX_VALUE));
-            }
+    /**
+     * Generates an array of random ints.
+     *
+     * @param randomizer randomizer used to generate values.
+     * @param length     length of the array.
+     * @return an array of random ints.
+     */
+    private static int[] randomIntArray(final UniformRandomizer randomizer, final int length) {
+        final var array = new int[length];
+        for (var i = 0; i < length; i++) {
+            array[i] = randomizer.nextInt(MIN_VALUE, MAX_VALUE);
+        }
+        return array;
+    }
 
-            final var array2 = Arrays.copyOf(array, length);
+    /**
+     * Generates an array of random longs.
+     *
+     * @param randomizer randomizer used to generate values.
+     * @param length     length of the array.
+     * @return an array of random longs.
+     */
+    private static long[] randomLongArray(final UniformRandomizer randomizer, final int length) {
+        final var array = new long[length];
+        for (var i = 0; i < length; i++) {
+            array[i] = randomizer.nextLong(MIN_VALUE, MAX_VALUE);
+        }
+        return array;
+    }
 
-            final var sorter = Sorter.<Date>create();
+    /**
+     * Generates an array of random dates.
+     *
+     * @param randomizer randomizer used to generate values.
+     * @param length     length of the array.
+     * @return an array of random dates.
+     */
+    private static Date[] randomDateArray(final UniformRandomizer randomizer, final int length) {
+        final var array = new Date[length];
+        for (var i = 0; i < length; i++) {
+            array[i] = new Date(randomizer.nextLong(MIN_VALUE, MAX_VALUE));
+        }
+        return array;
+    }
 
-            // sort original array
-            sorter.sort(array);
+    /**
+     * Generates an array of random averageable dates.
+     *
+     * @param randomizer randomizer used to generate values.
+     * @param length     length of the array.
+     * @return an array of random averageable dates.
+     */
+    private static AverageableDate[] randomAverageableDateArray(final UniformRandomizer randomizer, final int length) {
+        final var array = new AverageableDate[length];
+        for (var i = 0; i < length; i++) {
+            array[i] = new AverageableDate(new Date(randomizer.nextLong(MIN_VALUE, MAX_VALUE)));
+        }
+        return array;
+    }
 
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 and elements greater than element at
-            // length / 2 because selection is done at length / 2
-            final var median = sorter.median(array2);
+    /**
+     * Generates an array of random boxed bytes.
+     *
+     * @param randomizer randomizer used to generate values.
+     * @param length     length of the array.
+     * @return an array of random boxed bytes.
+     */
+    private static Byte[] randomBoxedByteArray(final UniformRandomizer randomizer, final int length) {
+        final var array = new Byte[length];
+        for (var i = 0; i < length; i++) {
+            array[i] = (byte) randomizer.nextInt(Byte.MIN_VALUE, Byte.MAX_VALUE);
+        }
+        return array;
+    }
 
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[length / 2], array2[length / 2]);
+    /**
+     * Generates an array of random boxed characters.
+     *
+     * @param randomizer randomizer used to generate values.
+     * @param length     length of the array.
+     * @return an array of random boxed characters.
+     */
+    private static Character[] randomBoxedCharacterArray(final UniformRandomizer randomizer, final int length) {
+        final var array = new Character[length];
+        for (var i = 0; i < length; i++) {
+            array[i] = (char) randomizer.nextInt(Character.MIN_VALUE, Character.MAX_VALUE);
+        }
+        return array;
+    }
 
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < length / 2; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) <= 0);
-            }
+    /**
+     * Generates an array of random boxed shorts.
+     *
+     * @param randomizer randomizer used to generate values.
+     * @param length     length of the array.
+     * @return an array of random boxed shorts.
+     */
+    private static Short[] randomBoxedShortArray(final UniformRandomizer randomizer, final int length) {
+        final var array = new Short[length];
+        for (var i = 0; i < length; i++) {
+            array[i] = (short) randomizer.nextInt(Short.MIN_VALUE, Short.MAX_VALUE);
+        }
+        return array;
+    }
 
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = length / 2 + 1; i < length; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) >= 0);
-            }
+    /**
+     * Generates an array of random boxed integers.
+     *
+     * @param randomizer randomizer used to generate values.
+     * @param length     length of the array.
+     * @return an array of random boxed integers.
+     */
+    private static Integer[] randomBoxedIntegerArray(final UniformRandomizer randomizer, final int length) {
+        final var array = new Integer[length];
+        for (var i = 0; i < length; i++) {
+            array[i] = randomizer.nextInt(MIN_VALUE, MAX_VALUE);
+        }
+        return array;
+    }
 
-            // Check that median value
-            final var otherMedian = array[length / 2];
-            assertEquals(otherMedian, median);
+    /**
+     * Generates an array of random boxed longs.
+     *
+     * @param randomizer randomizer used to generate values.
+     * @param length     length of the array.
+     * @return an array of random boxed longs.
+     */
+    private static Long[] randomBoxedLongArray(final UniformRandomizer randomizer, final int length) {
+        final var array = new Long[length];
+        for (var i = 0; i < length; i++) {
+            array[i] = randomizer.nextLong(MIN_VALUE, MAX_VALUE);
         }
+        return array;
     }
 
-    @Test
-    void testMedianComparablesWithinRange() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
+    /**
+     * Generates an array of random boxed floats.
+     *
+     * @param randomizer randomizer used to generate values.
+     * @param length     length of the array.
+     * @return an array of random boxed floats.
+     */
+    private static Float[] randomBoxedFloatArray(final UniformRandomizer randomizer, final int length) {
+        final var array = new Float[length];
+        for (var i = 0; i < length; i++) {
+            array[i] = randomizer.nextFloat(MIN_VALUE, MAX_VALUE);
+        }
+        return array;
+    }
 
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            final var fromIndex = randomizer.nextInt(0, length - 2);
-            final var toIndex = randomizer.nextInt(fromIndex + 1, length);
-            final var n = toIndex - fromIndex;
+    /**
+     * Generates an array of random boxed doubles.
+     *
+     * @param randomizer randomizer used to generate values.
+     * @param length     length of the array.
+     * @return an array of random boxed doubles.
+     */
+    private static Double[] randomBoxedDoubleArray(final UniformRandomizer randomizer, final int length) {
+        final var array = new Double[length];
+        for (var i = 0; i < length; i++) {
+            array[i] = randomizer.nextDouble(MIN_VALUE, MAX_VALUE);
+        }
+        return array;
+    }
 
-            final var array = new Date[length];
+    /**
+     * Returns a sorted copy of provided array.
+     *
+     * @param array array to be copied and sorted.
+     * @return sorted copy.
+     */
+    private static double[] sortedCopy(final double[] array) {
+        final var sorted = Arrays.copyOf(array, array.length);
+        Arrays.sort(sorted);
+        return sorted;
+    }
 
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = new Date(randomizer.nextLong(MIN_VALUE, MAX_VALUE));
-            }
+    /**
+     * Returns a copy of provided array where only the elements within a range are sorted.
+     *
+     * @param array     array to be copied.
+     * @param fromIndex index where sorting starts (inclusive).
+     * @param toIndex   index where sorting stops (exclusive).
+     * @return copy with a sorted range.
+     */
+    private static double[] sortedCopy(final double[] array, final int fromIndex, final int toIndex) {
+        final var sorted = Arrays.copyOf(array, array.length);
+        Arrays.sort(sorted, fromIndex, toIndex);
+        return sorted;
+    }
 
-            final var array2 = Arrays.copyOf(array, length);
+    /**
+     * Returns a sorted copy of provided array.
+     *
+     * @param array array to be copied and sorted.
+     * @return sorted copy.
+     */
+    private static float[] sortedCopy(final float[] array) {
+        final var sorted = Arrays.copyOf(array, array.length);
+        Arrays.sort(sorted);
+        return sorted;
+    }
 
-            final var sorter = Sorter.<Date>create();
+    /**
+     * Returns a copy of provided array where only the elements within a range are sorted.
+     *
+     * @param array     array to be copied.
+     * @param fromIndex index where sorting starts (inclusive).
+     * @param toIndex   index where sorting stops (exclusive).
+     * @return copy with a sorted range.
+     */
+    private static float[] sortedCopy(final float[] array, final int fromIndex, final int toIndex) {
+        final var sorted = Arrays.copyOf(array, array.length);
+        Arrays.sort(sorted, fromIndex, toIndex);
+        return sorted;
+    }
 
-            // sort original array
-            sorter.sort(array, fromIndex, toIndex);
+    /**
+     * Returns a sorted copy of provided array.
+     *
+     * @param array array to be copied and sorted.
+     * @return sorted copy.
+     */
+    private static int[] sortedCopy(final int[] array) {
+        final var sorted = Arrays.copyOf(array, array.length);
+        Arrays.sort(sorted);
+        return sorted;
+    }
 
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 + fromIndex and elements greater than
-            // element at length / 2 + fromIndex because selection is done at
-            // length / 2 + fromIndex
-            sorter.median(array2, fromIndex, toIndex);
+    /**
+     * Returns a copy of provided array where only the elements within a range are sorted.
+     *
+     * @param array     array to be copied.
+     * @param fromIndex index where sorting starts (inclusive).
+     * @param toIndex   index where sorting stops (exclusive).
+     * @return copy with a sorted range.
+     */
+    private static int[] sortedCopy(final int[] array, final int fromIndex, final int toIndex) {
+        final var sorted = Arrays.copyOf(array, array.length);
+        Arrays.sort(sorted, fromIndex, toIndex);
+        return sorted;
+    }
 
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[n / 2 + fromIndex], array2[n / 2 + fromIndex]);
+    /**
+     * Returns a sorted copy of provided array.
+     *
+     * @param array array to be copied and sorted.
+     * @return sorted copy.
+     */
+    private static long[] sortedCopy(final long[] array) {
+        final var sorted = Arrays.copyOf(array, array.length);
+        Arrays.sort(sorted);
+        return sorted;
+    }
 
+    /**
+     * Returns a copy of provided array where only the elements within a range are sorted.
+     *
+     * @param array     array to be copied.
+     * @param fromIndex index where sorting starts (inclusive).
+     * @param toIndex   index where sorting stops (exclusive).
+     * @return copy with a sorted range.
+     */
+    private static long[] sortedCopy(final long[] array, final int fromIndex, final int toIndex) {
+        final var sorted = Arrays.copyOf(array, array.length);
+        Arrays.sort(sorted, fromIndex, toIndex);
+        return sorted;
+    }
 
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = fromIndex; i < n / 2 + fromIndex; i++) {
-                assertTrue(array2[i].compareTo(array[n / 2 + fromIndex]) <= 0);
-            }
+    /**
+     * Returns a sorted copy of provided array.
+     *
+     * @param array array to be copied and sorted.
+     * @param <T>   type of the elements.
+     * @return sorted copy.
+     */
+    private static <T extends Comparable<T>> T[] sortedCopy(final T[] array) {
+        final var sorted = Arrays.copyOf(array, array.length);
+        Arrays.sort(sorted);
+        return sorted;
+    }
 
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = n / 2 + 1 + fromIndex; i < toIndex; i++) {
-                assertTrue(array2[i].compareTo(array[n / 2 + fromIndex]) >= 0);
-            }
-
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class, () -> sorter.median(array, toIndex, fromIndex));
-
-            // Force ArrayIndexOutOfBoundsException
-            assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.median(array, -1, toIndex));
-            assertThrows(ArrayIndexOutOfBoundsException.class,
-                    () -> sorter.median(array, fromIndex, length + 1));
-        }
-    }
-
-    @Test
-    void testMedianWithComparatorOddLength() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            if (length % 2 == 0) {
-                length++;
-            }
-
-            final var array = new Date[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = new Date(randomizer.nextLong(MIN_VALUE, MAX_VALUE));
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Date>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 and elements greater than element at
-            // length / 2 because selection is done at length / 2
-            final var median = sorter.median(array2,
-                    new ComparatorAndAverager<>() {
-
-                        @Override
-                        public int compare(final Date obj1, final Date obj2) {
-                            return obj1.compareTo(obj2);
-                        }
-
-                        @Override
-                        public Date average(final Date obj1, final Date obj2) {
-                            return new Date((long) (0.5 * (obj1.getTime() + obj2.getTime())));
-                        }
-
-                    });
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[length / 2], array2[length / 2]);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < length / 2; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) <= 0);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = length / 2 + 1; i < length; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) >= 0);
-            }
-
-            // Check median value
-            final var otherMedian = array[length / 2];
-            assertEquals(otherMedian, median);
-        }
-    }
-
-    @Test
-    void testMedianWithComparatorEvenLength() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            if (length % 2 != 0) {
-                length++;
-            }
-
-            final var array = new Date[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = new Date(randomizer.nextLong(MIN_VALUE, MAX_VALUE));
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Date>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 and elements greater than element at
-            // length / 2 because selection is done at length / 2
-            final var median = sorter.median(array2,
-                    new ComparatorAndAverager<>() {
-
-                        @Override
-                        public int compare(final Date obj1, final Date obj2) {
-                            return obj1.compareTo(obj2);
-                        }
-
-                        @Override
-                        public Date average(final Date obj1, final Date obj2) {
-                            return new Date((long) (0.5 * (obj1.getTime() + obj2.getTime())));
-                        }
-
-                    });
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[length / 2], array2[length / 2]);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < length / 2; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) <= 0);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = length / 2 + 1; i < length; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) >= 0);
-            }
-
-            // Check median value for even length
-            final Date otherMedian = new Date((long) (0.5 * (array[(length / 2) - 1].getTime()
-                    + array[length / 2].getTime())));
-
-            assertEquals(otherMedian, median);
-        }
-    }
-
-    @Test
-    void testMedianWithComparatorWithinRange() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            final var fromIndex = randomizer.nextInt(0, length - 2);
-            final var toIndex = randomizer.nextInt(fromIndex + 1, length);
-            final var n = toIndex - fromIndex;
-
-            final var array = new Date[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = new Date(randomizer.nextLong(MIN_VALUE, MAX_VALUE));
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Date>create();
-
-            // sort original array
-            sorter.sort(array, fromIndex, toIndex);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 + fromIndex and elements greater than
-            // element at length / 2 + fromIndex because selection is done at
-            // length / 2 + fromIndex
-            final var median = sorter.median(array2, fromIndex, toIndex,
-                    new ComparatorAndAverager<>() {
-
-                        @Override
-                        public int compare(final Date obj1, final Date obj2) {
-                            return obj1.compareTo(obj2);
-                        }
-
-                        @Override
-                        public Date average(final Date obj1, final Date obj2) {
-                            return new Date((long) (0.5 * (obj1.getTime() + obj2.getTime())));
-                        }
-
-                    });
-
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[n / 2 + fromIndex], array2[n / 2 + fromIndex]);
-
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = fromIndex; i < n / 2 + fromIndex; i++) {
-                assertTrue(array2[i].compareTo(array[n / 2 + fromIndex]) <= 0);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = n / 2 + 1 + fromIndex; i < toIndex; i++) {
-                assertTrue(array2[i].compareTo(array[n / 2 + fromIndex]) >= 0);
-            }
-
-            // Check median value
-            final Date otherMedian;
-            if ((n % 2) == 0) {
-                // even length
-                otherMedian = new Date((long) (0.5 * (array[(n / 2 + fromIndex) - 1].getTime()
-                        + array[n / 2 + fromIndex].getTime())));
-            } else {
-                otherMedian = array[n / 2 + fromIndex];
-            }
-
-            assertEquals(otherMedian, median);
-
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class, () -> sorter.median(array, toIndex, fromIndex));
-
-            // Force ArrayIndexOutOfBoundsException
-            assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.median(array, -1, toIndex));
-            assertThrows(ArrayIndexOutOfBoundsException.class,
-                    () -> sorter.median(array, fromIndex, length + 1));
-        }
-    }
-
-    @Test
-    void testMedianDoublesOddLength() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            if (length % 2 == 0) {
-                length++;
-            }
-
-            final var array = new double[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextDouble(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Double>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 and elements greater than element at
-            // length / 2 because selection is done at length / 2
-            final var median = sorter.median(array2);
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[length / 2], array2[length / 2], 0.0);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < length / 2; i++) {
-                assertTrue(array2[i] <= array[length / 2]);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = length / 2 + 1; i < length; i++) {
-                assertTrue(array2[i] >= array[length / 2]);
-            }
-
-            // Check median value
-            final var otherMedian = array[length / 2];
-            assertEquals(otherMedian, median, 0.0);
-        }
-    }
-
-    @Test
-    void testMedianDoublesEvenLength() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            if (length % 2 != 0) {
-                length++;
-            }
-
-            final var array = new double[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextDouble(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Double>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 and elements greater than element at
-            // length / 2 because selection is done at length / 2
-            final var median = sorter.median(array2);
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[length / 2], array2[length / 2], 0.0);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < length / 2; i++) {
-                assertTrue(array2[i] <= array[length / 2]);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = length / 2 + 1; i < length; i++) {
-                assertTrue(array2[i] >= array[length / 2]);
-            }
-
-            // Check median value even length
-            final var otherMedian = 0.5 * (array[(length / 2) - 1] + array[length / 2]);
-            assertEquals(otherMedian, median, 0.0);
-        }
-    }
-
-    @Test
-    void testMedianDoublesWithinRange() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            final var fromIndex = randomizer.nextInt(0, length - 2);
-            final var toIndex = randomizer.nextInt(fromIndex + 1, length);
-            final var n = toIndex - fromIndex;
-
-            final var array = new double[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextDouble(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Double>create();
-
-            // sort original array
-            sorter.sort(array, fromIndex, toIndex);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 + fromIndex and elements greater than
-            // element at length / 2 + fromIndex because selection is done at
-            // length / 2 + fromIndex
-            final var median = sorter.median(array2, fromIndex, toIndex);
-
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[n / 2 + fromIndex], array2[n / 2 + fromIndex], 0.0);
-
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = fromIndex; i < n / 2 + fromIndex; i++) {
-                assertTrue(array2[i] <= array[n / 2 + fromIndex]);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = n / 2 + 1 + fromIndex; i < toIndex; i++) {
-                assertTrue(array2[i] >= array[n / 2 + fromIndex]);
-            }
-
-            // Check median value
-            final double otherMedian;
-            if ((n % 2) == 0) {
-                // even length
-                otherMedian = 0.5 * (array[(n / 2 + fromIndex) - 1] +
-                        array[n / 2 + fromIndex]);
-            } else {
-                otherMedian = array[n / 2 + fromIndex];
-            }
-
-            assertEquals(otherMedian, median, 0.0);
-
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class, () -> sorter.median(array, toIndex, fromIndex));
-
-            // Force ArrayIndexOutOfBoundsException
-            assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.median(array, -1, toIndex));
-            assertThrows(ArrayIndexOutOfBoundsException.class,
-                    () -> sorter.median(array, fromIndex, length + 1));
-        }
-    }
-
-    @Test
-    void testMedianFloatsOddLength() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            if (length % 2 == 0) {
-                length++;
-            }
-
-            final var array = new float[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextFloat(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Float>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 and elements greater than element at
-            // length / 2 because selection is done at length / 2
-            final var median = sorter.median(array2);
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[length / 2], array2[length / 2], 0.0);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < length / 2; i++) {
-                assertTrue(array2[i] <= array[length / 2]);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = length / 2 + 1; i < length; i++) {
-                assertTrue(array2[i] >= array[length / 2]);
-            }
-
-            // Check median value
-            final var otherMedian = array[length / 2];
-            assertEquals(otherMedian, median, 0.0);
-        }
-    }
-
-    @Test
-    void testMedianFloatsEvenLength() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            if (length % 2 != 0) {
-                length++;
-            }
-
-            final var array = new float[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextFloat(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Float>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 and elements greater than element at
-            // length / 2 because selection is done at length / 2
-            final var median = sorter.median(array2);
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[length / 2], array2[length / 2], 0.0);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < length / 2; i++) {
-                assertTrue(array2[i] <= array[length / 2]);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = length / 2 + 1; i < length; i++) {
-                assertTrue(array2[i] >= array[length / 2]);
-            }
-
-            // Check median value even length
-            final var otherMedian = 0.5f * (array[(length / 2) - 1] + array[length / 2]);
-            assertEquals(otherMedian, median, 0.0);
-        }
-    }
-
-    @Test
-    void testMedianFloatsWithinRange() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            final var fromIndex = randomizer.nextInt(0, length - 2);
-            final var toIndex = randomizer.nextInt(fromIndex + 1, length);
-            final var n = toIndex - fromIndex;
-
-            final var array = new float[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextFloat(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Float>create();
-
-            // sort original array
-            sorter.sort(array, fromIndex, toIndex);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 + fromIndex and elements greater than
-            // element at length / 2 + fromIndex because selection is done at
-            // length / 2 + fromIndex
-            final var median = sorter.median(array2, fromIndex, toIndex);
-
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[n / 2 + fromIndex], array2[n / 2 + fromIndex], 0.0);
-
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = fromIndex; i < n / 2 + fromIndex; i++) {
-                assertTrue(array2[i] <= array[n / 2 + fromIndex]);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = n / 2 + 1 + fromIndex; i < toIndex; i++) {
-                assertTrue(array2[i] >= array[n / 2 + fromIndex]);
-            }
-
-            // Check median value
-            final float otherMedian;
-            if ((n % 2) == 0) {
-                // even length
-                otherMedian = 0.5f * (array[(n / 2 + fromIndex) - 1] + array[n / 2 + fromIndex]);
-            } else {
-                otherMedian = array[n / 2 + fromIndex];
-            }
-
-            assertEquals(otherMedian, median, 0.0);
-
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class, () -> sorter.median(array, toIndex, fromIndex));
-
-            // Force ArrayIndexOutOfBoundsException
-            assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.median(array, -1, toIndex));
-            assertThrows(ArrayIndexOutOfBoundsException.class,
-                    () -> sorter.median(array, fromIndex, length + 1));
-        }
-    }
-
-    @Test
-    void testMedianIntsOddLength() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            if (length % 2 == 0) {
-                length++;
-            }
-
-            final var array = new int[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextInt(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Integer>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 and elements greater than element at
-            // length / 2 because selection is done at length / 2
-            final var median = sorter.median(array2);
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[length / 2], array2[length / 2], 0.0);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < length / 2; i++) {
-                assertTrue(array2[i] <= array[length / 2]);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = length / 2 + 1; i < length; i++) {
-                assertTrue(array2[i] >= array[length / 2]);
-            }
-
-            // Check that median value
-            final var otherMedian = array[length / 2];
-            assertEquals(otherMedian, median);
-        }
-    }
-
-    @Test
-    void testMedianIntsEvenLength() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            if (length % 2 != 0) {
-                length++;
-            }
-
-            final var array = new int[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextInt(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Integer>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 and elements greater than element at
-            // length / 2 because selection is done at length / 2
-            final var median = sorter.median(array2);
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[length / 2], array2[length / 2], 0.0);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < length / 2; i++) {
-                assertTrue(array2[i] <= array[length / 2]);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = length / 2 + 1; i < length; i++) {
-                assertTrue(array2[i] >= array[length / 2]);
-            }
-
-            // Check median value even length
-            final int otherMedian = (int) (0.5 * (array[(length / 2) - 1] + array[length / 2]));
-
-            assertEquals(otherMedian, median);
-        }
-    }
-
-    @Test
-    void testMedianIntsWithinRange() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            final var fromIndex = randomizer.nextInt(0, length - 2);
-            final var toIndex = randomizer.nextInt(fromIndex + 1, length);
-            final var n = toIndex - fromIndex;
-
-            final var array = new int[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextInt(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Integer>create();
-
-            // sort original array
-            sorter.sort(array, fromIndex, toIndex);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 + fromIndex and elements greater than
-            // element at length / 2 + fromIndex because selection is done at
-            // length / 2 + fromIndex
-            final var median = sorter.median(array2, fromIndex, toIndex);
-
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[n / 2 + fromIndex], array2[n / 2 + fromIndex], 0.0);
-
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = fromIndex; i < n / 2 + fromIndex; i++) {
-                assertTrue(array2[i] <= array[n / 2 + fromIndex]);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = n / 2 + 1 + fromIndex; i < toIndex; i++) {
-                assertTrue(array2[i] >= array[n / 2 + fromIndex]);
-            }
-
-            // Check median value
-            final int otherMedian;
-            if ((n % 2) == 0) {
-                // even length
-                otherMedian = (int) (0.5 * (array[(n / 2 + fromIndex) - 1] + array[n / 2 + fromIndex]));
-            } else {
-                otherMedian = array[n / 2 + fromIndex];
-            }
-
-            assertEquals(otherMedian, median);
-
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class, () -> sorter.median(array, toIndex, fromIndex));
-
-            // Force ArrayIndexOutOfBoundsException
-            assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.median(array, -1, toIndex));
-            assertThrows(ArrayIndexOutOfBoundsException.class,
-                    () -> sorter.median(array, fromIndex, length + 1));
-        }
-    }
-
-    @Test
-    void testMedianLongsOddLength() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            if (length % 2 == 0) {
-                length++;
-            }
-
-            final var array = new long[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextLong(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Long>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 and elements greater than element at
-            // length / 2 because selection is done at length / 2
-            final var median = sorter.median(array2);
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[length / 2], array2[length / 2], 0.0);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < length / 2; i++) {
-                assertTrue(array2[i] <= array[length / 2]);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = length / 2 + 1; i < length; i++) {
-                assertTrue(array2[i] >= array[length / 2]);
-            }
-
-            // Check that median value
-            final var otherMedian = array[length / 2];
-            assertEquals(otherMedian, median);
-        }
-    }
-
-    @Test
-    void testMedianLongsEvenLength() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            if (length % 2 != 0) {
-                length++;
-            }
-
-            final var array = new long[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextLong(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Long>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 and elements greater than element at
-            // length / 2 because selection is done at length / 2
-            final var median = sorter.median(array2);
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[length / 2], array2[length / 2], 0.0);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < length / 2; i++) {
-                assertTrue(array2[i] <= array[length / 2]);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = length / 2 + 1; i < length; i++) {
-                assertTrue(array2[i] >= array[length / 2]);
-            }
-
-            // Check median value even length
-            final var otherMedian = (long) (0.5 * (array[(length / 2) - 1] + array[length / 2]));
-
-            assertEquals(otherMedian, median);
-        }
-    }
-
-    @Test
-    void testMedianLongsWithinRange() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            final var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            final var fromIndex = randomizer.nextInt(0, length - 2);
-            final var toIndex = randomizer.nextInt(fromIndex + 1, length);
-            final var n = toIndex - fromIndex;
-
-            final var array = new long[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextLong(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Long>create();
-
-            // sort original array
-            sorter.sort(array, fromIndex, toIndex);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 + fromIndex and elements greater than
-            // element at length / 2 + fromIndex because selection is done at
-            // length / 2 + fromIndex
-            final var median = sorter.median(array2, fromIndex, toIndex);
-
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[n / 2 + fromIndex], array2[n / 2 + fromIndex], 0.0);
-
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = fromIndex; i < n / 2 + fromIndex; i++) {
-                assertTrue(array2[i] <= array[n / 2 + fromIndex]);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = n / 2 + 1 + fromIndex; i < toIndex; i++) {
-                assertTrue(array2[i] >= array[n / 2 + fromIndex]);
-            }
-
-            // Check median value
-            final long otherMedian;
-            if ((n % 2) == 0) {
-                // even length
-                otherMedian = (long) (0.5 * (array[(n / 2 + fromIndex) - 1] + array[n / 2 + fromIndex]));
-            } else {
-                otherMedian = array[n / 2 + fromIndex];
-            }
-
-            assertEquals(otherMedian, median);
-
-            // Force IllegalArgumentException
-            assertThrows(IllegalArgumentException.class, () -> sorter.median(array, toIndex, fromIndex));
-
-            // Force ArrayIndexOutOfBoundsException
-            assertThrows(ArrayIndexOutOfBoundsException.class, () -> sorter.median(array, -1, toIndex));
-            assertThrows(ArrayIndexOutOfBoundsException.class,
-                    () -> sorter.median(array, fromIndex, length + 1));
-        }
-    }
-
-    @Test
-    void testMedianComparableAndAverageablesOddLength() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            if (length % 2 == 0) {
-                length++;
-            }
-
-            final var array = new AverageableDate[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = new AverageableDate(new Date(randomizer.nextLong(MIN_VALUE, MAX_VALUE)));
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<AverageableDate>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 and elements greater than element at
-            // length / 2 because selection is done at length / 2
-            final var median = sorter.median(array2);
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[length / 2], array2[length / 2]);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < length / 2; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) <= 0);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = length / 2 + 1; i < length; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) >= 0);
-            }
-
-            // Check that median value
-            final var otherMedian = array[length / 2];
-            assertEquals(otherMedian, median);
-        }
-    }
-
-    @Test
-    void testMedianComparableAndAverageablesEvenLength() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            if (length % 2 != 0) {
-                length++;
-            }
-
-            final var array = new AverageableDate[length];
-
-            // set random values into array of comparables
-            for (int i = 0; i < length; i++) {
-                array[i] = new AverageableDate(new Date(randomizer.nextLong(MIN_VALUE, MAX_VALUE)));
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<AverageableDate>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 and elements greater than element at
-            // length / 2 because selection is done at length / 2
-            final var median = sorter.median(array2);
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[length / 2], array2[length / 2]);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < length / 2; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) <= 0);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = length / 2 + 1; i < length; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) >= 0);
-            }
-
-            // Check median value
-            final var otherMedian = array[length / 2 - 1].averageWith(array[length / 2]);
-            assertEquals(otherMedian, median);
-        }
-    }
-
-    @Test
-    void testMedianBytesOddLength() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            if (length % 2 == 0) {
-                length++;
-            }
-
-            final var array = new Byte[length];
-
-            // set random values into array of bytes
-            for (int i = 0; i < length; i++) {
-                array[i] = (byte) randomizer.nextInt(Byte.MIN_VALUE, Byte.MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Byte>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 and elements greater than element at
-            // length / 2 because selection is done at length / 2
-            final var median = sorter.median(array2);
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[length / 2], array2[length / 2]);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < length / 2; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) <= 0);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = length / 2 + 1; i < length; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) >= 0);
-            }
-
-            // Check that median value
-            final var otherMedian = array[length / 2];
-            assertEquals(otherMedian, median);
-        }
-    }
-
-    @Test
-    void testMedianBytesEvenLength() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            if (length % 2 != 0) {
-                length++;
-            }
-
-            final var array = new Byte[length];
-
-            // set random values into array of bytes
-            for (int i = 0; i < length; i++) {
-                array[i] = (byte) randomizer.nextInt(Byte.MIN_VALUE, Byte.MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Byte>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 and elements greater than element at
-            // length / 2 because selection is done at length / 2
-            final var median = sorter.median(array2);
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[length / 2], array2[length / 2]);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < length / 2; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) <= 0);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = length / 2 + 1; i < length; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) >= 0);
-            }
-
-            // Check median value
-            final var otherMedian = (byte) ((array[length / 2 - 1] + array[length / 2]) / 2);
-            assertEquals(otherMedian, median);
-        }
-    }
-
-    @Test
-    void testMedianCharactersOddLength() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            if (length % 2 == 0) {
-                length++;
-            }
-
-            final var array = new Character[length];
-
-            // set random values into array of bytes
-            for (int i = 0; i < length; i++) {
-                array[i] = (char) randomizer.nextInt(Character.MIN_VALUE, Character.MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Character>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 and elements greater than element at
-            // length / 2 because selection is done at length / 2
-            final var median = sorter.median(array2);
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[length / 2], array2[length / 2]);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < length / 2; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) <= 0);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = length / 2 + 1; i < length; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) >= 0);
-            }
-
-            // Check that median value
-            final var otherMedian = array[length / 2];
-            assertEquals(otherMedian, median);
-        }
-    }
-
-    @Test
-    void testMedianCharactersEvenLength() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            if (length % 2 != 0) {
-                length++;
-            }
-
-            final var array = new Character[length];
-
-            // set random values into array of bytes
-            for (int i = 0; i < length; i++) {
-                array[i] = (char) randomizer.nextInt(Byte.MIN_VALUE, Byte.MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Character>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 and elements greater than element at
-            // length / 2 because selection is done at length / 2
-            final var median = sorter.median(array2);
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[length / 2], array2[length / 2]);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < length / 2; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) <= 0);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = length / 2 + 1; i < length; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) >= 0);
-            }
-
-            // Check median value
-            final var otherMedian = (char) ((array[length / 2 - 1] + array[length / 2]) / 2);
-            assertEquals(otherMedian, median);
-        }
-    }
-
-    @Test
-    void testMedianShortsOddLength() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            if (length % 2 == 0) {
-                length++;
-            }
-
-            final var array = new Short[length];
-
-            // set random values into array of bytes
-            for (int i = 0; i < length; i++) {
-                array[i] = (short) randomizer.nextInt(Short.MIN_VALUE, Short.MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Short>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 and elements greater than element at
-            // length / 2 because selection is done at length / 2
-            final var median = sorter.median(array2);
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[length / 2], array2[length / 2]);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < length / 2; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) <= 0);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = length / 2 + 1; i < length; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) >= 0);
-            }
-
-            // Check that median value
-            final var otherMedian = array[length / 2];
-            assertEquals(otherMedian, median);
-        }
-    }
-
-    @Test
-    void testMedianShortsEvenLength() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            if (length % 2 != 0) {
-                length++;
-            }
-
-            final var array = new Short[length];
-
-            // set random values into array of bytes
-            for (int i = 0; i < length; i++) {
-                array[i] = (short) randomizer.nextInt(Short.MIN_VALUE, Short.MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Short>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 and elements greater than element at
-            // length / 2 because selection is done at length / 2
-            final var median = sorter.median(array2);
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[length / 2], array2[length / 2]);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < length / 2; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) <= 0);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = length / 2 + 1; i < length; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) >= 0);
-            }
-
-            // Check median value
-            final var otherMedian = (short) ((array[length / 2 - 1] + array[length / 2]) / 2);
-            assertEquals(otherMedian, median);
-        }
-    }
-
-    @Test
-    void testMedianIntegersOddLength() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            if (length % 2 == 0) {
-                length++;
-            }
-
-            final var array = new Integer[length];
-
-            // set random values into array of bytes
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextInt(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Integer>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 and elements greater than element at
-            // length / 2 because selection is done at length / 2
-            final var median = sorter.median(array2);
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[length / 2], array2[length / 2]);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < length / 2; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) <= 0);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = length / 2 + 1; i < length; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) >= 0);
-            }
-
-            // Check that median value
-            final var otherMedian = array[length / 2];
-            assertEquals(otherMedian, median);
-        }
-    }
-
-    @Test
-    void testMedianIntegersEvenLength() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            if (length % 2 != 0) {
-                length++;
-            }
-
-            final var array = new Integer[length];
-
-            // set random values into array of bytes
-            for (int i = 0; i < length; i++) {
-                array[i] = randomizer.nextInt(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Integer>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 and elements greater than element at
-            // length / 2 because selection is done at length / 2
-            final var median = sorter.median(array2);
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[length / 2], array2[length / 2]);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < length / 2; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) <= 0);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = length / 2 + 1; i < length; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) >= 0);
-            }
-
-            // Check median value
-            final var otherMedian = ((array[length / 2 - 1] + array[length / 2]) / 2);
-            assertEquals(otherMedian, median);
-        }
-    }
-
-    @Test
-    void testMedianLongsOddLength2() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            if (length % 2 == 0) {
-                length++;
-            }
-
-            final var array = new Long[length];
-
-            // set random values into array of bytes
-            for (int i = 0; i < length; i++) {
-                array[i] = (long) randomizer.nextInt(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Long>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 and elements greater than element at
-            // length / 2 because selection is done at length / 2
-            final var median = sorter.median(array2);
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[length / 2], array2[length / 2]);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < length / 2; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) <= 0);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = length / 2 + 1; i < length; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) >= 0);
-            }
-
-            // Check that median value
-            final var otherMedian = array[length / 2];
-            assertEquals(otherMedian, median);
-        }
-    }
-
-    @Test
-    void testMedianLongsEvenLength2() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            if (length % 2 != 0) {
-                length++;
-            }
-
-            final var array = new Long[length];
-
-            // set random values into array of bytes
-            for (int i = 0; i < length; i++) {
-                array[i] = (long) randomizer.nextInt(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Long>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 and elements greater than element at
-            // length / 2 because selection is done at length / 2
-            final var median = sorter.median(array2);
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[length / 2], array2[length / 2]);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < length / 2; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) <= 0);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = length / 2 + 1; i < length; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) >= 0);
-            }
-
-            // Check median value
-            final var otherMedian = ((array[length / 2 - 1] + array[length / 2]) / 2);
-            assertEquals(otherMedian, median);
-        }
-    }
-
-    @Test
-    void testMedianFloatsOddLength2() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            if (length % 2 == 0) {
-                length++;
-            }
-
-            final var array = new Float[length];
-
-            // set random values into array of bytes
-            for (int i = 0; i < length; i++) {
-                array[i] = (float) randomizer.nextInt(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Float>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 and elements greater than element at
-            // length / 2 because selection is done at length / 2
-            final var median = sorter.median(array2);
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[length / 2], array2[length / 2]);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < length / 2; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) <= 0);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = length / 2 + 1; i < length; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) >= 0);
-            }
-
-            // Check that median value
-            final var otherMedian = array[length / 2];
-            assertEquals(otherMedian, median);
-        }
-    }
-
-    @Test
-    void testMedianFloatsEvenLength2() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            if (length % 2 != 0) {
-                length++;
-            }
-
-            final var array = new Float[length];
-
-            // set random values into array of bytes
-            for (int i = 0; i < length; i++) {
-                array[i] = (float) randomizer.nextInt(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Float>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 and elements greater than element at
-            // length / 2 because selection is done at length / 2
-            final var median = sorter.median(array2);
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[length / 2], array2[length / 2]);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < length / 2; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) <= 0);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = length / 2 + 1; i < length; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) >= 0);
-            }
-
-            // Check median value
-            final var otherMedian = ((array[length / 2 - 1] + array[length / 2]) / 2);
-            assertEquals(otherMedian, median);
-        }
-    }
-
-    @Test
-    void testMedianDoublesOddLength2() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            if (length % 2 == 0) {
-                length++;
-            }
-
-            final var array = new Double[length];
-
-            // set random values into array of bytes
-            for (int i = 0; i < length; i++) {
-                array[i] = (double) randomizer.nextInt(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Double>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 and elements greater than element at
-            // length / 2 because selection is done at length / 2
-            final var median = sorter.median(array2);
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[length / 2], array2[length / 2]);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < length / 2; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) <= 0);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = length / 2 + 1; i < length; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) >= 0);
-            }
-
-            // Check that median value
-            final var otherMedian = array[length / 2];
-            assertEquals(otherMedian, median);
-        }
-    }
-
-    @Test
-    void testMedianDoublesEvenLength2() throws SortingException {
-        for (int t = 0; t < TIMES; t++) {
-            final var randomizer = new UniformRandomizer();
-
-            var length = randomizer.nextInt(MIN_LENGTH, MAX_LENGTH);
-            if (length % 2 != 0) {
-                length++;
-            }
-
-            final var array = new Double[length];
-
-            // set random values into array of bytes
-            for (int i = 0; i < length; i++) {
-                array[i] = (double) randomizer.nextInt(MIN_VALUE, MAX_VALUE);
-            }
-
-            final var array2 = Arrays.copyOf(array, length);
-
-            final var sorter = Sorter.<Double>create();
-
-            // sort original array
-            sorter.sort(array);
-
-            // after median computation array2 will contain elements smaller than
-            // element at length / 2 and elements greater than element at
-            // length / 2 because selection is done at length / 2
-            final var median = sorter.median(array2);
-
-            // for that reason element at length / 2 is the same on sorted and
-            // selected arrays
-            assertEquals(array[length / 2], array2[length / 2]);
-
-            // check that elements in array2[0] ... array2[pos - 1] are lower
-            // than selected value
-            for (int i = 0; i < length / 2; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) <= 0);
-            }
-
-            // check that elements int array2[pos + 1] ... array2[length - 1] are
-            // greater than selected value
-            for (int i = length / 2 + 1; i < length; i++) {
-                assertTrue(array2[i].compareTo(array[length / 2]) >= 0);
-            }
-
-            // Check median value
-            final var otherMedian = ((array[length / 2 - 1] + array[length / 2]) / 2);
-            assertEquals(otherMedian, median);
-        }
+    /**
+     * Returns a copy of provided array where only the elements within a range are sorted.
+     *
+     * @param array     array to be copied.
+     * @param fromIndex index where sorting starts (inclusive).
+     * @param toIndex   index where sorting stops (exclusive).
+     * @param <T>       type of the elements.
+     * @return copy with a sorted range.
+     */
+    private static <T extends Comparable<T>> T[] sortedCopy(final T[] array, final int fromIndex, final int toIndex) {
+        final var sorted = Arrays.copyOf(array, array.length);
+        Arrays.sort(sorted, fromIndex, toIndex);
+        return sorted;
     }
 
-    private static class AverageableDate implements ComparableAndAverageable<AverageableDate> {
+    /**
+     * Date that can be compared and averaged with other dates.
+     */
+    private static final class AverageableDate implements ComparableAndAverageable<AverageableDate> {
 
+        /**
+         * Wrapped date.
+         */
         private final Date date;
 
-        public AverageableDate(final Date date) {
-            this.date = date;
+        /**
+         * Constructor.
+         *
+         * @param value date to be wrapped.
+         */
+        AverageableDate(final Date value) {
+            this.date = value;
         }
 
+        /**
+         * Averages this instance with another one.
+         *
+         * @param other other instance to be averaged with.
+         * @return an instance whose date is the mean of both dates.
+         */
         @Override
-        public AverageableDate averageWith(AverageableDate other) {
+        public AverageableDate averageWith(final AverageableDate other) {
             return new AverageableDate(new Date((date.getTime() + other.date.getTime()) / 2));
         }
 
+        /**
+         * Compares this instance with another one.
+         *
+         * @param o other instance to be compared with.
+         * @return a negative value, zero or a positive value if this date is respectively before, equal to or
+         * after the other one.
+         */
         @Override
-        public int compareTo(AverageableDate o) {
+        public int compareTo(final AverageableDate o) {
             return date.compareTo(o.date);
         }
 
+        /**
+         * Indicates whether another object represents the same date.
+         *
+         * @param o other object.
+         * @return true if both instances wrap equal dates, false otherwise.
+         */
         @Override
-        public boolean equals(Object o) {
+        public boolean equals(final Object o) {
             if (this == o) {
                 return true;
             }
@@ -3370,10 +2333,15 @@ class SorterTest {
                 return false;
             }
 
-            AverageableDate that = (AverageableDate) o;
+            final var that = (AverageableDate) o;
             return date.equals(that.date);
         }
 
+        /**
+         * Gets the hash code of this instance.
+         *
+         * @return hash code.
+         */
         @Override
         public int hashCode() {
             return Objects.hash(date);

@@ -12,7 +12,7 @@ public source lives under `src/main/java/com/irurueta/sorting`, and every class 
 ## Common commands
 
 ```bash
-mvn test          # run unit tests (Surefire)
+mvn test          # run unit tests (Surefire; Mockito is a test dependency, its agent is wired in the argLine)
 mvn package        # build the JAR, run tests, generate JaCoCo coverage
 mvn site           # generate Checkstyle/PMD/SpotBugs/Javadoc/coverage reports
 ```
@@ -21,12 +21,12 @@ Run a single test class or method with Surefire's `-Dtest` filter:
 
 ```bash
 mvn test -Dtest=QuicksortSorterTest
-mvn test -Dtest=QuicksortSorterTest#testSortWithComparator
+mvn test -Dtest=QuicksortSorterTest#sort_whenDoubleArrayRange_sortsRangeAscending
 ```
 
 Static analysis (Checkstyle with the project's `checkstyle.xml`, PMD, PMD's CPD copy/paste detector and SpotBugs)
-is enforced by the `check` goals bound to the `verify` phase of `pom.xml`, so `mvn verify` fails on any finding. They
-can also be run explicitly:
+is enforced by the `check` goals bound to the `verify` phase of `pom.xml`, so `mvn verify` fails on any finding.
+Checkstyle covers both main and test sources (`includeTestSourceDirectory`). They can also be run explicitly:
 
 ```bash
 mvn checkstyle:check
@@ -102,3 +102,21 @@ When adding a new sorting algorithm, follow the existing pattern: extend `Sorter
   using `com.irurueta.statistics.UniformRandomizer` (test-scope dependency) rather than fixed fixtures — see
   `QuicksortSorterTest` for the pattern (random array length/bounds, assert sortedness, assert exceptions on invalid
   `fromIndex`/`toIndex`).
+
+## Coding conventions
+
+The source of truth is `.claude/skills/iru-java-code-one-task/reference/` (`class-member-ordering.md`, `code-style.md`,
+`mandatory-rules.md`, `testing.md`). Summary of what must be preserved, on main and test sources alike:
+
+- **Member ordering**: constants, static fields, instance fields, constructors, methods, nested types; each band from
+  `public` to `private`; all overloads of one name are contiguous (abstract and concrete together). Enforced by
+  Checkstyle `DeclarationOrder`, `OverloadMethodsDeclarationOrder` and `InnerTypeLast`.
+- **Type inference**: `final var` for every inferable local and `for (var i = ...)` loop variable; explicit types
+  only for uninitialised locals (the Numerical Recipes algorithm locals) or where `var` would change the type.
+- **Test names**: `method_whenCondition_expectedResult` (e.g. `sort_whenDoubleArrayRange_sortsRangeAscending`), with
+  the `constructor` prefix for constructors; one behaviour per test method.
+- **Test documentation and style**: Javadoc on every test class, method, field, constant and helper; `final`
+  parameters; meaningful literals as named `private static final` constants; shared fixtures in private helpers
+  placed after the tests.
+- **Test tooling**: JUnit `Assertions` only; Mockito mocks/spies instead of hand-written fakes (the abstract `Sorter`
+  is tested through `mock(Sorter.class, CALLS_REAL_METHODS)`).

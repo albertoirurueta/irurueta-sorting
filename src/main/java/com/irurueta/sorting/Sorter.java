@@ -67,34 +67,6 @@ public abstract class Sorter<T> {
      * array[i - 1] < array[i]} for any valid i.
      * This method modifies provided array so that
      * after execution of this method array elements are ordered.
-     * An array containing the original indices where elements were
-     * located is returned so that other arrays or collections can be kept
-     * in the same order.
-     *
-     * @param array      Array to be sorted. After execution of this method
-     *                   elements in array between fromIndex (inclusive) and toIndex
-     *                   (exclusive) are modified so that they are on ascending order.
-     * @param fromIndex  Index were sorting starts (inclusive).
-     * @param toIndex    Index were sorting stops (exclusive).
-     * @param comparator Determines whether an element is greater or lower
-     *                   than another one.
-     * @return Array containing original location of elements that have been
-     * sorted. Only elements between fromIndex (inclusive) and toIndex
-     * (exclusive) are modified, the remaining ones are kept in natural
-     * order.
-     * @throws SortingException               If for some reason sorting fails.
-     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
-     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
-     *                                        {@code toIndex > array.length}.
-     */
-    public abstract int[] sortWithIndices(T[] array, int fromIndex, int toIndex,
-                                          Comparator<T> comparator) throws SortingException;
-
-    /**
-     * Sorts provided array in ascending order so that {@code
-     * array[i - 1] < array[i]} for any valid i.
-     * This method modifies provided array so that
-     * after execution of this method array elements are ordered.
      *
      * @param array     Array to be sorted. After execution of this method
      *                  elements in array between fromIndex (inclusive) and toIndex
@@ -107,32 +79,6 @@ public abstract class Sorter<T> {
      *                                        {@code toIndex > array.length}.
      */
     public abstract void sort(double[] array, int fromIndex, int toIndex)
-            throws SortingException;
-
-    /**
-     * Sorts provided array in ascending order so that {@code
-     * array[i - 1] < array[i]} for any valid i.
-     * This method modifies provided array so that
-     * after execution of this method array elements are ordered.
-     * An array containing the original indices where elements were
-     * located is returned so that other arrays or collections can be kept
-     * in the same order.
-     *
-     * @param array     Array to be sorted. After execution of this method
-     *                  elements in array between fromIndex (inclusive) and toIndex
-     *                  (exclusive) are modified so that they are on ascending order.
-     * @param fromIndex Index were sorting starts (inclusive).
-     * @param toIndex   Index were sorting stops (exclusive).
-     * @return Array containing original location of elements that have been
-     * sorted. Only elements between fromIndex (inclusive) and toIndex
-     * (exclusive) are modified, the remaining ones are kept in natural
-     * order.
-     * @throws SortingException               If for some reason sorting fails.
-     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
-     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
-     *                                        {@code toIndex > array.length}.
-     */
-    public abstract int[] sortWithIndices(double[] array, int fromIndex, int toIndex)
             throws SortingException;
 
     /**
@@ -158,32 +104,6 @@ public abstract class Sorter<T> {
      * array[i - 1] < array[i]} for any valid i.
      * This method modifies provided array so that
      * after execution of this method array elements are ordered.
-     * An array containing the original indices where elements were
-     * located is returned so that other arrays or collections can be kept
-     * in the same order.
-     *
-     * @param array     Array to be sorted. After execution of this method
-     *                  elements in array between fromIndex (inclusive) and toIndex
-     *                  (exclusive) are modified so that they are on ascending order.
-     * @param fromIndex Index were sorting starts (inclusive).
-     * @param toIndex   Index were sorting stops (exclusive).
-     * @return Array containing original location of elements that have been
-     * sorted. Only elements between fromIndex (inclusive) and toIndex
-     * (exclusive) are modified, the remaining ones are kept in natural
-     * order.
-     * @throws SortingException               If for some reason sorting fails.
-     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
-     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
-     *                                        {@code toIndex > array.length}.
-     */
-    public abstract int[] sortWithIndices(float[] array, int fromIndex, int toIndex)
-            throws SortingException;
-
-    /**
-     * Sorts provided array in ascending order so that {@code
-     * array[i - 1] < array[i]} for any valid i.
-     * This method modifies provided array so that
-     * after execution of this method array elements are ordered.
      *
      * @param array     Array to be sorted. After execution of this method
      *                  elements in array between fromIndex (inclusive) and toIndex
@@ -202,32 +122,6 @@ public abstract class Sorter<T> {
      * array[i - 1] < array[i]} for any valid i.
      * This method modifies provided array so that
      * after execution of this method array elements are ordered.
-     * An array containing the original indices where elements were
-     * located is returned so that other arrays or collections can be kept
-     * in the same order.
-     *
-     * @param array     Array to be sorted. After execution of this method
-     *                  elements in array between fromIndex (inclusive) and toIndex
-     *                  (exclusive) are modified so that they are on ascending order.
-     * @param fromIndex Index were sorting starts (inclusive).
-     * @param toIndex   Index were sorting stops (exclusive).
-     * @return Array containing original location of elements that have been
-     * sorted. Only elements between fromIndex (inclusive) and toIndex
-     * (exclusive) are modified, the remaining ones are kept in natural
-     * order.
-     * @throws SortingException               If for some reason sorting fails.
-     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
-     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
-     *                                        {@code toIndex > array.length}.
-     */
-    public abstract int[] sortWithIndices(int[] array, int fromIndex, int toIndex)
-            throws SortingException;
-
-    /**
-     * Sorts provided array in ascending order so that {@code
-     * array[i - 1] < array[i]} for any valid i.
-     * This method modifies provided array so that
-     * after execution of this method array elements are ordered.
      *
      * @param array     Array to be sorted. After execution of this method
      *                  elements in array between fromIndex (inclusive) and toIndex
@@ -240,32 +134,6 @@ public abstract class Sorter<T> {
      *                                        {@code toIndex > array.length}.
      */
     public abstract void sort(long[] array, int fromIndex, int toIndex) throws SortingException;
-
-    /**
-     * Sorts provided array in ascending order so that {@code
-     * array[i - 1] < array[i]} for any valid i.
-     * This method modifies provided array so that
-     * after execution of this method array elements are ordered.
-     * An array containing the original indices where elements were
-     * located is returned so that other arrays or collections can be kept
-     * in the same order.
-     *
-     * @param array     Array to be sorted. After execution of this method
-     *                  elements in array between fromIndex (inclusive) and toIndex
-     *                  (exclusive) are modified so that they are on ascending order.
-     * @param fromIndex Index were sorting starts (inclusive).
-     * @param toIndex   Index were sorting stops (exclusive).
-     * @return Array containing original location of elements that have been
-     * sorted. Only elements between fromIndex (inclusive) and toIndex
-     * (exclusive) are modified, the remaining ones are kept in natural
-     * order.
-     * @throws SortingException               If for some reason sorting fails.
-     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
-     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
-     *                                        {@code toIndex > array.length}.
-     */
-    public abstract int[] sortWithIndices(long[] array, int fromIndex, int toIndex)
-            throws SortingException;
 
     /**
      * Sorts provided array of {@link Comparable} in ascending order so that
@@ -398,6 +266,137 @@ public abstract class Sorter<T> {
         sort(array, 0, array.length);
     }
 
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] < array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array      Array to be sorted. After execution of this method
+     *                   elements in array between fromIndex (inclusive) and toIndex
+     *                   (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex  Index were sorting starts (inclusive).
+     * @param toIndex    Index were sorting stops (exclusive).
+     * @param comparator Determines whether an element is greater or lower
+     *                   than another one.
+     * @return Array containing original location of elements that have been
+     * sorted. Only elements between fromIndex (inclusive) and toIndex
+     * (exclusive) are modified, the remaining ones are kept in natural
+     * order.
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
+     *                                        {@code toIndex > array.length}.
+     */
+    public abstract int[] sortWithIndices(T[] array, int fromIndex, int toIndex,
+                                          Comparator<T> comparator) throws SortingException;
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] < array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return Array containing original location of elements that have been
+     * sorted. Only elements between fromIndex (inclusive) and toIndex
+     * (exclusive) are modified, the remaining ones are kept in natural
+     * order.
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
+     *                                        {@code toIndex > array.length}.
+     */
+    public abstract int[] sortWithIndices(double[] array, int fromIndex, int toIndex)
+            throws SortingException;
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] < array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return Array containing original location of elements that have been
+     * sorted. Only elements between fromIndex (inclusive) and toIndex
+     * (exclusive) are modified, the remaining ones are kept in natural
+     * order.
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
+     *                                        {@code toIndex > array.length}.
+     */
+    public abstract int[] sortWithIndices(float[] array, int fromIndex, int toIndex)
+            throws SortingException;
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] < array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return Array containing original location of elements that have been
+     * sorted. Only elements between fromIndex (inclusive) and toIndex
+     * (exclusive) are modified, the remaining ones are kept in natural
+     * order.
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
+     *                                        {@code toIndex > array.length}.
+     */
+    public abstract int[] sortWithIndices(int[] array, int fromIndex, int toIndex)
+            throws SortingException;
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] < array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return Array containing original location of elements that have been
+     * sorted. Only elements between fromIndex (inclusive) and toIndex
+     * (exclusive) are modified, the remaining ones are kept in natural
+     * order.
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
+     *                                        {@code toIndex > array.length}.
+     */
+    public abstract int[] sortWithIndices(long[] array, int fromIndex, int toIndex)
+            throws SortingException;
 
     /**
      * Sorts provided array of {@link Comparable} in ascending order so that
@@ -1447,7 +1446,7 @@ public abstract class Sorter<T> {
             // value2 is the previously ordered element of v, which is the maximum
             // element within v(0) ... v(pos1 - 1)
             var value2 = array[fromIndex];
-            for (int i = 1; i < pos1; i++) {
+            for (var i = 1; i < pos1; i++) {
                 final var value3 = array[i + fromIndex];
                 if (comparator.compare(value3, value2) > 0) {
                     value2 = value3;
@@ -1626,7 +1625,7 @@ public abstract class Sorter<T> {
 
         checkRange(fromIndex, toIndex, array.length);
 
-        final int length = toIndex - fromIndex;
+        final var length = toIndex - fromIndex;
         final var pos1 = length / 2;
 
         // select pos1 ordered element of v and modifies v so that
@@ -1695,7 +1694,7 @@ public abstract class Sorter<T> {
     protected int[] getInitialIndicesVector(final int length) {
         final var out = new int[length];
 
-        for (int i = 0; i < length; i++) {
+        for (var i = 0; i < length; i++) {
             out[i] = i;
         }
 

@@ -91,6 +91,32 @@ When adding a new sorting algorithm, follow the existing pattern: extend `Sorter
 `toIndex` overloads for each primitive type plus the `T[]`/`Comparator<T>` variant, implement `getMethod()`, add a
 `SortingMethod` enum value, and wire it into `Sorter.create(SortingMethod)`.
 
+## irurueta dependencies
+
+This library belongs to the `com.irurueta` family, so the source code of its irurueta dependencies must be taken into
+account: reuse what already exists there instead of reimplementing it.
+
+- Before implementing an algorithm, data structure or utility, search the sources of the declared irurueta
+  dependencies for an existing implementation.
+- When one covers the need, reuse it (call it, extend it) instead of reimplementing it here.
+- Respect each dependency's scope: test-scope code may only be reused from `src/test`; main sources must not gain a
+  dependency just to reuse code. Adding a new irurueta dependency is a decision to raise with the user (consistent
+  with "no new runtime dependency" in the coding-conventions reference).
+
+The sources are published on Maven Central as `<artifactId>-<version>-sources.jar`, next to each binary, under group
+`com.irurueta`. Download them for the exact versions declared in `pom.xml`; they land in
+`~/.m2/repository/com/irurueta/<artifactId>/<version>/` and can be read without extracting them:
+
+```bash
+mvn dependency:sources
+unzip -l ~/.m2/repository/com/irurueta/<artifactId>/<version>/<artifactId>-<version>-sources.jar
+unzip -p ~/.m2/repository/com/irurueta/<artifactId>/<version>/<artifactId>-<version>-sources.jar <path>
+```
+
+Current irurueta dependencies (keep in sync with `pom.xml` when one is added, removed or rescoped):
+
+- `com.irurueta:irurueta-statistics:1.4.2` — test scope (e.g. `UniformRandomizer` for randomized tests).
+
 ## Code style
 
 - Checkstyle (`checkstyle.xml`) enforces: 120-char line length, no tabs, full Javadoc on every type/method/field

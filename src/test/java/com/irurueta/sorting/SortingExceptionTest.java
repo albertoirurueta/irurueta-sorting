@@ -16,23 +16,68 @@
 package com.irurueta.sorting;
 
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-
+/**
+ * Tests {@link SortingException}.
+ */
 class SortingExceptionTest {
 
+    /**
+     * Message used to build exceptions.
+     */
+    private static final String MESSAGE = "message";
+
+    /**
+     * Message of the cause exception.
+     */
+    private static final String CAUSE_MESSAGE = "cause message";
+
+    /**
+     * Verifies that an exception built without arguments has neither message nor cause.
+     */
     @Test
-    void testConstructor() {
-        var ex = new SortingException();
-        assertNotNull(ex);
+    void constructor_whenNoArguments_createsExceptionWithoutMessage() {
+        final var ex = new SortingException();
 
-        ex = new SortingException("message");
-        assertNotNull(ex);
+        assertNull(ex.getMessage());
+        assertNull(ex.getCause());
+    }
 
-        ex = new SortingException(new Exception());
-        assertNotNull(ex);
+    /**
+     * Verifies that an exception built with a message keeps it and has no cause.
+     */
+    @Test
+    void constructor_whenMessage_keepsMessage() {
+        final var ex = new SortingException(MESSAGE);
 
-        ex = new SortingException("message", new Exception());
-        assertNotNull(ex);
+        assertEquals(MESSAGE, ex.getMessage());
+        assertNull(ex.getCause());
+    }
+
+    /**
+     * Verifies that an exception built with a message and a cause keeps both.
+     */
+    @Test
+    void constructor_whenMessageAndCause_keepsBoth() {
+        final var cause = new Exception(CAUSE_MESSAGE);
+        final var ex = new SortingException(MESSAGE, cause);
+
+        assertEquals(MESSAGE, ex.getMessage());
+        assertSame(cause, ex.getCause());
+    }
+
+    /**
+     * Verifies that an exception built with a cause keeps it and derives its message from it.
+     */
+    @Test
+    void constructor_whenCause_keepsCause() {
+        final var cause = new Exception(CAUSE_MESSAGE);
+        final var ex = new SortingException(cause);
+
+        assertSame(cause, ex.getCause());
+        assertEquals(cause.toString(), ex.getMessage());
     }
 }

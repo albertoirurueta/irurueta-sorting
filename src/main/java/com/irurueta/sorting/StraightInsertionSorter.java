@@ -52,12 +52,7 @@ public class StraightInsertionSorter<T> extends Sorter<T> {
     @Override
     public void sort(final T[] array, final int fromIndex, final int toIndex, final Comparator<T> comparator) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
         if (fromIndex == toIndex) {
             return;
         }
@@ -65,7 +60,7 @@ public class StraightInsertionSorter<T> extends Sorter<T> {
         T a;
         int i;
 
-        for (int j = fromIndex + 1; j < toIndex; j++) {
+        for (var j = fromIndex + 1; j < toIndex; j++) {
             // Pick out each element in turn
             a = array[j];
 
@@ -73,6 +68,178 @@ public class StraightInsertionSorter<T> extends Sorter<T> {
 
             // look for the place to insert it
             while (i > fromIndex && comparator.compare(array[i - 1], a) > 0) {
+                array[i] = array[i - 1];
+                i--;
+            }
+
+            // Insert it
+            array[i] = a;
+        }
+    }
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] < array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
+     *                                        {@code toIndex > array.length}.
+     */
+    @Override
+    public void sort(final double[] array, final int fromIndex, final int toIndex) {
+
+        checkRange(fromIndex, toIndex, array.length);
+        if (fromIndex == toIndex) {
+            return;
+        }
+
+        double a;
+        int i;
+
+        for (var j = fromIndex + 1; j < toIndex; j++) {
+            // Pick out each element in turn
+            a = array[j];
+
+            i = j;
+
+            // look for the place to insert it
+            while (i > fromIndex && array[i - 1] > a) {
+                array[i] = array[i - 1];
+                i--;
+            }
+
+            // Insert it
+            array[i] = a;
+        }
+    }
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] < array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
+     *                                        {@code toIndex > array.length}.
+     */
+    @Override
+    public void sort(final float[] array, final int fromIndex, final int toIndex) {
+
+        checkRange(fromIndex, toIndex, array.length);
+        if (fromIndex == toIndex) {
+            return;
+        }
+
+        float a;
+        int i;
+
+        for (var j = fromIndex + 1; j < toIndex; j++) {
+            // Pick out each element in turn
+            a = array[j];
+
+            i = j;
+
+            // look for the place to insert it
+            while (i > fromIndex && array[i - 1] > a) {
+                array[i] = array[i - 1];
+                i--;
+            }
+
+            // Insert it
+            array[i] = a;
+        }
+    }
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] < array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
+     *                                        {@code toIndex > array.length}.
+     */
+    @Override
+    public void sort(final int[] array, final int fromIndex, final int toIndex) {
+
+        checkRange(fromIndex, toIndex, array.length);
+        if (fromIndex == toIndex) {
+            return;
+        }
+
+        int a;
+        int i;
+
+        for (var j = fromIndex + 1; j < toIndex; j++) {
+            // Pick out each element in turn
+            a = array[j];
+
+            i = j;
+
+            // look for the place to insert it
+            while (i > fromIndex && array[i - 1] > a) {
+                array[i] = array[i - 1];
+                i--;
+            }
+
+            // Insert it
+            array[i] = a;
+        }
+    }
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] < array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
+     *                                        {@code toIndex > array.length}.
+     */
+    @Override
+    public void sort(final long[] array, final int fromIndex, final int toIndex) {
+
+        checkRange(fromIndex, toIndex, array.length);
+        if (fromIndex == toIndex) {
+            return;
+        }
+
+        long a;
+        int i;
+
+        for (var j = fromIndex + 1; j < toIndex; j++) {
+            // Pick out each element in turn
+            a = array[j];
+
+            i = j;
+
+            // look for the place to insert it
+            while (i > fromIndex && array[i - 1] > a) {
                 array[i] = array[i - 1];
                 i--;
             }
@@ -110,14 +277,9 @@ public class StraightInsertionSorter<T> extends Sorter<T> {
     public int[] sortWithIndices(final T[] array, final int fromIndex, final int toIndex,
                                  final Comparator<T> comparator) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
-        final int[] indices = getInitialIndicesVector(array.length);
+        final var indices = getInitialIndicesVector(array.length);
         if (fromIndex == toIndex) {
             return indices;
         }
@@ -126,7 +288,7 @@ public class StraightInsertionSorter<T> extends Sorter<T> {
         int b;
         T a;
 
-        for (int j = fromIndex + 1; j < toIndex; j++) {
+        for (var j = fromIndex + 1; j < toIndex; j++) {
             // Pick out each element in turn
             a = array[j];
             b = indices[j];
@@ -146,64 +308,6 @@ public class StraightInsertionSorter<T> extends Sorter<T> {
         }
 
         return indices;
-    }
-
-    /**
-     * Returns sorting method of this class.
-     *
-     * @return Sorting method.
-     */
-    @Override
-    public SortingMethod getMethod() {
-        return SortingMethod.STRAIGHT_INSERTION_SORTING_METHOD;
-    }
-
-    /**
-     * Sorts provided array in ascending order so that {@code
-     * array[i - 1] < array[i]} for any valid i.
-     * This method modifies provided array so that
-     * after execution of this method array elements are ordered.
-     *
-     * @param array     Array to be sorted. After execution of this method
-     *                  elements in array between fromIndex (inclusive) and toIndex
-     *                  (exclusive) are modified so that they are on ascending order.
-     * @param fromIndex Index were sorting starts (inclusive).
-     * @param toIndex   Index were sorting stops (exclusive).
-     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
-     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
-     *                                        {@code toIndex > array.length}.
-     */
-    @Override
-    public void sort(final double[] array, final int fromIndex, final int toIndex) {
-
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
-        if (fromIndex == toIndex) {
-            return;
-        }
-
-        double a;
-        int i;
-
-        for (int j = fromIndex + 1; j < toIndex; j++) {
-            // Pick out each element in turn
-            a = array[j];
-
-            i = j;
-
-            // look for the place to insert it
-            while (i > fromIndex && array[i - 1] > a) {
-                array[i] = array[i - 1];
-                i--;
-            }
-
-            // Insert it
-            array[i] = a;
-        }
     }
 
     /**
@@ -231,14 +335,9 @@ public class StraightInsertionSorter<T> extends Sorter<T> {
     @Override
     public int[] sortWithIndices(final double[] array, final int fromIndex, final int toIndex) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
-        final int[] indices = getInitialIndicesVector(array.length);
+        final var indices = getInitialIndicesVector(array.length);
         if (fromIndex == toIndex) {
             return indices;
         }
@@ -247,7 +346,7 @@ public class StraightInsertionSorter<T> extends Sorter<T> {
         int b;
         double a;
 
-        for (int j = fromIndex + 1; j < toIndex; j++) {
+        for (var j = fromIndex + 1; j < toIndex; j++) {
             // Pick out each element in turn
             a = array[j];
             b = indices[j];
@@ -267,54 +366,6 @@ public class StraightInsertionSorter<T> extends Sorter<T> {
         }
 
         return indices;
-    }
-
-    /**
-     * Sorts provided array in ascending order so that {@code
-     * array[i - 1] < array[i]} for any valid i.
-     * This method modifies provided array so that
-     * after execution of this method array elements are ordered.
-     *
-     * @param array     Array to be sorted. After execution of this method
-     *                  elements in array between fromIndex (inclusive) and toIndex
-     *                  (exclusive) are modified so that they are on ascending order.
-     * @param fromIndex Index were sorting starts (inclusive).
-     * @param toIndex   Index were sorting stops (exclusive).
-     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
-     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
-     *                                        {@code toIndex > array.length}.
-     */
-    @Override
-    public void sort(final float[] array, final int fromIndex, final int toIndex) {
-
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
-        if (fromIndex == toIndex) {
-            return;
-        }
-
-        float a;
-        int i;
-
-        for (int j = fromIndex + 1; j < toIndex; j++) {
-            // Pick out each element in turn
-            a = array[j];
-
-            i = j;
-
-            // look for the place to insert it
-            while (i > fromIndex && array[i - 1] > a) {
-                array[i] = array[i - 1];
-                i--;
-            }
-
-            // Insert it
-            array[i] = a;
-        }
     }
 
     /**
@@ -342,14 +393,9 @@ public class StraightInsertionSorter<T> extends Sorter<T> {
     @Override
     public int[] sortWithIndices(final float[] array, final int fromIndex, final int toIndex) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
-        final int[] indices = getInitialIndicesVector(array.length);
+        final var indices = getInitialIndicesVector(array.length);
         if (fromIndex == toIndex) {
             return indices;
         }
@@ -358,7 +404,7 @@ public class StraightInsertionSorter<T> extends Sorter<T> {
         int b;
         float a;
 
-        for (int j = fromIndex + 1; j < toIndex; j++) {
+        for (var j = fromIndex + 1; j < toIndex; j++) {
             // Pick out each element in turn
             a = array[j];
             b = indices[j];
@@ -378,54 +424,6 @@ public class StraightInsertionSorter<T> extends Sorter<T> {
         }
 
         return indices;
-    }
-
-    /**
-     * Sorts provided array in ascending order so that {@code
-     * array[i - 1] < array[i]} for any valid i.
-     * This method modifies provided array so that
-     * after execution of this method array elements are ordered.
-     *
-     * @param array     Array to be sorted. After execution of this method
-     *                  elements in array between fromIndex (inclusive) and toIndex
-     *                  (exclusive) are modified so that they are on ascending order.
-     * @param fromIndex Index were sorting starts (inclusive).
-     * @param toIndex   Index were sorting stops (exclusive).
-     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
-     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
-     *                                        {@code toIndex > array.length}.
-     */
-    @Override
-    public void sort(final int[] array, final int fromIndex, final int toIndex) {
-
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
-        if (fromIndex == toIndex) {
-            return;
-        }
-
-        int a;
-        int i;
-
-        for (int j = fromIndex + 1; j < toIndex; j++) {
-            // Pick out each element in turn
-            a = array[j];
-
-            i = j;
-
-            // look for the place to insert it
-            while (i > fromIndex && array[i - 1] > a) {
-                array[i] = array[i - 1];
-                i--;
-            }
-
-            // Insert it
-            array[i] = a;
-        }
     }
 
     /**
@@ -453,12 +451,7 @@ public class StraightInsertionSorter<T> extends Sorter<T> {
     @Override
     public int[] sortWithIndices(final int[] array, final int fromIndex, final int toIndex) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
         final var indices = getInitialIndicesVector(array.length);
         if (fromIndex == toIndex) {
@@ -469,7 +462,7 @@ public class StraightInsertionSorter<T> extends Sorter<T> {
         int b;
         int a;
 
-        for (int j = fromIndex + 1; j < toIndex; j++) {
+        for (var j = fromIndex + 1; j < toIndex; j++) {
             // Pick out each element in turn
             a = array[j];
             b = indices[j];
@@ -489,54 +482,6 @@ public class StraightInsertionSorter<T> extends Sorter<T> {
         }
 
         return indices;
-    }
-
-    /**
-     * Sorts provided array in ascending order so that {@code
-     * array[i - 1] < array[i]} for any valid i.
-     * This method modifies provided array so that
-     * after execution of this method array elements are ordered.
-     *
-     * @param array     Array to be sorted. After execution of this method
-     *                  elements in array between fromIndex (inclusive) and toIndex
-     *                  (exclusive) are modified so that they are on ascending order.
-     * @param fromIndex Index were sorting starts (inclusive).
-     * @param toIndex   Index were sorting stops (exclusive).
-     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
-     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
-     *                                        {@code toIndex > array.length}.
-     */
-    @Override
-    public void sort(final long[] array, final int fromIndex, final int toIndex) {
-
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
-        if (fromIndex == toIndex) {
-            return;
-        }
-
-        long a;
-        int i;
-
-        for (int j = fromIndex + 1; j < toIndex; j++) {
-            // Pick out each element in turn
-            a = array[j];
-
-            i = j;
-
-            // look for the place to insert it
-            while (i > fromIndex && array[i - 1] > a) {
-                array[i] = array[i - 1];
-                i--;
-            }
-
-            // Insert it
-            array[i] = a;
-        }
     }
 
     /**
@@ -564,12 +509,7 @@ public class StraightInsertionSorter<T> extends Sorter<T> {
     @Override
     public int[] sortWithIndices(final long[] array, final int fromIndex, final int toIndex) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
         final var indices = getInitialIndicesVector(array.length);
         if (fromIndex == toIndex) {
@@ -580,7 +520,7 @@ public class StraightInsertionSorter<T> extends Sorter<T> {
         int b;
         long a;
 
-        for (int j = fromIndex + 1; j < toIndex; j++) {
+        for (var j = fromIndex + 1; j < toIndex; j++) {
             // Pick out each element in turn
             a = array[j];
             b = indices[j];
@@ -600,5 +540,15 @@ public class StraightInsertionSorter<T> extends Sorter<T> {
         }
 
         return indices;
+    }
+
+    /**
+     * Returns sorting method of this class.
+     *
+     * @return Sorting method.
+     */
+    @Override
+    public SortingMethod getMethod() {
+        return SortingMethod.STRAIGHT_INSERTION_SORTING_METHOD;
     }
 }

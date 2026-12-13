@@ -15,6 +15,8 @@
  */
 package com.irurueta.sorting;
 
+// CPD-OFF: per-element-type (double, float, int, long) duplication is intentional to avoid boxing
+
 import java.util.Comparator;
 
 /**
@@ -52,12 +54,7 @@ public class HeapsortSorter<T> extends Sorter<T> {
     @Override
     public void sort(final T[] array, final int fromIndex, final int toIndex, final Comparator<T> comparator) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
         if (fromIndex == toIndex) {
             return;
         }
@@ -71,6 +68,146 @@ public class HeapsortSorter<T> extends Sorter<T> {
         for (i = n - 1; i > 0; i--) {
             swap(array, fromIndex, i + fromIndex);
             siftDown(array, 0, i - 1, comparator, fromIndex);
+        }
+    }
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] < array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
+     *                                        {@code toIndex > array.length}.
+     */
+    @Override
+    public void sort(final double[] array, final int fromIndex, final int toIndex) {
+
+        checkRange(fromIndex, toIndex, array.length);
+        if (fromIndex == toIndex) {
+            return;
+        }
+
+        int i;
+        final var n = toIndex - fromIndex;
+
+        for (i = n / 2 - 1; i >= 0; i--) {
+            siftDown(array, i, n - 1, fromIndex);
+        }
+        for (i = n - 1; i > 0; i--) {
+            swap(array, fromIndex, i + fromIndex);
+            siftDown(array, 0, i - 1, fromIndex);
+        }
+    }
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] < array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
+     *                                        {@code toIndex > array.length}.
+     */
+    @Override
+    public void sort(final float[] array, final int fromIndex, final int toIndex) {
+
+        checkRange(fromIndex, toIndex, array.length);
+        if (fromIndex == toIndex) {
+            return;
+        }
+
+        int i;
+        final var n = toIndex - fromIndex;
+
+        for (i = n / 2 - 1; i >= 0; i--) {
+            siftDown(array, i, n - 1, fromIndex);
+        }
+        for (i = n - 1; i > 0; i--) {
+            swap(array, fromIndex, i + fromIndex);
+            siftDown(array, 0, i - 1, fromIndex);
+        }
+    }
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] < array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
+     *                                        {@code toIndex > array.length}.
+     */
+    @Override
+    public void sort(final int[] array, final int fromIndex, final int toIndex) {
+
+        checkRange(fromIndex, toIndex, array.length);
+        if (fromIndex == toIndex) {
+            return;
+        }
+
+        int i;
+        final var n = toIndex - fromIndex;
+
+        for (i = n / 2 - 1; i >= 0; i--) {
+            siftDown(array, i, n - 1, fromIndex);
+        }
+        for (i = n - 1; i > 0; i--) {
+            swap(array, fromIndex, i + fromIndex);
+            siftDown(array, 0, i - 1, fromIndex);
+        }
+    }
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] < array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
+     *                                        {@code toIndex > array.length}.
+     */
+    @Override
+    public void sort(final long[] array, final int fromIndex, final int toIndex) {
+
+        checkRange(fromIndex, toIndex, array.length);
+        if (fromIndex == toIndex) {
+            return;
+        }
+
+        int i;
+        final var n = toIndex - fromIndex;
+
+        for (i = n / 2 - 1; i >= 0; i--) {
+            siftDown(array, i, n - 1, fromIndex);
+        }
+        for (i = n - 1; i > 0; i--) {
+            swap(array, fromIndex, i + fromIndex);
+            siftDown(array, 0, i - 1, fromIndex);
         }
     }
 
@@ -102,12 +239,7 @@ public class HeapsortSorter<T> extends Sorter<T> {
     public int[] sortWithIndices(final T[] array, final int fromIndex, final int toIndex,
                                  final Comparator<T> comparator) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
         final var indices = getInitialIndicesVector(array.length);
         if (fromIndex == toIndex) {
@@ -127,56 +259,6 @@ public class HeapsortSorter<T> extends Sorter<T> {
         }
 
         return indices;
-    }
-
-    /**
-     * Returns sorting method of this class.
-     *
-     * @return Sorting method.
-     */
-    @Override
-    public SortingMethod getMethod() {
-        return SortingMethod.HEAPSORT_SORTING_METHOD;
-    }
-
-    /**
-     * Sorts provided array in ascending order so that {@code
-     * array[i - 1] < array[i]} for any valid i.
-     * This method modifies provided array so that
-     * after execution of this method array elements are ordered.
-     *
-     * @param array     Array to be sorted. After execution of this method
-     *                  elements in array between fromIndex (inclusive) and toIndex
-     *                  (exclusive) are modified so that they are on ascending order.
-     * @param fromIndex Index were sorting starts (inclusive).
-     * @param toIndex   Index were sorting stops (exclusive).
-     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
-     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
-     *                                        {@code toIndex > array.length}.
-     */
-    @Override
-    public void sort(final double[] array, final int fromIndex, final int toIndex) {
-
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
-        if (fromIndex == toIndex) {
-            return;
-        }
-
-        int i;
-        final var n = toIndex - fromIndex;
-
-        for (i = n / 2 - 1; i >= 0; i--) {
-            siftDown(array, i, n - 1, fromIndex);
-        }
-        for (i = n - 1; i > 0; i--) {
-            swap(array, fromIndex, i + fromIndex);
-            siftDown(array, 0, i - 1, fromIndex);
-        }
     }
 
     /**
@@ -204,14 +286,9 @@ public class HeapsortSorter<T> extends Sorter<T> {
     @Override
     public int[] sortWithIndices(final double[] array, final int fromIndex, final int toIndex) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
-        final int[] indices = getInitialIndicesVector(array.length);
+        final var indices = getInitialIndicesVector(array.length);
         if (fromIndex == toIndex) {
             return indices;
         }
@@ -229,46 +306,6 @@ public class HeapsortSorter<T> extends Sorter<T> {
         }
 
         return indices;
-    }
-
-    /**
-     * Sorts provided array in ascending order so that {@code
-     * array[i - 1] < array[i]} for any valid i.
-     * This method modifies provided array so that
-     * after execution of this method array elements are ordered.
-     *
-     * @param array     Array to be sorted. After execution of this method
-     *                  elements in array between fromIndex (inclusive) and toIndex
-     *                  (exclusive) are modified so that they are on ascending order.
-     * @param fromIndex Index were sorting starts (inclusive).
-     * @param toIndex   Index were sorting stops (exclusive).
-     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
-     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
-     *                                        {@code toIndex > array.length}.
-     */
-    @Override
-    public void sort(final float[] array, final int fromIndex, final int toIndex) {
-
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
-        if (fromIndex == toIndex) {
-            return;
-        }
-
-        int i;
-        final var n = toIndex - fromIndex;
-
-        for (i = n / 2 - 1; i >= 0; i--) {
-            siftDown(array, i, n - 1, fromIndex);
-        }
-        for (i = n - 1; i > 0; i--) {
-            swap(array, fromIndex, i + fromIndex);
-            siftDown(array, 0, i - 1, fromIndex);
-        }
     }
 
     /**
@@ -296,12 +333,7 @@ public class HeapsortSorter<T> extends Sorter<T> {
     @Override
     public int[] sortWithIndices(final float[] array, final int fromIndex, final int toIndex) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
         final var indices = getInitialIndicesVector(array.length);
         if (fromIndex == toIndex) {
@@ -321,46 +353,6 @@ public class HeapsortSorter<T> extends Sorter<T> {
         }
 
         return indices;
-    }
-
-    /**
-     * Sorts provided array in ascending order so that {@code
-     * array[i - 1] < array[i]} for any valid i.
-     * This method modifies provided array so that
-     * after execution of this method array elements are ordered.
-     *
-     * @param array     Array to be sorted. After execution of this method
-     *                  elements in array between fromIndex (inclusive) and toIndex
-     *                  (exclusive) are modified so that they are on ascending order.
-     * @param fromIndex Index were sorting starts (inclusive).
-     * @param toIndex   Index were sorting stops (exclusive).
-     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
-     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
-     *                                        {@code toIndex > array.length}.
-     */
-    @Override
-    public void sort(final int[] array, final int fromIndex, final int toIndex) {
-
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
-        if (fromIndex == toIndex) {
-            return;
-        }
-
-        int i;
-        final var n = toIndex - fromIndex;
-
-        for (i = n / 2 - 1; i >= 0; i--) {
-            siftDown(array, i, n - 1, fromIndex);
-        }
-        for (i = n - 1; i > 0; i--) {
-            swap(array, fromIndex, i + fromIndex);
-            siftDown(array, 0, i - 1, fromIndex);
-        }
     }
 
     /**
@@ -388,14 +380,9 @@ public class HeapsortSorter<T> extends Sorter<T> {
     @Override
     public int[] sortWithIndices(final int[] array, final int fromIndex, final int toIndex) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
-        final int[] indices = getInitialIndicesVector(array.length);
+        final var indices = getInitialIndicesVector(array.length);
         if (fromIndex == toIndex) {
             return indices;
         }
@@ -413,46 +400,6 @@ public class HeapsortSorter<T> extends Sorter<T> {
         }
 
         return indices;
-    }
-
-    /**
-     * Sorts provided array in ascending order so that {@code
-     * array[i - 1] < array[i]} for any valid i.
-     * This method modifies provided array so that
-     * after execution of this method array elements are ordered.
-     *
-     * @param array     Array to be sorted. After execution of this method
-     *                  elements in array between fromIndex (inclusive) and toIndex
-     *                  (exclusive) are modified so that they are on ascending order.
-     * @param fromIndex Index were sorting starts (inclusive).
-     * @param toIndex   Index were sorting stops (exclusive).
-     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
-     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
-     *                                        {@code toIndex > array.length}.
-     */
-    @Override
-    public void sort(final long[] array, final int fromIndex, final int toIndex) {
-
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
-        if (fromIndex == toIndex) {
-            return;
-        }
-
-        int i;
-        final var n = toIndex - fromIndex;
-
-        for (i = n / 2 - 1; i >= 0; i--) {
-            siftDown(array, i, n - 1, fromIndex);
-        }
-        for (i = n - 1; i > 0; i--) {
-            swap(array, fromIndex, i + fromIndex);
-            siftDown(array, 0, i - 1, fromIndex);
-        }
     }
 
     /**
@@ -480,12 +427,7 @@ public class HeapsortSorter<T> extends Sorter<T> {
     @Override
     public int[] sortWithIndices(final long[] array, final int fromIndex, final int toIndex) {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
         final var indices = getInitialIndicesVector(array.length);
         if (fromIndex == toIndex) {
@@ -508,6 +450,16 @@ public class HeapsortSorter<T> extends Sorter<T> {
     }
 
     /**
+     * Returns sorting method of this class.
+     *
+     * @return Sorting method.
+     */
+    @Override
+    public SortingMethod getMethod() {
+        return SortingMethod.HEAPSORT_SORTING_METHOD;
+    }
+
+    /**
      * Internal method to reorder sub-array ra.
      *
      * @param ra         sub-array ra.
@@ -527,6 +479,118 @@ public class HeapsortSorter<T> extends Sorter<T> {
                 j++;
             }
             if (comparator.compare(a, ra[j + fromIndex]) >= 0) {
+                break;
+            }
+            ra[jold + fromIndex] = ra[j + fromIndex];
+            jold = j;
+            j = 2 * j + 1;
+        }
+        ra[jold + fromIndex] = a;
+    }
+
+    /**
+     * Internal method to reorder sub-array ra.
+     *
+     * @param ra        sub-array ra.
+     * @param l         l value.
+     * @param r         r value.
+     * @param fromIndex initial position.
+     */
+    private void siftDown(final double[] ra, final int l, final int r, final int fromIndex) {
+        int j;
+        int jold;
+        final var a = ra[l + fromIndex];
+        jold = l;
+        j = 2 * l + 1;
+        while (j <= r) {
+            if (j < r && ra[j + fromIndex] < ra[j + 1 + fromIndex]) {
+                j++;
+            }
+            if (a >= ra[j + fromIndex]) {
+                break;
+            }
+            ra[jold + fromIndex] = ra[j + fromIndex];
+            jold = j;
+            j = 2 * j + 1;
+        }
+        ra[jold + fromIndex] = a;
+    }
+
+    /**
+     * Internal method to reorder sub-array ra.
+     *
+     * @param ra        sub-array ra.
+     * @param l         l value.
+     * @param r         r value.
+     * @param fromIndex initial position.
+     */
+    private void siftDown(final float[] ra, final int l, final int r, final int fromIndex) {
+        int j;
+        int jold;
+        final var a = ra[l + fromIndex];
+        jold = l;
+        j = 2 * l + 1;
+        while (j <= r) {
+            if (j < r && ra[j + fromIndex] < ra[j + 1 + fromIndex]) {
+                j++;
+            }
+            if (a >= ra[j + fromIndex]) {
+                break;
+            }
+            ra[jold + fromIndex] = ra[j + fromIndex];
+            jold = j;
+            j = 2 * j + 1;
+        }
+        ra[jold + fromIndex] = a;
+    }
+
+    /**
+     * Internal method to reorder sub-array ra.
+     *
+     * @param ra        sub-array ra.
+     * @param l         l value.
+     * @param r         r value.
+     * @param fromIndex initial position.
+     */
+    private void siftDown(final int[] ra, final int l, final int r, final int fromIndex) {
+        int j;
+        int jold;
+        final var a = ra[l + fromIndex];
+        jold = l;
+        j = 2 * l + 1;
+        while (j <= r) {
+            if (j < r && ra[j + fromIndex] < ra[j + 1 + fromIndex]) {
+                j++;
+            }
+            if (a >= ra[j + fromIndex]) {
+                break;
+            }
+            ra[jold + fromIndex] = ra[j + fromIndex];
+            jold = j;
+            j = 2 * j + 1;
+        }
+        ra[jold + fromIndex] = a;
+    }
+
+    /**
+     * Internal method to reorder sub-array ra.
+     *
+     * @param ra        sub-array ra.
+     * @param l         l value.
+     * @param r         r value.
+     * @param fromIndex initial value.
+     */
+    private void siftDown(final long[] ra, final int l, final int r, final int fromIndex) {
+        int j;
+        int jold;
+        final var a = ra[l + fromIndex];
+        jold = l;
+        j = 2 * l + 1;
+        while (j <= r) {
+            if (j < r && ra[j + fromIndex] < ra[j + 1 + fromIndex]) {
+                j++;
+            }
+            if (a >= ra[j + fromIndex]) {
                 break;
             }
             ra[jold + fromIndex] = ra[j + fromIndex];
@@ -572,47 +636,6 @@ public class HeapsortSorter<T> extends Sorter<T> {
     }
 
     /**
-     * Swaps values in array of indices at locations posA and posB.
-     *
-     * @param indices array containing indices to be swapped.
-     * @param posA    Location to be swapped.
-     * @param posB    Location to be swapped.
-     */
-    private void swapIndices(final int[] indices, final int posA, final int posB) {
-        final var value = indices[posA];
-        indices[posA] = indices[posB];
-        indices[posB] = value;
-    }
-
-    /**
-     * Internal method to reorder sub-array ra.
-     *
-     * @param ra        sub-array ra.
-     * @param l         l value.
-     * @param r         r value.
-     * @param fromIndex initial position.
-     */
-    private void siftDown(final double[] ra, final int l, final int r, final int fromIndex) {
-        int j;
-        int jold;
-        final var a = ra[l + fromIndex];
-        jold = l;
-        j = 2 * l + 1;
-        while (j <= r) {
-            if (j < r && ra[j + fromIndex] < ra[j + 1 + fromIndex]) {
-                j++;
-            }
-            if (a >= ra[j + fromIndex]) {
-                break;
-            }
-            ra[jold + fromIndex] = ra[j + fromIndex];
-            jold = j;
-            j = 2 * j + 1;
-        }
-        ra[jold + fromIndex] = a;
-    }
-
-    /**
      * Internal method to reorder sub-array ra along with its corresponding
      * indices.
      *
@@ -643,34 +666,6 @@ public class HeapsortSorter<T> extends Sorter<T> {
         }
         ra[jold + fromIndex] = a;
         rb[jold + fromIndex] = b;
-    }
-
-    /**
-     * Internal method to reorder sub-array ra.
-     *
-     * @param ra        sub-array ra.
-     * @param l         l value.
-     * @param r         r value.
-     * @param fromIndex initial position.
-     */
-    private void siftDown(final float[] ra, final int l, final int r, final int fromIndex) {
-        int j;
-        int jold;
-        final var a = ra[l + fromIndex];
-        jold = l;
-        j = 2 * l + 1;
-        while (j <= r) {
-            if (j < r && ra[j + fromIndex] < ra[j + 1 + fromIndex]) {
-                j++;
-            }
-            if (a >= ra[j + fromIndex]) {
-                break;
-            }
-            ra[jold + fromIndex] = ra[j + fromIndex];
-            jold = j;
-            j = 2 * j + 1;
-        }
-        ra[jold + fromIndex] = a;
     }
 
     /**
@@ -707,34 +702,6 @@ public class HeapsortSorter<T> extends Sorter<T> {
     }
 
     /**
-     * Internal method to reorder sub-array ra.
-     *
-     * @param ra        sub-array ra.
-     * @param l         l value.
-     * @param r         r value.
-     * @param fromIndex initial position.
-     */
-    private void siftDown(final int[] ra, final int l, final int r, final int fromIndex) {
-        int j;
-        int jold;
-        final var a = ra[l + fromIndex];
-        jold = l;
-        j = 2 * l + 1;
-        while (j <= r) {
-            if (j < r && ra[j + fromIndex] < ra[j + 1 + fromIndex]) {
-                j++;
-            }
-            if (a >= ra[j + fromIndex]) {
-                break;
-            }
-            ra[jold + fromIndex] = ra[j + fromIndex];
-            jold = j;
-            j = 2 * j + 1;
-        }
-        ra[jold + fromIndex] = a;
-    }
-
-    /**
      * Internal method to reorder sub-array ra along with its corresponding
      * indices.
      *
@@ -765,34 +732,6 @@ public class HeapsortSorter<T> extends Sorter<T> {
         }
         ra[jold + fromIndex] = a;
         rb[jold + fromIndex] = b;
-    }
-
-    /**
-     * Internal method to reorder sub-array ra.
-     *
-     * @param ra        sub-array ra.
-     * @param l         l value.
-     * @param r         r value.
-     * @param fromIndex initial value.
-     */
-    private void siftDown(long[] ra, int l, int r, int fromIndex) {
-        int j;
-        int jold;
-        final var a = ra[l + fromIndex];
-        jold = l;
-        j = 2 * l + 1;
-        while (j <= r) {
-            if (j < r && ra[j + fromIndex] < ra[j + 1 + fromIndex]) {
-                j++;
-            }
-            if (a >= ra[j + fromIndex]) {
-                break;
-            }
-            ra[jold + fromIndex] = ra[j + fromIndex];
-            jold = j;
-            j = 2 * j + 1;
-        }
-        ra[jold + fromIndex] = a;
     }
 
     /**

@@ -16,54 +16,132 @@
 package com.irurueta.sorting;
 
 import org.junit.jupiter.api.Test;
-
-import java.util.logging.Level;
-import java.util.logging.Logger;
-
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
+/**
+ * Tests {@link BuildInfo}.
+ */
 class BuildInfoTest {
 
+    /**
+     * Expected group id of this library.
+     */
+    private static final String EXPECTED_GROUP_ID = "com.irurueta";
+
+    /**
+     * Expected artifact id of this library.
+     */
+    private static final String EXPECTED_ARTIFACT_ID = "irurueta-sorting";
+
+    /**
+     * Verifies that consecutive calls return the same cached singleton instance.
+     */
     @Test
-    void testGetInstance() {
+    void getInstance_whenCalledTwice_returnsSameInstance() {
         final var info1 = BuildInfo.getInstance();
         final var info2 = BuildInfo.getInstance();
 
+        assertNotNull(info1);
         assertSame(info1, info2);
     }
 
+    /**
+     * Verifies that the build timestamp is loaded from the properties file.
+     */
     @Test
-    void testGetters() {
+    void getBuildTimestamp_whenBuildInfoLoaded_returnsNonNullValue() {
+        final var info = BuildInfo.getInstance();
+
+        assertNotNull(info.getBuildTimestamp());
+    }
+
+    /**
+     * Verifies that the build timestamp getter returns defensive copies.
+     */
+    @Test
+    void getBuildTimestamp_whenCalledTwice_returnsEqualDefensiveCopies() {
+        final var info = BuildInfo.getInstance();
+
+        final var timestamp1 = info.getBuildTimestamp();
+        final var timestamp2 = info.getBuildTimestamp();
+
+        assertNotSame(timestamp1, timestamp2);
+        assertEquals(timestamp1, timestamp2);
+    }
+
+    /**
+     * Verifies that the group id is loaded from the properties file.
+     */
+    @Test
+    void getGroupId_whenBuildInfoLoaded_returnsGroupId() {
+        final var info = BuildInfo.getInstance();
+
+        assertEquals(EXPECTED_GROUP_ID, info.getGroupId());
+    }
+
+    /**
+     * Verifies that the artifact id is loaded from the properties file.
+     */
+    @Test
+    void getArtifactId_whenBuildInfoLoaded_returnsArtifactId() {
+        final var info = BuildInfo.getInstance();
+
+        assertEquals(EXPECTED_ARTIFACT_ID, info.getArtifactId());
+    }
+
+    /**
+     * Verifies that the version is loaded from the properties file and is not blank.
+     */
+    @Test
+    void getVersion_whenBuildInfoLoaded_returnsNonBlankValue() {
+        final var info = BuildInfo.getInstance();
+
+        final var version = info.getVersion();
+
+        assertNotNull(version);
+        assertFalse(version.isBlank());
+    }
+
+    /**
+     * Verifies that the build number getter can be read without failing, since it is only
+     * populated by CI builds.
+     */
+    @Test
+    void getBuildNumber_whenBuildInfoLoaded_doesNotFail() {
         final var info = BuildInfo.getInstance();
 
         final var buildNumber = info.getBuildNumber();
+
+        assertEquals(buildNumber, info.getBuildNumber());
+    }
+
+    /**
+     * Verifies that the commit getter can be read without failing, since it is only populated
+     * by CI builds.
+     */
+    @Test
+    void getCommit_whenBuildInfoLoaded_doesNotFail() {
+        final var info = BuildInfo.getInstance();
+
         final var commit = info.getCommit();
+
+        assertEquals(commit, info.getCommit());
+    }
+
+    /**
+     * Verifies that the branch getter can be read without failing, since it is only populated
+     * by CI builds.
+     */
+    @Test
+    void getBranch_whenBuildInfoLoaded_doesNotFail() {
+        final var info = BuildInfo.getInstance();
+
         final var branch = info.getBranch();
 
-        if (buildNumber != null) {
-            Logger.getGlobal().log(Level.INFO, "Build number: {0}", buildNumber);
-        }
-        if (commit != null) {
-            Logger.getGlobal().log(Level.INFO, "Commit: {0}", commit);
-        }
-        if (branch != null) {
-            Logger.getGlobal().log(Level.INFO, "Branch: {0}", branch);
-        }
-
-        final var buildTimestamp = info.getBuildTimestamp();
-        final var groupId = info.getGroupId();
-        final var artifactId = info.getArtifactId();
-        final var version = info.getVersion();
-
-        assertNotNull(buildTimestamp);
-        assertNotNull(groupId);
-        assertNotNull(artifactId);
-        assertNotNull(version);
-
-        Logger.getGlobal().log(Level.INFO, "Build timestamp: {0}", buildTimestamp);
-        Logger.getGlobal().log(Level.INFO, "Group ID: {0}", groupId);
-        Logger.getGlobal().log(Level.INFO, "Artifact ID: {0}", artifactId);
-        Logger.getGlobal().log(Level.INFO, "Version: {0}", version);
+        assertEquals(branch, info.getBranch());
     }
 }

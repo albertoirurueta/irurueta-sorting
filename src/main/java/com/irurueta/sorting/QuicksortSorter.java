@@ -15,6 +15,8 @@
  */
 package com.irurueta.sorting;
 
+// CPD-OFF: per-element-type (double, float, int, long) duplication is intentional to avoid boxing
+
 import java.util.Comparator;
 
 /**
@@ -63,12 +65,7 @@ public class QuicksortSorter<T> extends Sorter<T> {
     public void sort(final T[] array, final int fromIndex, final int toIndex, final Comparator<T> comparator)
             throws SortingException {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
         if (fromIndex == toIndex) {
             return;
         }
@@ -134,6 +131,470 @@ public class QuicksortSorter<T> extends Sorter<T> {
                     do {
                         j--;
                     } while (comparator.compare(array[j + fromIndex], a) > 0);
+                    // Pointers crossed. Partitioning complete
+                    if (j < i) {
+                        break;
+                    }
+                    // Exchange elements
+                    swap(array, i + fromIndex, j + fromIndex);
+                    // End of innermost loop
+                }
+                // Insert partitioning element
+                array[l + 1 + fromIndex] = array[j + fromIndex];
+                array[j + fromIndex] = a;
+                jstack += 2;
+                // NSTACK too small in sort
+                if (jstack >= NSTACK) {
+                    throw new SortingException();
+                }
+                // Push pointers to larger subarray on stack; process smaller
+                // subarray immediately
+                if (ir - i + 1 >= j - l) {
+                    istack[jstack] = ir;
+                    istack[jstack - 1] = i;
+                    ir = j - 1;
+                } else {
+                    istack[jstack] = j - 1;
+                    istack[jstack - 1] = l;
+                    l = i;
+                }
+            }
+        }
+    }
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] < array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
+     *                                        {@code toIndex > array.length}.
+     */
+    @Override
+    public void sort(final double[] array, final int fromIndex, final int toIndex) throws SortingException {
+
+        checkRange(fromIndex, toIndex, array.length);
+        if (fromIndex == toIndex) {
+            return;
+        }
+
+        final var n = toIndex - fromIndex;
+
+        int i;
+        int j;
+        int ir;
+        int k;
+        var jstack = -1;
+        var l = 0;
+        double a;
+        final var istack = new int[NSTACK];
+        ir = n - 1;
+
+        for (; ; ) {
+            // Insertion sort when subarray is small enough
+            if (ir - l < M) {
+                for (j = l + 1; j <= ir; j++) {
+                    a = array[j + fromIndex];
+                    for (i = j - 1; i >= l; i--) {
+                        if (array[i + fromIndex] <= a) {
+                            break;
+                        }
+                        array[i + 1 + fromIndex] = array[i + fromIndex];
+                    }
+                    array[i + 1 + fromIndex] = a;
+                }
+                if (jstack < 0) {
+                    break;
+                }
+                // Pop stack and begin a new round of partitioning
+                ir = istack[jstack--];
+                l = istack[jstack--];
+            } else {
+                // Choose median of left, center, and right elements as
+                // partitioning element "a". Also rearrange so that a(l) <= a(l+1)
+                // <= a(ir)
+                k = (l + ir) >> 1;
+                swap(array, k + fromIndex, l + 1 + fromIndex);
+                if (array[l + fromIndex] > array[ir + fromIndex]) {
+                    swap(array, l + fromIndex, ir + fromIndex);
+                }
+                if (array[l + 1 + fromIndex] > array[ir + fromIndex]) {
+                    swap(array, l + 1 + fromIndex, ir + fromIndex);
+                }
+                if (array[l + fromIndex] > array[l + 1 + fromIndex]) {
+                    swap(array, l + fromIndex, l + 1 + fromIndex);
+                }
+                // Initialize pointers for partitioning
+                i = l + 1;
+                j = ir;
+                // Partitioning element
+                a = array[l + 1 + fromIndex];
+                // Beginning of innermost loop
+                for (; ; ) {
+                    // Scan up to find element > a
+                    do {
+                        i++;
+                    } while (array[i + fromIndex] < a);
+                    // Scan down to find element < a
+                    do {
+                        j--;
+                    } while (array[j + fromIndex] > a);
+                    // Pointers crossed. Partitioning complete
+                    if (j < i) {
+                        break;
+                    }
+                    // Exchange elements
+                    swap(array, i + fromIndex, j + fromIndex);
+                    // End of innermost loop
+                }
+                // Insert partitioning element
+                array[l + 1 + fromIndex] = array[j + fromIndex];
+                array[j + fromIndex] = a;
+                jstack += 2;
+                // NSTACK too small in sort
+                if (jstack >= NSTACK) {
+                    throw new SortingException();
+                }
+                // Push pointers to larger subarray on stack; process smaller
+                // subarray immediately
+                if (ir - i + 1 >= j - l) {
+                    istack[jstack] = ir;
+                    istack[jstack - 1] = i;
+                    ir = j - 1;
+                } else {
+                    istack[jstack] = j - 1;
+                    istack[jstack - 1] = l;
+                    l = i;
+                }
+            }
+        }
+    }
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] < array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
+     *                                        {@code toIndex > array.length}.
+     */
+    @Override
+    public void sort(final float[] array, final int fromIndex, final int toIndex) throws SortingException {
+
+        checkRange(fromIndex, toIndex, array.length);
+        if (fromIndex == toIndex) {
+            return;
+        }
+
+        final var n = toIndex - fromIndex;
+
+        int i;
+        int j;
+        int ir;
+        int k;
+        var jstack = -1;
+        var l = 0;
+        float a;
+        final var istack = new int[NSTACK];
+        ir = n - 1;
+
+        for (; ; ) {
+            // Insertion sort when subarray is small enough
+            if (ir - l < M) {
+                for (j = l + 1; j <= ir; j++) {
+                    a = array[j + fromIndex];
+                    for (i = j - 1; i >= l; i--) {
+                        if (array[i + fromIndex] <= a) {
+                            break;
+                        }
+                        array[i + 1 + fromIndex] = array[i + fromIndex];
+                    }
+                    array[i + 1 + fromIndex] = a;
+                }
+                if (jstack < 0) {
+                    break;
+                }
+                // Pop stack and begin a new round of partitioning
+                ir = istack[jstack--];
+                l = istack[jstack--];
+            } else {
+                // Choose median of left, center, and right elements as
+                // partitioning element "a". Also rearrange so that a(l) <= a(l+1)
+                // <= a(ir)
+                k = (l + ir) >> 1;
+                swap(array, k + fromIndex, l + 1 + fromIndex);
+                if (array[l + fromIndex] > array[ir + fromIndex]) {
+                    swap(array, l + fromIndex, ir + fromIndex);
+                }
+                if (array[l + 1 + fromIndex] > array[ir + fromIndex]) {
+                    swap(array, l + 1 + fromIndex, ir + fromIndex);
+                }
+                if (array[l + fromIndex] > array[l + 1 + fromIndex]) {
+                    swap(array, l + fromIndex, l + 1 + fromIndex);
+                }
+                // Initialize pointers for partitioning
+                i = l + 1;
+                j = ir;
+                // Partitioning element
+                a = array[l + 1 + fromIndex];
+                // Beginning of innermost loop
+                for (; ; ) {
+                    // Scan up to find element > a
+                    do {
+                        i++;
+                    } while (array[i + fromIndex] < a);
+                    // Scan down to find element < a
+                    do {
+                        j--;
+                    } while (array[j + fromIndex] > a);
+                    // Pointers crossed. Partitioning complete
+                    if (j < i) {
+                        break;
+                    }
+                    // Exchange elements
+                    swap(array, i + fromIndex, j + fromIndex);
+                    // End of innermost loop
+                }
+                // Insert partitioning element
+                array[l + 1 + fromIndex] = array[j + fromIndex];
+                array[j + fromIndex] = a;
+                jstack += 2;
+                // NSTACK too small in sort
+                if (jstack >= NSTACK) {
+                    throw new SortingException();
+                }
+                // Push pointers to larger subarray on stack; process smaller
+                // subarray immediately
+                if (ir - i + 1 >= j - l) {
+                    istack[jstack] = ir;
+                    istack[jstack - 1] = i;
+                    ir = j - 1;
+                } else {
+                    istack[jstack] = j - 1;
+                    istack[jstack - 1] = l;
+                    l = i;
+                }
+            }
+        }
+    }
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] < array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
+     *                                        {@code toIndex > array.length}.
+     */
+    @Override
+    public void sort(final int[] array, final int fromIndex, final int toIndex) throws SortingException {
+
+        checkRange(fromIndex, toIndex, array.length);
+        if (fromIndex == toIndex) {
+            return;
+        }
+
+        final var n = toIndex - fromIndex;
+
+        int i;
+        int j;
+        int ir;
+        int k;
+        var jstack = -1;
+        var l = 0;
+        int a;
+        final var istack = new int[NSTACK];
+        ir = n - 1;
+
+        for (; ; ) {
+            // Insertion sort when subarray is small enough
+            if (ir - l < M) {
+                for (j = l + 1; j <= ir; j++) {
+                    a = array[j + fromIndex];
+                    for (i = j - 1; i >= l; i--) {
+                        if (array[i + fromIndex] <= a) {
+                            break;
+                        }
+                        array[i + 1 + fromIndex] = array[i + fromIndex];
+                    }
+                    array[i + 1 + fromIndex] = a;
+                }
+                if (jstack < 0) {
+                    break;
+                }
+                // Pop stack and begin a new round of partitioning
+                ir = istack[jstack--];
+                l = istack[jstack--];
+            } else {
+                // Choose median of left, center, and right elements as
+                // partitioning element "a". Also rearrange so that a(l) <= a(l+1)
+                // <= a(ir)
+                k = (l + ir) >> 1;
+                swap(array, k + fromIndex, l + 1 + fromIndex);
+                if (array[l + fromIndex] > array[ir + fromIndex]) {
+                    swap(array, l + fromIndex, ir + fromIndex);
+                }
+                if (array[l + 1 + fromIndex] > array[ir + fromIndex]) {
+                    swap(array, l + 1 + fromIndex, ir + fromIndex);
+                }
+                if (array[l + fromIndex] > array[l + 1 + fromIndex]) {
+                    swap(array, l + fromIndex, l + 1 + fromIndex);
+                }
+                // Initialize pointers for partitioning
+                i = l + 1;
+                j = ir;
+                // Partitioning element
+                a = array[l + 1 + fromIndex];
+                // Beginning of innermost loop
+                for (; ; ) {
+                    // Scan up to find element > a
+                    do {
+                        i++;
+                    } while (array[i + fromIndex] < a);
+                    // Scan down to find element < a
+                    do {
+                        j--;
+                    } while (array[j + fromIndex] > a);
+                    // Pointers crossed. Partitioning complete
+                    if (j < i) {
+                        break;
+                    }
+                    // Exchange elements
+                    swap(array, i + fromIndex, j + fromIndex);
+                    // End of innermost loop
+                }
+                // Insert partitioning element
+                array[l + 1 + fromIndex] = array[j + fromIndex];
+                array[j + fromIndex] = a;
+                jstack += 2;
+                // NSTACK too small in sort
+                if (jstack >= NSTACK) {
+                    throw new SortingException();
+                }
+                // Push pointers to larger subarray on stack; process smaller
+                // subarray immediately
+                if (ir - i + 1 >= j - l) {
+                    istack[jstack] = ir;
+                    istack[jstack - 1] = i;
+                    ir = j - 1;
+                } else {
+                    istack[jstack] = j - 1;
+                    istack[jstack - 1] = l;
+                    l = i;
+                }
+            }
+        }
+    }
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] < array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws SortingException               If for some reason sorting fails.
+     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
+     *                                        {@code toIndex > array.length}.
+     */
+    @Override
+    public void sort(final long[] array, final int fromIndex, final int toIndex) throws SortingException {
+
+        checkRange(fromIndex, toIndex, array.length);
+        if (fromIndex == toIndex) {
+            return;
+        }
+
+        final var n = toIndex - fromIndex;
+
+        int i;
+        int j;
+        int ir;
+        int k;
+        var jstack = -1;
+        var l = 0;
+        long a;
+        final var istack = new int[NSTACK];
+        ir = n - 1;
+
+        for (; ; ) {
+            // Insertion sort when subarray is small enough
+            if (ir - l < M) {
+                for (j = l + 1; j <= ir; j++) {
+                    a = array[j + fromIndex];
+                    for (i = j - 1; i >= l; i--) {
+                        if (array[i + fromIndex] <= a) {
+                            break;
+                        }
+                        array[i + 1 + fromIndex] = array[i + fromIndex];
+                    }
+                    array[i + 1 + fromIndex] = a;
+                }
+                if (jstack < 0) {
+                    break;
+                }
+                // Pop stack and begin a new round of partitioning
+                ir = istack[jstack--];
+                l = istack[jstack--];
+            } else {
+                // Choose median of left, center, and right elements as
+                // partitioning element "a". Also rearrange so that a(l) <= a(l+1)
+                // <= a(ir)
+                k = (l + ir) >> 1;
+                swap(array, k + fromIndex, l + 1 + fromIndex);
+                if (array[l + fromIndex] > array[ir + fromIndex]) {
+                    swap(array, l + fromIndex, ir + fromIndex);
+                }
+                if (array[l + 1 + fromIndex] > array[ir + fromIndex]) {
+                    swap(array, l + 1 + fromIndex, ir + fromIndex);
+                }
+                if (array[l + fromIndex] > array[l + 1 + fromIndex]) {
+                    swap(array, l + fromIndex, l + 1 + fromIndex);
+                }
+                // Initialize pointers for partitioning
+                i = l + 1;
+                j = ir;
+                // Partitioning element
+                a = array[l + 1 + fromIndex];
+                // Beginning of innermost loop
+                for (; ; ) {
+                    // Scan up to find element > a
+                    do {
+                        i++;
+                    } while (array[i + fromIndex] < a);
+                    // Scan down to find element < a
+                    do {
+                        j--;
+                    } while (array[j + fromIndex] > a);
                     // Pointers crossed. Partitioning complete
                     if (j < i) {
                         break;
@@ -194,19 +655,14 @@ public class QuicksortSorter<T> extends Sorter<T> {
     public int[] sortWithIndices(final T[] array, final int fromIndex, final int toIndex,
                                  final Comparator<T> comparator) throws SortingException {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
-        final int[] indices = getInitialIndicesVector(array.length);
+        final var indices = getInitialIndicesVector(array.length);
         if (fromIndex == toIndex) {
             return indices;
         }
 
-        final int n = toIndex - fromIndex;
+        final var n = toIndex - fromIndex;
 
         int i;
         int j;
@@ -313,137 +769,6 @@ public class QuicksortSorter<T> extends Sorter<T> {
     }
 
     /**
-     * Returns sorting method of this class.
-     *
-     * @return Sorting method.
-     */
-    @Override
-    public SortingMethod getMethod() {
-        return SortingMethod.QUICKSORT_SORTING_METHOD;
-    }
-
-    /**
-     * Sorts provided array in ascending order so that {@code
-     * array[i - 1] < array[i]} for any valid i.
-     * This method modifies provided array so that
-     * after execution of this method array elements are ordered.
-     *
-     * @param array     Array to be sorted. After execution of this method
-     *                  elements in array between fromIndex (inclusive) and toIndex
-     *                  (exclusive) are modified so that they are on ascending order.
-     * @param fromIndex Index were sorting starts (inclusive).
-     * @param toIndex   Index were sorting stops (exclusive).
-     * @throws SortingException               If for some reason sorting fails.
-     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
-     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
-     *                                        {@code toIndex > array.length}.
-     */
-    @Override
-    public void sort(final double[] array, final int fromIndex, final int toIndex) throws SortingException {
-
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
-        if (fromIndex == toIndex) {
-            return;
-        }
-
-        final int n = toIndex - fromIndex;
-
-        int i;
-        int j;
-        int ir;
-        int k;
-        var jstack = -1;
-        var l = 0;
-        double a;
-        final var istack = new int[NSTACK];
-        ir = n - 1;
-
-        for (; ; ) {
-            // Insertion sort when subarray is small enough
-            if (ir - l < M) {
-                for (j = l + 1; j <= ir; j++) {
-                    a = array[j + fromIndex];
-                    for (i = j - 1; i >= l; i--) {
-                        if (array[i + fromIndex] <= a) {
-                            break;
-                        }
-                        array[i + 1 + fromIndex] = array[i + fromIndex];
-                    }
-                    array[i + 1 + fromIndex] = a;
-                }
-                if (jstack < 0) {
-                    break;
-                }
-                // Pop stack and begin a new round of partitioning
-                ir = istack[jstack--];
-                l = istack[jstack--];
-            } else {
-                // Choose median of left, center, and right elements as
-                // partitioning element "a". Also rearrange so that a(l) <= a(l+1)
-                // <= a(ir)
-                k = (l + ir) >> 1;
-                swap(array, k + fromIndex, l + 1 + fromIndex);
-                if (array[l + fromIndex] > array[ir + fromIndex]) {
-                    swap(array, l + fromIndex, ir + fromIndex);
-                }
-                if (array[l + 1 + fromIndex] > array[ir + fromIndex]) {
-                    swap(array, l + 1 + fromIndex, ir + fromIndex);
-                }
-                if (array[l + fromIndex] > array[l + 1 + fromIndex]) {
-                    swap(array, l + fromIndex, l + 1 + fromIndex);
-                }
-                // Initialize pointers for partitioning
-                i = l + 1;
-                j = ir;
-                // Partitioning element
-                a = array[l + 1 + fromIndex];
-                // Beginning of innermost loop
-                for (; ; ) {
-                    // Scan up to find element > a
-                    do {
-                        i++;
-                    } while (array[i + fromIndex] < a);
-                    // Scan down to find element < a
-                    do {
-                        j--;
-                    } while (array[j + fromIndex] > a);
-                    // Pointers crossed. Partitioning complete
-                    if (j < i) {
-                        break;
-                    }
-                    // Exchange elements
-                    swap(array, i + fromIndex, j + fromIndex);
-                    // End of innermost loop
-                }
-                // Insert partitioning element
-                array[l + 1 + fromIndex] = array[j + fromIndex];
-                array[j + fromIndex] = a;
-                jstack += 2;
-                // NSTACK too small in sort
-                if (jstack >= NSTACK) {
-                    throw new SortingException();
-                }
-                // Push pointers to larger subarray on stack; process smaller
-                // subarray immediately
-                if (ir - i + 1 >= j - l) {
-                    istack[jstack] = ir;
-                    istack[jstack - 1] = i;
-                    ir = j - 1;
-                } else {
-                    istack[jstack] = j - 1;
-                    istack[jstack - 1] = l;
-                    l = i;
-                }
-            }
-        }
-    }
-
-    /**
      * Sorts provided array in ascending order so that {@code
      * array[i - 1] < array[i]} for any valid i.
      * This method modifies provided array so that
@@ -469,19 +794,14 @@ public class QuicksortSorter<T> extends Sorter<T> {
     @Override
     public int[] sortWithIndices(final double[] array, final int fromIndex, final int toIndex) throws SortingException {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
-        final int[] indices = getInitialIndicesVector(array.length);
+        final var indices = getInitialIndicesVector(array.length);
         if (fromIndex == toIndex) {
             return indices;
         }
 
-        final int n = toIndex - fromIndex;
+        final var n = toIndex - fromIndex;
 
         int i;
         int j;
@@ -585,127 +905,6 @@ public class QuicksortSorter<T> extends Sorter<T> {
         }
 
         return indices;
-    }
-
-    /**
-     * Sorts provided array in ascending order so that {@code
-     * array[i - 1] < array[i]} for any valid i.
-     * This method modifies provided array so that
-     * after execution of this method array elements are ordered.
-     *
-     * @param array     Array to be sorted. After execution of this method
-     *                  elements in array between fromIndex (inclusive) and toIndex
-     *                  (exclusive) are modified so that they are on ascending order.
-     * @param fromIndex Index were sorting starts (inclusive).
-     * @param toIndex   Index were sorting stops (exclusive).
-     * @throws SortingException               If for some reason sorting fails.
-     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
-     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
-     *                                        {@code toIndex > array.length}.
-     */
-    @Override
-    public void sort(final float[] array, final int fromIndex, final int toIndex) throws SortingException {
-
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
-        if (fromIndex == toIndex) {
-            return;
-        }
-
-        final var n = toIndex - fromIndex;
-
-        int i;
-        int j;
-        int ir;
-        int k;
-        var jstack = -1;
-        var l = 0;
-        float a;
-        final var istack = new int[NSTACK];
-        ir = n - 1;
-
-        for (; ; ) {
-            // Insertion sort when subarray is small enough
-            if (ir - l < M) {
-                for (j = l + 1; j <= ir; j++) {
-                    a = array[j + fromIndex];
-                    for (i = j - 1; i >= l; i--) {
-                        if (array[i + fromIndex] <= a) {
-                            break;
-                        }
-                        array[i + 1 + fromIndex] = array[i + fromIndex];
-                    }
-                    array[i + 1 + fromIndex] = a;
-                }
-                if (jstack < 0) {
-                    break;
-                }
-                // Pop stack and begin a new round of partitioning
-                ir = istack[jstack--];
-                l = istack[jstack--];
-            } else {
-                // Choose median of left, center, and right elements as
-                // partitioning element "a". Also rearrange so that a(l) <= a(l+1)
-                // <= a(ir)
-                k = (l + ir) >> 1;
-                swap(array, k + fromIndex, l + 1 + fromIndex);
-                if (array[l + fromIndex] > array[ir + fromIndex]) {
-                    swap(array, l + fromIndex, ir + fromIndex);
-                }
-                if (array[l + 1 + fromIndex] > array[ir + fromIndex]) {
-                    swap(array, l + 1 + fromIndex, ir + fromIndex);
-                }
-                if (array[l + fromIndex] > array[l + 1 + fromIndex]) {
-                    swap(array, l + fromIndex, l + 1 + fromIndex);
-                }
-                // Initialize pointers for partitioning
-                i = l + 1;
-                j = ir;
-                // Partitioning element
-                a = array[l + 1 + fromIndex];
-                // Beginning of innermost loop
-                for (; ; ) {
-                    // Scan up to find element > a
-                    do {
-                        i++;
-                    } while (array[i + fromIndex] < a);
-                    // Scan down to find element < a
-                    do {
-                        j--;
-                    } while (array[j + fromIndex] > a);
-                    // Pointers crossed. Partitioning complete
-                    if (j < i) {
-                        break;
-                    }
-                    // Exchange elements
-                    swap(array, i + fromIndex, j + fromIndex);
-                    // End of innermost loop
-                }
-                // Insert partitioning element
-                array[l + 1 + fromIndex] = array[j + fromIndex];
-                array[j + fromIndex] = a;
-                jstack += 2;
-                // NSTACK too small in sort
-                if (jstack >= NSTACK) {
-                    throw new SortingException();
-                }
-                // Push pointers to larger subarray on stack; process smaller
-                // subarray immediately
-                if (ir - i + 1 >= j - l) {
-                    istack[jstack] = ir;
-                    istack[jstack - 1] = i;
-                    ir = j - 1;
-                } else {
-                    istack[jstack] = j - 1;
-                    istack[jstack - 1] = l;
-                    l = i;
-                }
-            }
-        }
     }
 
     /**
@@ -734,14 +933,9 @@ public class QuicksortSorter<T> extends Sorter<T> {
     @Override
     public int[] sortWithIndices(final float[] array, final int fromIndex, final int toIndex) throws SortingException {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
-        final int[] indices = getInitialIndicesVector(array.length);
+        final var indices = getInitialIndicesVector(array.length);
         if (fromIndex == toIndex) {
             return indices;
         }
@@ -857,127 +1051,6 @@ public class QuicksortSorter<T> extends Sorter<T> {
      * array[i - 1] < array[i]} for any valid i.
      * This method modifies provided array so that
      * after execution of this method array elements are ordered.
-     *
-     * @param array     Array to be sorted. After execution of this method
-     *                  elements in array between fromIndex (inclusive) and toIndex
-     *                  (exclusive) are modified so that they are on ascending order.
-     * @param fromIndex Index were sorting starts (inclusive).
-     * @param toIndex   Index were sorting stops (exclusive).
-     * @throws SortingException               If for some reason sorting fails.
-     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
-     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
-     *                                        {@code toIndex > array.length}.
-     */
-    @Override
-    public void sort(final int[] array, final int fromIndex, final int toIndex) throws SortingException {
-
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
-        if (fromIndex == toIndex) {
-            return;
-        }
-
-        final var n = toIndex - fromIndex;
-
-        int i;
-        int j;
-        int ir;
-        int k;
-        var jstack = -1;
-        var l = 0;
-        int a;
-        final var istack = new int[NSTACK];
-        ir = n - 1;
-
-        for (; ; ) {
-            // Insertion sort when subarray is small enough
-            if (ir - l < M) {
-                for (j = l + 1; j <= ir; j++) {
-                    a = array[j + fromIndex];
-                    for (i = j - 1; i >= l; i--) {
-                        if (array[i + fromIndex] <= a) {
-                            break;
-                        }
-                        array[i + 1 + fromIndex] = array[i + fromIndex];
-                    }
-                    array[i + 1 + fromIndex] = a;
-                }
-                if (jstack < 0) {
-                    break;
-                }
-                // Pop stack and begin a new round of partitioning
-                ir = istack[jstack--];
-                l = istack[jstack--];
-            } else {
-                // Choose median of left, center, and right elements as
-                // partitioning element "a". Also rearrange so that a(l) <= a(l+1)
-                // <= a(ir)
-                k = (l + ir) >> 1;
-                swap(array, k + fromIndex, l + 1 + fromIndex);
-                if (array[l + fromIndex] > array[ir + fromIndex]) {
-                    swap(array, l + fromIndex, ir + fromIndex);
-                }
-                if (array[l + 1 + fromIndex] > array[ir + fromIndex]) {
-                    swap(array, l + 1 + fromIndex, ir + fromIndex);
-                }
-                if (array[l + fromIndex] > array[l + 1 + fromIndex]) {
-                    swap(array, l + fromIndex, l + 1 + fromIndex);
-                }
-                // Initialize pointers for partitioning
-                i = l + 1;
-                j = ir;
-                // Partitioning element
-                a = array[l + 1 + fromIndex];
-                // Beginning of innermost loop
-                for (; ; ) {
-                    // Scan up to find element > a
-                    do {
-                        i++;
-                    } while (array[i + fromIndex] < a);
-                    // Scan down to find element < a
-                    do {
-                        j--;
-                    } while (array[j + fromIndex] > a);
-                    // Pointers crossed. Partitioning complete
-                    if (j < i) {
-                        break;
-                    }
-                    // Exchange elements
-                    swap(array, i + fromIndex, j + fromIndex);
-                    // End of innermost loop
-                }
-                // Insert partitioning element
-                array[l + 1 + fromIndex] = array[j + fromIndex];
-                array[j + fromIndex] = a;
-                jstack += 2;
-                // NSTACK too small in sort
-                if (jstack >= NSTACK) {
-                    throw new SortingException();
-                }
-                // Push pointers to larger subarray on stack; process smaller
-                // subarray immediately
-                if (ir - i + 1 >= j - l) {
-                    istack[jstack] = ir;
-                    istack[jstack - 1] = i;
-                    ir = j - 1;
-                } else {
-                    istack[jstack] = j - 1;
-                    istack[jstack - 1] = l;
-                    l = i;
-                }
-            }
-        }
-    }
-
-    /**
-     * Sorts provided array in ascending order so that {@code
-     * array[i - 1] < array[i]} for any valid i.
-     * This method modifies provided array so that
-     * after execution of this method array elements are ordered.
      * An array containing the original indices where elements were
      * located is returned so that other arrays or collections can be kept
      * in the same order.
@@ -999,14 +1072,9 @@ public class QuicksortSorter<T> extends Sorter<T> {
     @Override
     public int[] sortWithIndices(final int[] array, final int fromIndex, final int toIndex) throws SortingException {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
-        final int[] indices = getInitialIndicesVector(array.length);
+        final var indices = getInitialIndicesVector(array.length);
         if (fromIndex == toIndex) {
             return indices;
         }
@@ -1115,127 +1183,6 @@ public class QuicksortSorter<T> extends Sorter<T> {
         }
 
         return indices;
-    }
-
-    /**
-     * Sorts provided array in ascending order so that {@code
-     * array[i - 1] < array[i]} for any valid i.
-     * This method modifies provided array so that
-     * after execution of this method array elements are ordered.
-     *
-     * @param array     Array to be sorted. After execution of this method
-     *                  elements in array between fromIndex (inclusive) and toIndex
-     *                  (exclusive) are modified so that they are on ascending order.
-     * @param fromIndex Index were sorting starts (inclusive).
-     * @param toIndex   Index were sorting stops (exclusive).
-     * @throws SortingException               If for some reason sorting fails.
-     * @throws IllegalArgumentException       If {@code fromIndex > toIndex}.
-     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex < 0} or
-     *                                        {@code toIndex > array.length}.
-     */
-    @Override
-    public void sort(final long[] array, final int fromIndex, final int toIndex) throws SortingException {
-
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
-        if (fromIndex == toIndex) {
-            return;
-        }
-
-        final var n = toIndex - fromIndex;
-
-        int i;
-        int j;
-        int ir;
-        int k;
-        var jstack = -1;
-        var l = 0;
-        long a;
-        final var istack = new int[NSTACK];
-        ir = n - 1;
-
-        for (; ; ) {
-            // Insertion sort when subarray is small enough
-            if (ir - l < M) {
-                for (j = l + 1; j <= ir; j++) {
-                    a = array[j + fromIndex];
-                    for (i = j - 1; i >= l; i--) {
-                        if (array[i + fromIndex] <= a) {
-                            break;
-                        }
-                        array[i + 1 + fromIndex] = array[i + fromIndex];
-                    }
-                    array[i + 1 + fromIndex] = a;
-                }
-                if (jstack < 0) {
-                    break;
-                }
-                // Pop stack and begin a new round of partitioning
-                ir = istack[jstack--];
-                l = istack[jstack--];
-            } else {
-                // Choose median of left, center, and right elements as
-                // partitioning element "a". Also rearrange so that a(l) <= a(l+1)
-                // <= a(ir)
-                k = (l + ir) >> 1;
-                swap(array, k + fromIndex, l + 1 + fromIndex);
-                if (array[l + fromIndex] > array[ir + fromIndex]) {
-                    swap(array, l + fromIndex, ir + fromIndex);
-                }
-                if (array[l + 1 + fromIndex] > array[ir + fromIndex]) {
-                    swap(array, l + 1 + fromIndex, ir + fromIndex);
-                }
-                if (array[l + fromIndex] > array[l + 1 + fromIndex]) {
-                    swap(array, l + fromIndex, l + 1 + fromIndex);
-                }
-                // Initialize pointers for partitioning
-                i = l + 1;
-                j = ir;
-                // Partitioning element
-                a = array[l + 1 + fromIndex];
-                // Beginning of innermost loop
-                for (; ; ) {
-                    // Scan up to find element > a
-                    do {
-                        i++;
-                    } while (array[i + fromIndex] < a);
-                    // Scan down to find element < a
-                    do {
-                        j--;
-                    } while (array[j + fromIndex] > a);
-                    // Pointers crossed. Partitioning complete
-                    if (j < i) {
-                        break;
-                    }
-                    // Exchange elements
-                    swap(array, i + fromIndex, j + fromIndex);
-                    // End of innermost loop
-                }
-                // Insert partitioning element
-                array[l + 1 + fromIndex] = array[j + fromIndex];
-                array[j + fromIndex] = a;
-                jstack += 2;
-                // NSTACK too small in sort
-                if (jstack >= NSTACK) {
-                    throw new SortingException();
-                }
-                // Push pointers to larger subarray on stack; process smaller
-                // subarray immediately
-                if (ir - i + 1 >= j - l) {
-                    istack[jstack] = ir;
-                    istack[jstack - 1] = i;
-                    ir = j - 1;
-                } else {
-                    istack[jstack] = j - 1;
-                    istack[jstack - 1] = l;
-                    l = i;
-                }
-            }
-        }
     }
 
     /**
@@ -1264,19 +1211,14 @@ public class QuicksortSorter<T> extends Sorter<T> {
     @Override
     public int[] sortWithIndices(final long[] array, final int fromIndex, final int toIndex) throws SortingException {
 
-        if (fromIndex > toIndex) {
-            throw new IllegalArgumentException();
-        }
-        if (fromIndex < 0 || toIndex > array.length) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
+        checkRange(fromIndex, toIndex, array.length);
 
-        final int[] indices = getInitialIndicesVector(array.length);
+        final var indices = getInitialIndicesVector(array.length);
         if (fromIndex == toIndex) {
             return indices;
         }
 
-        final int n = toIndex - fromIndex;
+        final var n = toIndex - fromIndex;
 
         int i;
         int j;
@@ -1383,15 +1325,13 @@ public class QuicksortSorter<T> extends Sorter<T> {
     }
 
     /**
-     * Swaps values in array of indices at locations posA and posB.
+     * Returns sorting method of this class.
      *
-     * @param indices array containing indices to be swapped.
-     * @param posA    Location to be swapped.
-     * @param posB    Location to be swapped.
+     * @return Sorting method.
      */
-    private void swapIndices(final int[] indices, final int posA, final int posB) {
-        final var value = indices[posA];
-        indices[posA] = indices[posB];
-        indices[posB] = value;
+    @Override
+    public SortingMethod getMethod() {
+        return SortingMethod.QUICKSORT_SORTING_METHOD;
     }
+
 }

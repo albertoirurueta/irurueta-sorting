@@ -101,21 +101,22 @@ account: reuse what already exists there instead of reimplementing it.
 - When one covers the need, reuse it (call it, extend it) instead of reimplementing it here.
 - Respect each dependency's scope: test-scope code may only be reused from `src/test`; main sources must not gain a
   dependency just to reuse code. Adding a new irurueta dependency is a decision to raise with the user (consistent
-  with "no new runtime dependency" in the coding-conventions reference).
+  with "no new runtime dependency" in `.claude/skills/iru-java-code-one-task/reference/code-style.md`).
 
 The sources are published on Maven Central as `<artifactId>-<version>-sources.jar`, next to each binary, under group
 `com.irurueta`. Download them for the exact versions declared in `pom.xml`; they land in
 `~/.m2/repository/com/irurueta/<artifactId>/<version>/` and can be read without extracting them:
 
 ```bash
-mvn dependency:sources
+mvn dependency:resolve-sources -DincludeGroupIds=com.irurueta
 unzip -l ~/.m2/repository/com/irurueta/<artifactId>/<version>/<artifactId>-<version>-sources.jar
 unzip -p ~/.m2/repository/com/irurueta/<artifactId>/<version>/<artifactId>-<version>-sources.jar <path>
 ```
 
 Current irurueta dependencies (keep in sync with `pom.xml` when one is added, removed or rescoped):
 
-- `com.irurueta:irurueta-statistics:1.4.2` — test scope (e.g. `UniformRandomizer` for randomized tests).
+- `com.irurueta:irurueta-statistics` (version as declared in `pom.xml`) — test scope (e.g. `UniformRandomizer` for
+  randomized tests).
 
 ## Code style
 

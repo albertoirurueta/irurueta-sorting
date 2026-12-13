@@ -7,6 +7,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-13
+
+### Changed
+
+- Range validation in `Sorter` and the Quicksort, Heapsort, Shell and straight insertion sorters is consolidated
+  into a shared `checkRange` helper; thrown exceptions and their conditions are unchanged.
+- The build now enforces Checkstyle, PMD, CPD and SpotBugs during `mvn verify`.
+- Updated the test-scope `irurueta-statistics` dependency to 1.4.2 and added Mockito for tests.
+
 ## [1.4.1] - 2026-11-13
 
 ### Added
@@ -89,7 +98,8 @@ Initial release.
   plus `SystemSorter`, which delegates to the JDK's own sort.
 - `SortingMethod` enum and `Sorter.create(...)` factory to pick an algorithm statically or dynamically.
 
-[Unreleased]: https://github.com/albertoirurueta/irurueta-sorting/compare/1.4.1...HEAD
+[Unreleased]: https://github.com/albertoirurueta/irurueta-sorting/compare/1.4.2...HEAD
+[1.4.2]: https://github.com/albertoirurueta/irurueta-sorting/compare/1.4.1...1.4.2
 [1.4.1]: https://github.com/albertoirurueta/irurueta-sorting/compare/1.4.0...1.4.1
 [1.4.0]: https://github.com/albertoirurueta/irurueta-sorting/compare/1.3.2...1.4.0
 [1.3.2]: https://github.com/albertoirurueta/irurueta-sorting/compare/1.3.1...1.3.2

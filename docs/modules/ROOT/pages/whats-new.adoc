@@ -4,6 +4,13 @@
 
 NOTE: This documentation was generated with the assistance of AI. Please report any inaccuracies.
 
+== 1.4.2
+
+* ♻️ Range validation across the sorters is consolidated into a shared `checkRange` helper;
+  thrown exceptions and their conditions are unchanged.
+* 🔧 The build now enforces Checkstyle, PMD, CPD and SpotBugs during `mvn verify`.
+* 🔧 Updated the test-scope `irurueta-statistics` dependency to 1.4.2 and added Mockito for tests.
+
 == 1.4.1
 
 * 📊 Added diagrams and expanded explanations to each sorting algorithm's documentation page

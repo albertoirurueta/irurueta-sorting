@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Updated the test-scope `irurueta-statistics` dependency to 1.5.0-SNAPSHOT, resolved from the Maven Central snapshots
+  repository.
+
 ## [1.4.2] - 2026-12-13
 
 ### Changed

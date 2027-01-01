@@ -1,0 +1,688 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ShellSorter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">com.irurueta:irurueta-sorting</a> &gt; <a href="index.source.html" class="el_package">com.irurueta.sorting</a> &gt; <span class="el_source">ShellSorter.java</span></div><h1>ShellSorter.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2012 Alberto Irurueta Carro (alberto@irurueta.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.irurueta.sorting;
+
+// CPD-OFF: per-element-type (double, float, int, long) duplication is intentional to avoid boxing
+
+import java.util.Comparator;
+
+/**
+ * Sorts instances of type T in provided arrays using Shell method.
+ *
+ * @param &lt;T&gt; Type of instances being sorted.
+ *            &lt;p&gt;
+ *            This class is based on algorithm found at
+ *            Numerical Recipes. 3rd Edition. Cambridge Press. Chapter 8. p. 422
+ *            Knuth. D.E. 1997, Sorting and Searching, 3rd ed., vol. 3 of The Art of
+ *            Computer Programming (Reading, MA: Addison-Wesley)
+ *            Sedgewick, R. 1998. Algorithms in C, 3rd ed. (Reading, MA: Addison-
+ *            Wesley), Chapter 11.
+ */
+@SuppressWarnings(&quot;Duplicates&quot;)
+<span class="fc" id="L35">public class ShellSorter&lt;T&gt; extends Sorter&lt;T&gt; {</span>
+
+    /**
+     * Constant defining increment factor to be used internally.
+     */
+    private static final int INCREMENT_FACTOR = 3;
+
+    /**
+     * Constant defining minimum increment before stopping the sorting
+     * process.
+     */
+    private static final int MIN_INCREMENT = 1;
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array      Array to be sorted. After execution of this method
+     *                   elements in array between fromIndex (inclusive) and toIndex
+     *                   (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex  Index were sorting starts (inclusive).
+     * @param toIndex    Index were sorting stops (exclusive).
+     * @param comparator Determines whether an element is greater or lower
+     *                   than another one.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public void sort(final T[] array, final int fromIndex, final int toIndex, final Comparator&lt;T&gt; comparator) {
+
+<span class="fc" id="L68">        checkRange(fromIndex, toIndex, array.length);</span>
+<span class="pc bpc" id="L69" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L70">            return;</span>
+        }
+
+        int j;
+<span class="fc" id="L74">        var inc = MIN_INCREMENT;</span>
+<span class="fc" id="L75">        final var n = toIndex - fromIndex;</span>
+
+        T v;
+
+        do {
+<span class="fc" id="L80">            inc *= INCREMENT_FACTOR;</span>
+<span class="fc" id="L81">            inc++;</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        } while (inc &lt;= n);</span>
+
+        // Loop over the partial sorts
+        do {
+<span class="fc" id="L86">            inc /= INCREMENT_FACTOR;</span>
+            // Outer loop of straight insertion
+<span class="fc bfc" id="L88" title="All 2 branches covered.">            for (var i = inc; i &lt; n; i++) {</span>
+<span class="fc" id="L89">                v = array[i + fromIndex];</span>
+<span class="fc" id="L90">                j = i;</span>
+
+                // Inner loop of straight insertion
+<span class="fc bfc" id="L93" title="All 2 branches covered.">                while (comparator.compare(array[j - inc + fromIndex], v) &gt; 0) {</span>
+<span class="fc" id="L94">                    array[j + fromIndex] = array[j - inc + fromIndex];</span>
+<span class="fc" id="L95">                    j -= inc;</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">                    if (j &lt; inc) {</span>
+<span class="fc" id="L97">                        break;</span>
+                    }
+                }
+<span class="fc" id="L100">                array[j + fromIndex] = v;</span>
+            }
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        } while (inc &gt; MIN_INCREMENT);</span>
+<span class="fc" id="L103">    }</span>
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public void sort(final double[] array, final int fromIndex, final int toIndex) {
+
+<span class="fc" id="L123">        checkRange(fromIndex, toIndex, array.length);</span>
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L125">            return;</span>
+        }
+
+        int j;
+<span class="fc" id="L129">        var inc = MIN_INCREMENT;</span>
+<span class="fc" id="L130">        final var n = toIndex - fromIndex;</span>
+
+        double v;
+
+        do {
+<span class="fc" id="L135">            inc *= INCREMENT_FACTOR;</span>
+<span class="fc" id="L136">            inc++;</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">        } while (inc &lt;= n);</span>
+
+        // Loop over the partial sorts
+        do {
+<span class="fc" id="L141">            inc /= INCREMENT_FACTOR;</span>
+            // Outer loop of straight insertion
+<span class="fc bfc" id="L143" title="All 2 branches covered.">            for (var i = inc; i &lt; n; i++) {</span>
+<span class="fc" id="L144">                v = array[i + fromIndex];</span>
+<span class="fc" id="L145">                j = i;</span>
+
+                // Inner loop of straight insertion
+<span class="fc bfc" id="L148" title="All 2 branches covered.">                while (array[j - inc + fromIndex] &gt; v) {</span>
+<span class="fc" id="L149">                    array[j + fromIndex] = array[j - inc + fromIndex];</span>
+<span class="fc" id="L150">                    j -= inc;</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">                    if (j &lt; inc) {</span>
+<span class="fc" id="L152">                        break;</span>
+                    }
+                }
+<span class="fc" id="L155">                array[j + fromIndex] = v;</span>
+            }
+<span class="fc bfc" id="L157" title="All 2 branches covered.">        } while (inc &gt; MIN_INCREMENT);</span>
+<span class="fc" id="L158">    }</span>
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public void sort(final float[] array, final int fromIndex, final int toIndex) {
+
+<span class="fc" id="L178">        checkRange(fromIndex, toIndex, array.length);</span>
+<span class="pc bpc" id="L179" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L180">            return;</span>
+        }
+
+        int j;
+<span class="fc" id="L184">        var inc = MIN_INCREMENT;</span>
+<span class="fc" id="L185">        final var n = toIndex - fromIndex;</span>
+
+        float v;
+
+        do {
+<span class="fc" id="L190">            inc *= INCREMENT_FACTOR;</span>
+<span class="fc" id="L191">            inc++;</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">        } while (inc &lt;= n);</span>
+
+        // Loop over the partial sorts
+        do {
+<span class="fc" id="L196">            inc /= INCREMENT_FACTOR;</span>
+            // Outer loop of straight insertion
+<span class="fc bfc" id="L198" title="All 2 branches covered.">            for (var i = inc; i &lt; n; i++) {</span>
+<span class="fc" id="L199">                v = array[i + fromIndex];</span>
+<span class="fc" id="L200">                j = i;</span>
+
+                // Inner loop of straight insertion
+<span class="fc bfc" id="L203" title="All 2 branches covered.">                while (array[j - inc + fromIndex] &gt; v) {</span>
+<span class="fc" id="L204">                    array[j + fromIndex] = array[j - inc + fromIndex];</span>
+<span class="fc" id="L205">                    j -= inc;</span>
+<span class="fc bfc" id="L206" title="All 2 branches covered.">                    if (j &lt; inc) {</span>
+<span class="fc" id="L207">                        break;</span>
+                    }
+                }
+<span class="fc" id="L210">                array[j + fromIndex] = v;</span>
+            }
+<span class="fc bfc" id="L212" title="All 2 branches covered.">        } while (inc &gt; MIN_INCREMENT);</span>
+<span class="fc" id="L213">    }</span>
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public void sort(final int[] array, final int fromIndex, final int toIndex) {
+
+<span class="fc" id="L233">        checkRange(fromIndex, toIndex, array.length);</span>
+<span class="pc bpc" id="L234" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L235">            return;</span>
+        }
+
+        int j;
+<span class="fc" id="L239">        var inc = MIN_INCREMENT;</span>
+<span class="fc" id="L240">        final var n = toIndex - fromIndex;</span>
+
+        int v;
+
+        do {
+<span class="fc" id="L245">            inc *= INCREMENT_FACTOR;</span>
+<span class="fc" id="L246">            inc++;</span>
+<span class="fc bfc" id="L247" title="All 2 branches covered.">        } while (inc &lt;= n);</span>
+
+        // Loop over the partial sorts
+        do {
+<span class="fc" id="L251">            inc /= INCREMENT_FACTOR;</span>
+            // Outer loop of straight insertion
+<span class="fc bfc" id="L253" title="All 2 branches covered.">            for (var i = inc; i &lt; n; i++) {</span>
+<span class="fc" id="L254">                v = array[i + fromIndex];</span>
+<span class="fc" id="L255">                j = i;</span>
+
+                // Inner loop of straight insertion
+<span class="fc bfc" id="L258" title="All 2 branches covered.">                while (array[j - inc + fromIndex] &gt; v) {</span>
+<span class="fc" id="L259">                    array[j + fromIndex] = array[j - inc + fromIndex];</span>
+<span class="fc" id="L260">                    j -= inc;</span>
+<span class="fc bfc" id="L261" title="All 2 branches covered.">                    if (j &lt; inc) {</span>
+<span class="fc" id="L262">                        break;</span>
+                    }
+                }
+<span class="fc" id="L265">                array[j + fromIndex] = v;</span>
+            }
+<span class="fc bfc" id="L267" title="All 2 branches covered.">        } while (inc &gt; MIN_INCREMENT);</span>
+<span class="fc" id="L268">    }</span>
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public void sort(final long[] array, final int fromIndex, final int toIndex) {
+
+<span class="fc" id="L288">        checkRange(fromIndex, toIndex, array.length);</span>
+<span class="pc bpc" id="L289" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L290">            return;</span>
+        }
+
+        int j;
+<span class="fc" id="L294">        var inc = MIN_INCREMENT;</span>
+<span class="fc" id="L295">        final var n = toIndex - fromIndex;</span>
+
+        long v;
+
+        do {
+<span class="fc" id="L300">            inc *= INCREMENT_FACTOR;</span>
+<span class="fc" id="L301">            inc++;</span>
+<span class="fc bfc" id="L302" title="All 2 branches covered.">        } while (inc &lt;= n);</span>
+
+        // Loop over the partial sorts
+        do {
+<span class="fc" id="L306">            inc /= INCREMENT_FACTOR;</span>
+            // Outer loop of straight insertion
+<span class="fc bfc" id="L308" title="All 2 branches covered.">            for (var i = inc; i &lt; n; i++) {</span>
+<span class="fc" id="L309">                v = array[i + fromIndex];</span>
+<span class="fc" id="L310">                j = i;</span>
+
+                // Inner loop of straight insertion
+<span class="fc bfc" id="L313" title="All 2 branches covered.">                while (array[j - inc + fromIndex] &gt; v) {</span>
+<span class="fc" id="L314">                    array[j + fromIndex] = array[j - inc + fromIndex];</span>
+<span class="fc" id="L315">                    j -= inc;</span>
+<span class="fc bfc" id="L316" title="All 2 branches covered.">                    if (j &lt; inc) {</span>
+<span class="fc" id="L317">                        break;</span>
+                    }
+                }
+<span class="fc" id="L320">                array[j + fromIndex] = v;</span>
+            }
+<span class="fc bfc" id="L322" title="All 2 branches covered.">        } while (inc &gt; MIN_INCREMENT);</span>
+<span class="fc" id="L323">    }</span>
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array      Array to be sorted. After execution of this method
+     *                   elements in array between fromIndex (inclusive) and toIndex
+     *                   (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex  Index were sorting starts (inclusive).
+     * @param toIndex    Index were sorting stops (exclusive).
+     * @param comparator Determines whether an element is greater or lower
+     *                   than another one.
+     * @return Array containing original location of elements that have been
+     * sorted. Only elements between fromIndex (inclusive) and toIndex
+     * (exclusive) are modified, the remaining ones are kept in natural
+     * order.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public int[] sortWithIndices(final T[] array, final int fromIndex, final int toIndex,
+                                 final Comparator&lt;T&gt; comparator) {
+
+<span class="fc" id="L353">        checkRange(fromIndex, toIndex, array.length);</span>
+
+<span class="fc" id="L355">        final var indices = getInitialIndicesVector(array.length);</span>
+<span class="pc bpc" id="L356" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L357">            return indices;</span>
+        }
+
+        int j;
+        int b;
+<span class="fc" id="L362">        var inc = MIN_INCREMENT;</span>
+<span class="fc" id="L363">        final var n = toIndex - fromIndex;</span>
+
+        T v;
+
+        do {
+<span class="fc" id="L368">            inc *= INCREMENT_FACTOR;</span>
+<span class="fc" id="L369">            inc++;</span>
+<span class="fc bfc" id="L370" title="All 2 branches covered.">        } while (inc &lt;= n);</span>
+
+        // Loop over the partial sorts
+        do {
+<span class="fc" id="L374">            inc /= INCREMENT_FACTOR;</span>
+            // Outer loop of straight insertion
+<span class="fc bfc" id="L376" title="All 2 branches covered.">            for (var i = inc; i &lt; n; i++) {</span>
+<span class="fc" id="L377">                v = array[i + fromIndex];</span>
+<span class="fc" id="L378">                b = indices[i + fromIndex];</span>
+<span class="fc" id="L379">                j = i;</span>
+
+                // Inner loop of straight insertion
+<span class="fc bfc" id="L382" title="All 2 branches covered.">                while (comparator.compare(array[j - inc + fromIndex], v) &gt; 0) {</span>
+<span class="fc" id="L383">                    array[j + fromIndex] = array[j - inc + fromIndex];</span>
+<span class="fc" id="L384">                    indices[j + fromIndex] = indices[j - inc + fromIndex];</span>
+<span class="fc" id="L385">                    j -= inc;</span>
+<span class="fc bfc" id="L386" title="All 2 branches covered.">                    if (j &lt; inc) {</span>
+<span class="fc" id="L387">                        break;</span>
+                    }
+                }
+<span class="fc" id="L390">                array[j + fromIndex] = v;</span>
+<span class="fc" id="L391">                indices[j + fromIndex] = b;</span>
+            }
+<span class="fc bfc" id="L393" title="All 2 branches covered.">        } while (inc &gt; MIN_INCREMENT);</span>
+
+<span class="fc" id="L395">        return indices;</span>
+    }
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return Array containing original location of elements that have been
+     * sorted. Only elements between fromIndex (inclusive) and toIndex
+     * (exclusive) are modified, the remaining ones are kept in natural
+     * order.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public int[] sortWithIndices(final double[] array, final int fromIndex, final int toIndex) {
+
+<span class="fc" id="L423">        checkRange(fromIndex, toIndex, array.length);</span>
+
+<span class="fc" id="L425">        final var indices = getInitialIndicesVector(array.length);</span>
+<span class="pc bpc" id="L426" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L427">            return indices;</span>
+        }
+
+        int j;
+        int b;
+<span class="fc" id="L432">        var inc = MIN_INCREMENT;</span>
+<span class="fc" id="L433">        final var n = toIndex - fromIndex;</span>
+
+        double v;
+
+        do {
+<span class="fc" id="L438">            inc *= INCREMENT_FACTOR;</span>
+<span class="fc" id="L439">            inc++;</span>
+<span class="fc bfc" id="L440" title="All 2 branches covered.">        } while (inc &lt;= n);</span>
+
+        // Loop over the partial sorts
+        do {
+<span class="fc" id="L444">            inc /= INCREMENT_FACTOR;</span>
+            // Outer loop of straight insertion
+<span class="fc bfc" id="L446" title="All 2 branches covered.">            for (var i = inc; i &lt; n; i++) {</span>
+<span class="fc" id="L447">                v = array[i + fromIndex];</span>
+<span class="fc" id="L448">                b = indices[i + fromIndex];</span>
+<span class="fc" id="L449">                j = i;</span>
+
+                // Inner loop of straight insertion
+<span class="fc bfc" id="L452" title="All 2 branches covered.">                while (array[j - inc + fromIndex] &gt; v) {</span>
+<span class="fc" id="L453">                    array[j + fromIndex] = array[j - inc + fromIndex];</span>
+<span class="fc" id="L454">                    indices[j + fromIndex] = indices[j - inc + fromIndex];</span>
+<span class="fc" id="L455">                    j -= inc;</span>
+<span class="fc bfc" id="L456" title="All 2 branches covered.">                    if (j &lt; inc) {</span>
+<span class="fc" id="L457">                        break;</span>
+                    }
+                }
+<span class="fc" id="L460">                array[j + fromIndex] = v;</span>
+<span class="fc" id="L461">                indices[j + fromIndex] = b;</span>
+            }
+<span class="fc bfc" id="L463" title="All 2 branches covered.">        } while (inc &gt; MIN_INCREMENT);</span>
+
+<span class="fc" id="L465">        return indices;</span>
+    }
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return Array containing original location of elements that have been
+     * sorted. Only elements between fromIndex (inclusive) and toIndex
+     * (exclusive) are modified, the remaining ones are kept in natural
+     * order.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public int[] sortWithIndices(final float[] array, final int fromIndex, final int toIndex) {
+
+<span class="fc" id="L493">        checkRange(fromIndex, toIndex, array.length);</span>
+
+<span class="fc" id="L495">        final var indices = getInitialIndicesVector(array.length);</span>
+<span class="pc bpc" id="L496" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L497">            return indices;</span>
+        }
+
+        int j;
+        int b;
+<span class="fc" id="L502">        var inc = MIN_INCREMENT;</span>
+<span class="fc" id="L503">        final var n = toIndex - fromIndex;</span>
+
+        float v;
+
+        do {
+<span class="fc" id="L508">            inc *= INCREMENT_FACTOR;</span>
+<span class="fc" id="L509">            inc++;</span>
+<span class="fc bfc" id="L510" title="All 2 branches covered.">        } while (inc &lt;= n);</span>
+
+        // Loop over the partial sorts
+        do {
+<span class="fc" id="L514">            inc /= INCREMENT_FACTOR;</span>
+            // Outer loop of straight insertion
+<span class="fc bfc" id="L516" title="All 2 branches covered.">            for (var i = inc; i &lt; n; i++) {</span>
+<span class="fc" id="L517">                v = array[i + fromIndex];</span>
+<span class="fc" id="L518">                b = indices[i + fromIndex];</span>
+<span class="fc" id="L519">                j = i;</span>
+
+                // Inner loop of straight insertion
+<span class="fc bfc" id="L522" title="All 2 branches covered.">                while (array[j - inc + fromIndex] &gt; v) {</span>
+<span class="fc" id="L523">                    array[j + fromIndex] = array[j - inc + fromIndex];</span>
+<span class="fc" id="L524">                    indices[j + fromIndex] = indices[j - inc + fromIndex];</span>
+<span class="fc" id="L525">                    j -= inc;</span>
+<span class="fc bfc" id="L526" title="All 2 branches covered.">                    if (j &lt; inc) {</span>
+<span class="fc" id="L527">                        break;</span>
+                    }
+                }
+<span class="fc" id="L530">                array[j + fromIndex] = v;</span>
+<span class="fc" id="L531">                indices[j + fromIndex] = b;</span>
+            }
+<span class="fc bfc" id="L533" title="All 2 branches covered.">        } while (inc &gt; MIN_INCREMENT);</span>
+
+<span class="fc" id="L535">        return indices;</span>
+    }
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return Array containing original location of elements that have been
+     * sorted. Only elements between fromIndex (inclusive) and toIndex
+     * (exclusive) are modified, the remaining ones are kept in natural
+     * order.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public int[] sortWithIndices(final int[] array, final int fromIndex, final int toIndex) {
+
+<span class="fc" id="L563">        checkRange(fromIndex, toIndex, array.length);</span>
+
+<span class="fc" id="L565">        final var indices = getInitialIndicesVector(array.length);</span>
+<span class="pc bpc" id="L566" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L567">            return indices;</span>
+        }
+
+        int j;
+        int b;
+<span class="fc" id="L572">        var inc = MIN_INCREMENT;</span>
+<span class="fc" id="L573">        final var n = toIndex - fromIndex;</span>
+
+        int v;
+
+        do {
+<span class="fc" id="L578">            inc *= INCREMENT_FACTOR;</span>
+<span class="fc" id="L579">            inc++;</span>
+<span class="fc bfc" id="L580" title="All 2 branches covered.">        } while (inc &lt;= n);</span>
+
+        // Loop over the partial sorts
+        do {
+<span class="fc" id="L584">            inc /= INCREMENT_FACTOR;</span>
+            // Outer loop of straight insertion
+<span class="fc bfc" id="L586" title="All 2 branches covered.">            for (var i = inc; i &lt; n; i++) {</span>
+<span class="fc" id="L587">                v = array[i + fromIndex];</span>
+<span class="fc" id="L588">                b = indices[i + fromIndex];</span>
+<span class="fc" id="L589">                j = i;</span>
+
+                // Inner loop of straight insertion
+<span class="fc bfc" id="L592" title="All 2 branches covered.">                while (array[j - inc + fromIndex] &gt; v) {</span>
+<span class="fc" id="L593">                    array[j + fromIndex] = array[j - inc + fromIndex];</span>
+<span class="fc" id="L594">                    indices[j + fromIndex] = indices[j - inc + fromIndex];</span>
+<span class="fc" id="L595">                    j -= inc;</span>
+<span class="fc bfc" id="L596" title="All 2 branches covered.">                    if (j &lt; inc) {</span>
+<span class="fc" id="L597">                        break;</span>
+                    }
+                }
+<span class="fc" id="L600">                array[j + fromIndex] = v;</span>
+<span class="fc" id="L601">                indices[j + fromIndex] = b;</span>
+            }
+<span class="fc bfc" id="L603" title="All 2 branches covered.">        } while (inc &gt; MIN_INCREMENT);</span>
+
+<span class="fc" id="L605">        return indices;</span>
+    }
+
+    /**
+     * Sorts provided array in ascending order so that {@code
+     * array[i - 1] &lt; array[i]} for any valid i.
+     * This method modifies provided array so that
+     * after execution of this method array elements are ordered.
+     * An array containing the original indices where elements were
+     * located is returned so that other arrays or collections can be kept
+     * in the same order.
+     *
+     * @param array     Array to be sorted. After execution of this method
+     *                  elements in array between fromIndex (inclusive) and toIndex
+     *                  (exclusive) are modified so that they are on ascending order.
+     * @param fromIndex Index were sorting starts (inclusive).
+     * @param toIndex   Index were sorting stops (exclusive).
+     * @return Array containing original location of elements that have been
+     * sorted. Only elements between fromIndex (inclusive) and toIndex
+     * (exclusive) are modified, the remaining ones are kept in natural
+     * order.
+     * @throws IllegalArgumentException       If {@code fromIndex &gt; toIndex}.
+     * @throws ArrayIndexOutOfBoundsException if {@code fromIndex &lt; 0} or
+     *                                        {@code toIndex &gt; array.length}.
+     */
+    @Override
+    public int[] sortWithIndices(final long[] array, final int fromIndex, final int toIndex) {
+
+<span class="fc" id="L633">        checkRange(fromIndex, toIndex, array.length);</span>
+
+<span class="fc" id="L635">        final var indices = getInitialIndicesVector(array.length);</span>
+<span class="pc bpc" id="L636" title="1 of 2 branches missed.">        if (fromIndex == toIndex) {</span>
+<span class="nc" id="L637">            return indices;</span>
+        }
+
+        int j;
+        int b;
+<span class="fc" id="L642">        var inc = MIN_INCREMENT;</span>
+<span class="fc" id="L643">        final var n = toIndex - fromIndex;</span>
+
+        long v;
+
+        do {
+<span class="fc" id="L648">            inc *= INCREMENT_FACTOR;</span>
+<span class="fc" id="L649">            inc++;</span>
+<span class="fc bfc" id="L650" title="All 2 branches covered.">        } while (inc &lt;= n);</span>
+
+        // Loop over the partial sorts
+        do {
+<span class="fc" id="L654">            inc /= INCREMENT_FACTOR;</span>
+            // Outer loop of straight insertion
+<span class="fc bfc" id="L656" title="All 2 branches covered.">            for (var i = inc; i &lt; n; i++) {</span>
+<span class="fc" id="L657">                v = array[i + fromIndex];</span>
+<span class="fc" id="L658">                b = indices[i + fromIndex];</span>
+<span class="fc" id="L659">                j = i;</span>
+
+                // Inner loop of straight insertion
+<span class="fc bfc" id="L662" title="All 2 branches covered.">                while (array[j - inc + fromIndex] &gt; v) {</span>
+<span class="fc" id="L663">                    array[j + fromIndex] = array[j - inc + fromIndex];</span>
+<span class="fc" id="L664">                    indices[j + fromIndex] = indices[j - inc + fromIndex];</span>
+<span class="fc" id="L665">                    j -= inc;</span>
+<span class="fc bfc" id="L666" title="All 2 branches covered.">                    if (j &lt; inc) {</span>
+<span class="fc" id="L667">                        break;</span>
+                    }
+                }
+<span class="fc" id="L670">                array[j + fromIndex] = v;</span>
+<span class="fc" id="L671">                indices[j + fromIndex] = b;</span>
+            }
+<span class="fc bfc" id="L673" title="All 2 branches covered.">        } while (inc &gt; MIN_INCREMENT);</span>
+
+<span class="fc" id="L675">        return indices;</span>
+    }
+
+    /**
+     * Returns sorting method of this class.
+     *
+     * @return Sorting method.
+     */
+    @Override
+    public SortingMethod getMethod() {
+<span class="fc" id="L685">        return SortingMethod.SHELL_SORTING_METHOD;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

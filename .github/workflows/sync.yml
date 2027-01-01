@@ -36,7 +36,10 @@ jobs:
 
           NEXT_MINOR=$((MINOR + 1))
           NEXT_SNAPSHOT="${MAJOR}.${NEXT_MINOR}.0-SNAPSHOT"
-          SYNC_BRANCH="sync_${MAJOR}.${NEXT_MINOR}.0"
+          # Name the branch after the released version, not the next snapshot: a patch release (e.g. 1.4.2) shares
+          # its next snapshot with the previous release (1.4.1 -> 1.5.0-SNAPSHOT), so a snapshot-based name would
+          # collide with the earlier sync branch and the guard below would skip the sync.
+          SYNC_BRANCH="sync_${RELEASE_VERSION}"
 
           echo "release_version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
           echo "next_snapshot=$NEXT_SNAPSHOT" >> "$GITHUB_OUTPUT"
